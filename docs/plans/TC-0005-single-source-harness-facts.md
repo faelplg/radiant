@@ -20,9 +20,10 @@ defines. Model IDs go only in the provenance lines of the Completion report,
 as [radiant-delegation](../../skills/radiant-delegation/SKILL.md#provenance)
 requires.
 
-Activation: none yet. The owner answers the questions in
-[section 5](#5-required-outputs) and authorizes the Build; the activation
-commit then records the answers in [section 18](#18-owner-decisions), the
+Activation: none yet. The owner answered the seven questions of
+[section 5](#5-required-outputs) on 2026-12-01, as recorded in
+[section 18](#18-owner-decisions); Build authorization is still pending.
+When the owner authorizes the Build, the activation commit records the
 entry commit, the Demerzel commit of section 3 and the move out of `READY`.
 
 ## 1. Objective
@@ -84,7 +85,7 @@ The agent may assume as input:
 - Demerzel, read-only, at the commit the activation records. Planning read
   the `main` working tree at `67215da9f0b0c5b1beca1451f161872ff7d62645`;
   Demerzel's `.radiant.json` pins Radiant at
-  `93d61c0e1f39025e55cc10049cc82c9854c04434`. Under question 7 (A), the
+  `93d61c0e1f39025e55cc10049cc82c9854c04434`. By owner decision 7, the
   Build reads Demerzel only with `git -C <checkout> show <commit>:<path>`,
   and the request supplies the checkout's absolute root; the contract does
   not carry it, because the repository check refuses personal paths.
@@ -106,7 +107,7 @@ commit above.
 | 2 | Harness CLI, the herdr launch kind | Demerzel `src/herdr/backend.ts:16` (`claude-code` to `claude`, `codex` to `codex`); ADR-0002 lines 51-55 list herdr kinds as history | Radiant does not hold it, so a consumer must | `provides.json` gains `cli` |
 | 3 | Accepted effort levels | Demerzel `src/herdr/backend.ts:17-20`; Radiant accepts any non-empty text, `validators/dispatch_formats.py:172-174`; `docs/routing.md:28-29` describes dropping an unaccepted one | Radiant cannot say whether an effort is valid | `provides.json` gains `efforts` |
 | 4 | Subagent rendering per harness | `adapters/render_bootstrap.py:10-13` (agent template, extension, read-only line) | A new adapter needs a Python edit | `provides.json` gains `subagents` |
-| 5 | Model per capability | Source: `adapters/codex/capabilities.json:2-4`, `adapters/claude-code/capabilities.json:2-4`. Copies: `docs/routing.md:56-74` (adapter model IDs, the `agy` model IDs at `:61-64,72-74`, and the prose at `:65-70` that restates both maps); `docs/routing.example.json:8,14` (model IDs in `why`). Historical evidence, not a copy: `docs/adrs/ADR-0001-delegation-roles.md:369` | Each model rename edits docs too; the delegation skill keeps model IDs in adapters and reports | `capabilities.json` unchanged and read-only; the copies go under question 4; ADR-0001 stays read-only |
+| 5 | Model per capability | Source: `adapters/codex/capabilities.json:2-4`, `adapters/claude-code/capabilities.json:2-4`. Copies: `docs/routing.md:56-74` (adapter model IDs, the `agy` model IDs at `:61-64,72-74`, and the prose at `:65-70` that restates both maps); `docs/routing.example.json:8,14` (model IDs in `why`). Historical evidence, not a copy: `docs/adrs/ADR-0001-delegation-roles.md:369` | Each model rename edits docs too; the delegation skill keeps model IDs in adapters and reports | `capabilities.json` unchanged and read-only; the copies are removed by owner decision 4; ADR-0001 stays read-only |
 | 6 | Policy mixed with resolution | `docs/routing.example.json:4-36` (every rule's `use` names harness, capability and effort); `:19` (`capability: deep` only to reach the larger model, explained at `docs/routing.md:65-68`); format at `docs/routing.md:32-50`; validator at `validators/dispatch_formats.py:152-208` | A machine fact is restated in every rule that needs it | Schema 2, section 5 |
 | 7 | The resolution algorithm | Described at `docs/routing.md:16-30`; implemented only in Demerzel `src/radiant/route.ts:23-64` | Radiant cannot test "same result as today" | A reference resolver in Radiant, used by the golden test |
 
@@ -158,9 +159,9 @@ docs/plans/TC-0005-single-source-harness-facts.md
 `tests/fixtures/routing-schema1.json` are new. The module is not named
 `adapters.py`: when `validators/` is not on `sys.path`, `import adapters`
 would silently load the top-level `adapters/` directory as a namespace
-package instead of failing. The two ADR paths apply only
-under question 6 (A), and `ADR-0002` then takes only its
-`Partly superseded by` header line, as it did for ADR-0003. Adapter READMEs,
+package instead of failing. The two ADR paths follow owner decision 6:
+`ADR-0002` takes only its `Partly superseded by` header line, as it did for
+ADR-0003. Adapter READMEs,
 `docs/integration.md` and `docs/verification.md` take pointer sentences only.
 In `tests/test_integration.py`, existing tests change only where they read
 the adapter list.
@@ -230,8 +231,7 @@ units:
 ```
 
 The units run in order; each depends on the one before, so their shared
-paths do not overlap in time. Under question 6 (B), an amendment removes the
-two ADR paths from TC-0005.3.
+paths do not overlap in time.
 
 ## 5. Required outputs
 
@@ -247,13 +247,13 @@ two ADR paths from TC-0005.3.
    algorithm in `docs/routing.md`, with the golden table test in
    `tests/test_routing_resolution.py` and its baseline in
    `tests/fixtures/routing-schema1.json`.
-5. `validators/check_dispatch.py`: `routing` accepts both schemas; its
-   output follows question 1.
+5. `validators/check_dispatch.py`: `routing` accepts both schemas; for
+   schema 2 it prints the folded schema 1 shape (owner decision 1).
 6. `docs/routing.example.json` in schema 2.
 7. Docs: `docs/routing.md` (facts, both schemas, how they are applied,
    migration), the Demerzel note in `docs/integration.md`,
    `validators/README.md`, pointers in the adapter READMEs and
-   `docs/verification.md`, and, under question 6 (A), ADR-0004.
+   `docs/verification.md`, and ADR-0004 (owner decision 6).
 
 Do not create additional artifacts without an observed need.
 
@@ -344,7 +344,7 @@ them, as its current tests require.
 }
 ```
 
-The `why` texts above follow question 4 (A); each `id` and `when` is the
+The `why` texts above follow owner decision 4; each `id` and `when` is the
 planning baseline's, so the golden table compares them.
 
 `resolution` is keyed by named profiles (`implementation`, `investigation`,
@@ -367,7 +367,7 @@ from capability to harness, model and effort holds inside every profile.
 | `policy.rules[].capability` | Optional: the capability this unit type resolves at, used by every candidate of its resolution that has no capability of its own. A policy constraint: "plans need judgment" |
 | `policy.rules[].resolve`, `policy.default` | The name of an entry in `resolution` |
 | `resolution` | Kebab-case names to non-empty candidate lists; every entry is referenced by a rule or by `default` |
-| candidate | Exactly the schema 1 keys `harness`, `capability` and `effort`. A candidate's `capability` is harness-specific resolution, such as front end on `claude-code`, and is never below the `capability` of a rule that references the entry. Under question 2 (A), an `effort` outside the adapter's `efforts` is refused |
+| candidate | Exactly the schema 1 keys `harness`, `capability` and `effort`. A candidate's `capability` is harness-specific resolution, such as front end on `claude-code`, and is never below the `capability` of a rule that references the entry. An `effort` outside the adapter's `efforts` is refused (owner decision 2) |
 
 Model IDs stay out of both schemas; the model comes from the adapter's
 `capabilities.json` for the resolved capability.
@@ -377,7 +377,8 @@ Model IDs stay out of both schemas; the model comes from the adapter's
 candidate list and each candidate without `capability` takes the rule's
 `capability` when the rule has one; `default` becomes its resolution's list.
 The fold loses nothing that resolution uses, so one resolver serves both
-schemas, and the folded view is the output question 1 (A) proposes.
+schemas, and the folded view is the `routing` output for schema 2 (owner
+decision 1).
 
 `resolve(view, rule_id or none, floor, requires, adapters)` follows
 `docs/routing.md:16-30` and, in Demerzel, the candidate walk of
@@ -388,11 +389,10 @@ candidates, or `default` without a rule; skip a harness without an adapter,
 one whose `provides` does not cover `requires` and one whose capability,
 the candidate's or else the floor, is below the floor; the first viable
 candidate gives `{harness, capability, model, effort, approval}`, where
-`model` is the adapter's `capabilities.json` value. For a schema 1 file, and
-for a schema 2 file only under question 2 (B), an effort outside the
-adapter's `efforts` is returned as omitted with its reason, as Demerzel's
-`prepare` omits today an effort its list lacks; under question 2 (A),
-validation refuses such a schema 2 file before `resolve`. Without a viable
+`model` is the adapter's `capabilities.json` value. For a schema 1 file, an
+effort outside the adapter's `efforts` is returned as omitted with its
+reason, as Demerzel's `prepare` omits today an effort its list lacks; by
+owner decision 2, validation refuses such a schema 2 file before `resolve`. Without a viable
 candidate it returns `HOLD` with one reason per candidate. An unknown rule
 id is an error, not `default`. Choosing the rule stays orchestrator
 judgment, as today.
@@ -410,15 +410,10 @@ judgment, as today.
   the pin ([no silent update](../integration.md#no-silent-update)).
 - **Demerzel after a pin bump, before #60.** `capabilities.json` keeps its
   shape, so `catalog.ts:44-45` reads it; `catalog.ts:46-47` ignores the new
-  `provides.json` keys; under question 1 (A), `check_dispatch.py routing`
+  `provides.json` keys; by owner decision 1, `check_dispatch.py routing`
   prints the schema 1 shape for either schema, so `validators.ts:144-169`
   reads it and `route.ts` resolves as before; the message
-  `harness without an adapter` keeps its text. Under question 1 (B),
-  Demerzel refuses a schema 2 file until #60 reads the new output: the
-  command exits 0 with JSON that `readRules` rejects, so
-  `validators.ts:178-181` returns `validator-failed`
-  (`validators.ts:52-54`), whose next step blames `python3` or the Radiant
-  checkout rather than the file; schema 1 files keep working.
+  `harness without an adapter` keeps its text.
 - **AIKM and other consumers** reach Radiant through the pin,
   `check_project.py` and the opt-in `check_contract.py`; neither changes.
   Planning did not inspect AIKM.
@@ -427,8 +422,9 @@ judgment, as today.
   (3) the owner's dotfiles move `routing.json` to schema 2, following the
   per-rule mapping `docs/routing.md` gains: each schema 1 rule becomes a
   policy rule with the same `id`, `when`, `approval` and `why`, whose
-  `resolve` names an entry holding its `use` list; (4) removing schema 1
-  follows question 5.
+  `resolve` names an entry holding its `use` list; (4) by owner decision 5,
+  schema 1 has no end date, and removing it is a later owner decision in its
+  own issue, after Demerzel and the dotfiles migrate.
 
 ### Adding an adapter, and checking it without `agy`
 
@@ -471,8 +467,9 @@ what Radiant now offers:
   backend code, not harness facts. A harness listed by Radiant without
   launch code in the backend is refused with a message that names it.
 - `src/radiant/route.ts:23-64`, with the effort check at
-  `src/herdr/backend.ts:225-235`, repeats the resolution algorithm; whether
-  it calls a Radiant command instead follows question 3.
+  `src/herdr/backend.ts:225-235`, repeats the resolution algorithm; by owner
+  decision 3, Radiant's resolver is a library function only, so `route.ts`
+  stays, and a command is decided with #60.
 
 ### Standing decisions
 
@@ -490,8 +487,9 @@ go into section 18; each stands unless the owner overturns it in review.
 ### Questions for the owner
 
 Each question is a plain choice; option (A) is the recommended one. The
-Build does not start until the owner answers them, and the answers go into
-[section 18](#18-owner-decisions).
+owner answered all seven on 2026-12-01, choosing (A) each time; the answers
+are in [section 18](#18-owner-decisions). The questions and both options
+stay here as the record of what was decided.
 
 1. **What `check_dispatch.py routing` prints for schema 2.**
    - (A) The folded schema 1 shape, `{"schema": 2, "rules": [...], "default": [...]}`.
@@ -501,6 +499,7 @@ Build does not start until the owner answers them, and the answers go into
    - (B) The parsed schema 2 value. Consequence: the output stays "the
      parsed value"; Demerzel refuses schema 2 files with `validator-failed`,
      which points at `python3` or the Radiant checkout, until #60 adapts.
+   - Answered 2026-12-01: (A), section 18.
 2. **An effort the adapter does not list, in schema 2.**
    - (A) Refused by validation, naming the rule, harness and effort.
      Consequence: a typo fails before dispatch; a CLI that gains an effort
@@ -509,6 +508,7 @@ Build does not start until the owner answers them, and the answers go into
    - (B) Accepted, and `resolve` omits it with a reason, as schema 1 does.
      Consequence: one behavior for both schemas; mistakes surface only at
      dispatch.
+   - Answered 2026-12-01: (A), section 18.
 3. **How the reference resolver is exposed.**
    - (A) As a library function used by the tests only. Consequence: the
      golden table is checkable now; Demerzel keeps `route.ts`; a command is
@@ -516,6 +516,7 @@ Build does not start until the owner answers them, and the answers go into
    - (B) Also as `check_dispatch.py resolve <rule|-> --capability <c> [--requires <term>...] [rules]`.
      Consequence: #60 can drop its copy of the algorithm; one more public
      command and output to keep stable.
+   - Answered 2026-12-01: (A), section 18.
 4. **Model IDs outside the adapters.**
    - (A) `docs/routing.md` and the example name no model ID: the owner
      routing section names harness, capability tier and effort, points to
@@ -525,6 +526,7 @@ Build does not start until the owner answers them, and the answers go into
    - (B) The "Owner routing (2026-11-24)" section, merged in PR #75, stays
      as written. Consequence: the owner's record stays word for word; the
      model IDs there stay a copy to update by hand.
+   - Answered 2026-12-01: (A), section 18.
 5. **How long schema 1 is accepted.**
    - (A) With no end date; removing it needs a later owner decision and its
      own issue, after Demerzel and the dotfiles move. Consequence: nothing
@@ -532,6 +534,7 @@ Build does not start until the owner answers them, and the answers go into
    - (B) Deprecated now, with removal planned before the v1.0.0 tag
      ([#54](https://github.com/faelplg/radiant/issues/54)). Consequence: a
      date to plan by; the owner's `routing.json` must move first.
+   - Answered 2026-12-01: (A), section 18.
 6. **ADR.**
    - (A) A new ADR-0004 records the policy and resolution split and the
      harness facts, and partly supersedes ADR-0002's "Routing rules format";
@@ -541,6 +544,7 @@ Build does not start until the owner answers them, and the answers go into
    - (B) No ADR; `docs/routing.md` and this contract record it.
      Consequence: one document fewer; ADR-0002 keeps describing schema 1
      only.
+   - Answered 2026-12-01: (A), section 18.
 7. **Demerzel compatibility probe.**
    - (A) The Build reads, read-only, `src/radiant/catalog.ts`,
      `src/radiant/validators.ts`, `src/radiant/route.ts`,
@@ -552,6 +556,7 @@ Build does not start until the owner answers them, and the answers go into
    - (B) No probe; the compatibility tests mirror the references as planned.
      Consequence: no consumer access; a drift in Demerzel since planning is
      found at its pin bump.
+   - Answered 2026-12-01: (A), section 18.
 
 ### Build order
 
@@ -566,9 +571,9 @@ passes. New files are staged before the full test run:
 2. **Schema 2 and the golden table, test-first (TC-0005.2).** Add the
    baseline fixture first and the golden test against schema 1, which
    fails only because `routing_resolution.py` does not exist; then schema 2
-   validation, fold and resolver, whose effort tests follow question 2
-   (omission in `resolve` for schema 1, and for schema 2 under (B); refusal
-   in schema 2 validation under (A)); then migrate the example. Commit:
+   validation, fold and resolver, whose effort tests follow owner decision 2
+   (omission in `resolve` for schema 1; refusal in schema 2 validation);
+   then migrate the example. Commit:
    `refactor(routing): separate policy from resolution in schema 2`.
 3. **Docs (TC-0005.3).** Commit:
    `docs(routing): document harness facts and routing schema 2`.
@@ -602,14 +607,14 @@ Record it as an observation or a Learn Back candidate.
 - [ ] `provides.json` without `cli`, `efforts` or `subagents`, with an unknown key, a `cli` with whitespace, a repeated or empty effort, or a `subagents` whose template is not a file of that adapter, is refused, naming the file and the key.
 - [ ] `render_bootstrap.py --adapter` offers the adapters whose `subagents` is not `null`, and for codex and claude-code renders files byte for byte equal to the entry commit's.
 - [ ] A schema 1 `routing.json` validates with the same errors as at the entry commit, and `check_dispatch.py routing` prints the same bytes for it.
-- [ ] A schema 2 file is refused, naming the rule or entry, for: an unknown key at any level, a `resolve` or `default` naming no entry, an unreferenced entry, a rule `capability` outside the three, a candidate capability below a referencing rule's capability, a harness without an adapter (with the text `harness without an adapter`), and, under question 2 (A), an effort outside the adapter's `efforts`.
+- [ ] A schema 2 file is refused, naming the rule or entry, for: an unknown key at any level, a `resolve` or `default` naming no entry, an unreferenced entry, a rule `capability` outside the three, a candidate capability below a referencing rule's capability, a harness without an adapter (with the text `harness without an adapter`), and an effort outside the adapter's `efforts` (owner decision 2).
 - [ ] `fold` of a schema 2 file gives the schema 1 shape, with the rule's `capability` on each candidate that lacks one; `fold` of the new example equals the baseline fixture in every field except `schema` and `why`.
 - [ ] `resolve` gives the golden table of section 11 for the baseline fixture and for the new example, for every rule and default, every floor and `requires` of `[]` and `["browser"]`; an unknown rule id is an error.
-- [ ] On synthetic rules, `resolve` falls back to the next candidate when the first is not viable, returns `HOLD` when every candidate's capability is below the floor, skips a harness without an adapter, and, for a schema 1 file and, under question 2 (B), a schema 2 file, returns an effort outside the adapter's `efforts` as omitted with its reason; under question 2 (A), the schema 2 case is the validation refusal of the item above.
-- [ ] `check_dispatch.py routing` on a schema 2 file prints the output question 1 chose.
+- [ ] On synthetic rules, `resolve` falls back to the next candidate when the first is not viable, returns `HOLD` when every candidate's capability is below the floor, skips a harness without an adapter, and, for a schema 1 file, returns an effort outside the adapter's `efforts` as omitted with its reason; the schema 2 case is the validation refusal of the item above (owner decision 2).
+- [ ] `check_dispatch.py routing` on a schema 2 file prints the folded schema 1 shape, `{"schema": 2, "rules": [...], "default": [...]}` (owner decision 1).
 - [ ] `docs/routing.example.json` is schema 2 and passes `check_repository.py` and `check_dispatch.py routing`.
 - [ ] Adding the fixture adapter of section 5 needs no change outside its directory and the global block line.
-- [ ] After the Build, the Radiant tree outside `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/` and the historical evidence in `docs/adrs/ADR-0001-delegation-roles.md` names no model ID, under question 4 (A).
+- [ ] After the Build, the Radiant tree outside `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/` and the historical evidence in `docs/adrs/ADR-0001-delegation-roles.md` names no model ID (owner decision 4).
 
 # 8. Engineering Check
 
@@ -631,7 +636,7 @@ Record it as an observation or a Learn Back candidate.
 | `tdd` | EB-03 | The golden table is known before any code moves | Failing runs before each implementation, in the Completion report |
 | `test-strategy` | EB-03 | Rules are unit tested; the gates are proven at their CLI boundary in an isolated tree | `tests/test_adapter_facts.py`, `tests/test_routing_resolution.py`, `tests/test_check_dispatch.py`, `tests/test_repository.py` |
 | `solid-ocp` | EB-05 | A new harness extends Radiant through data, not code | The fixture adapter test |
-| `adr` | EB-01 | The routing format of ADR-0002 changes | ADR-0004 under question 6 (A), or the owner's choice of (B) in section 18 |
+| `adr` | EB-01 | The routing format of ADR-0002 changes | ADR-0004, by owner decision 6 |
 
 # 9. Project-specific constraints
 
@@ -716,8 +721,8 @@ candidates `agy` then `codex` exits 1 with
 
 The test asserts the table for `resolve(baseline fixture)`, for
 `resolve(fold(docs/routing.example.json))` and for the parsed stdout of
-`check_dispatch.py routing` on each of the two files, folded first when it
-is schema 2 under question 1 (B). The plans and critique rows at `standard`
+`check_dispatch.py routing` on each of the two files, which prints the
+folded view for schema 2 (owner decision 1). The plans and critique rows at `standard`
 and `light` need the new rule-level `capability`; the front end rows need
 the candidate's own `capability`; the build and default rows at `deep` show
 that a single "capability to harness" map would have changed today's
@@ -730,8 +735,8 @@ then a viable one, resolves to the second; a candidate whose own capability
 is below the floor is skipped, and a rule whose every candidate is below the
 floor is `HOLD` with one reason per candidate; an effort outside the
 adapter's `efforts` resolves with the effort omitted and its reason in
-schema 1 and, under question 2 (B), in schema 2; under question 2 (A), the
-schema 2 test is that validation refuses it.
+schema 1; in schema 2 the test is that validation refuses it (owner
+decision 2).
 
 ## Focused verification
 
@@ -747,8 +752,8 @@ schema 2 test is that validation refuses it.
   rule capability in `fold`; ignore the candidate capability in `resolve`;
   let a candidate below the floor win; stop at the first candidate instead
   of falling back; skip the `provides` check; return an unaccepted effort
-  as applied in `resolve` (schema 1, and schema 2 under question 2 (B)); accept an effort outside `efforts` in validation
-  (question 2 (A)); return `default` for an unknown rule; drop `why` from
+  as applied in `resolve` (schema 1); accept an effort outside `efforts`
+  in schema 2 validation; return `default` for an unknown rule; drop `why` from
   the `routing` output of a schema 1 file; discover adapters with
   `is_dir()` only; hard-code the render table again; accept a template path
   outside the adapter. Commit before mutating; see the named test fail;
@@ -765,7 +770,7 @@ schema 2 test is that validation refuses it.
   string; `provides.json` keeps `provides` as a list of strings; the
   `routing` output for both schemas has `rules` with `id`, `use` and
   optional `approval`, and candidates with only `harness`, `capability` and
-  `effort`. Under question 7 (A), the Build confirms these against the
+  `effort`. By owner decision 7, the Build confirms these against the
   recorded Demerzel commit.
 - The orchestrator, not the Build, confirms before activation that the
   owner's file exists at its default path, then runs
@@ -773,7 +778,7 @@ schema 2 test is that validation refuses it.
   file, at the entry commit and at the end, and compares the two exit codes
   and, with `cmp`, the two stdouts; the Build never opens the file.
 - `rg` over `validators/` and `adapters/render_bootstrap.py` finds no
-  adapter name in code. Under question 4 (A), `rg` over the tree, outside
+  adapter name in code. By owner decision 4, `rg` over the tree, outside
   `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/` and
   `docs/adrs/ADR-0001-delegation-roles.md`, whose usage evidence is
   historical and read-only, finds no model ID from the adapters; the test
@@ -831,11 +836,12 @@ The task can only be declared `DONE` when:
 
 Stop and ask for a decision when:
 
-- any question of section 5 has no recorded answer;
+- the Build would need to depart from an owner decision of section 18;
 - the golden table cannot hold for schema 1 or schema 2 without changing a
   row, or the baseline example changed on `main` since planning;
 - keeping Demerzel working needs a change to `capabilities.json`'s shape,
-  to the `routing` output beyond question 1, or to any Demerzel file;
+  to the `routing` output beyond the folded schema 2 view of owner
+  decision 1, or to any Demerzel file;
 - a fact needs a value that no current source holds, such as an effort level
   not in Demerzel's checked lists;
 - the design needs a vendor rule (#64), an `agy` fact (#29) or a change to
@@ -911,8 +917,56 @@ The agent may not, without HOLD:
 
 # 18. Owner decisions
 
-None.
+Source of entries 1 to 7: the owner's message in chat of 2026-12-01,
+answering the seven questions of section 5. Each entry is the recommended
+option (A) of the question with the same number, quoted in the owner's
+Portuguese with a faithful English translation. These answers do not
+authorize the Build; Build authorization and activation are recorded
+separately when the owner gives them.
 
-The questions in section 5 await the owner's answers. Each answer is
-recorded here from the owner's own message, with its date and contract
-impact, before the Build starts.
+1. **`2026-12-01`:** What `check_dispatch.py routing` prints for schema 2:
+   option (A). "imprime o formato dobrado do schema 1, pra o Demerzel
+   despachar schema 2 sem mudar código." ("print the folded schema 1
+   format, so Demerzel can dispatch schema 2 without a code change.")
+   **Contract impact:** output 5, the fold paragraph and the Demerzel
+   migration bullet of section 5, the `routing` output item of section 7,
+   the golden table assertion of section 11 and the `routing` output HOLD
+   condition of section 13.
+2. **`2026-12-01`:** An effort the adapter does not list, in schema 2:
+   option (A). "a validação recusa o effort que o adapter não lista."
+   ("validation refuses an effort the adapter does not list.") **Contract
+   impact:** the candidate row and the `resolve` paragraph of section 5,
+   build order step 2, the refusal and synthetic `resolve` items of
+   section 7, and the synthetic rules and mutation list of section 11;
+   schema 1 keeps accepting any non-empty effort.
+3. **`2026-12-01`:** How the reference resolver is exposed: option (A).
+   "resolver só como função de biblioteca, usada pelos testes." ("the
+   resolver is only a library function, used by the tests.") **Contract
+   impact:** output 4 adds no command, the Demerzel note of section 5 keeps
+   `route.ts` in Demerzel, and section 15 refuses any `resolve` command
+   without HOLD.
+4. **`2026-12-01`:** Model IDs outside the adapters: option (A).
+   "docs/routing.md e o exemplo não nomeiam ID de modelo; apontam pros
+   adapters." ("docs/routing.md and the example name no model ID; they point
+   to the adapters.") **Contract impact:** inventory row 5 of section 3, the
+   `why` texts of the schema 2 example in section 5, the last item of
+   section 7 and the `rg` check of section 11.
+5. **`2026-12-01`:** How long schema 1 is accepted: option (A). "5A, sem
+   data de fim. Remover o schema 1 fica pra uma issue própria depois que o
+   Demerzel e os dotfiles migrarem." ("5A, with no end date. Removing
+   schema 1 is left for its own issue after Demerzel and the dotfiles
+   migrate.") **Contract impact:** step 4 of the migration path in
+   section 5; the Build keeps both readers and plans no removal.
+6. **`2026-12-01`:** ADR: option (A). "abre o ADR-0004 e o ADR-0002 só
+   ganha a linha Partly superseded by." ("open ADR-0004, and ADR-0002 only
+   gets the Partly superseded by line.") **Contract impact:** the two ADR
+   paths of section 4 and unit TC-0005.3 stay, output 7 of section 5
+   includes ADR-0004, and the `adr` practice of section 8 is evidenced by
+   it.
+7. **`2026-12-01`:** Demerzel compatibility probe: option (A). "probe só de
+   leitura no Demerzel, no commit da ativação, e o resultado vai na seção
+   16." ("a read-only probe of Demerzel, at the activation commit, and the
+   result goes in section 16.") **Contract impact:** the Demerzel input of
+   section 3 and the Demerzel compatibility check of section 11; the
+   activation must record the Demerzel commit, and the Build reports the
+   probe in section 16.
