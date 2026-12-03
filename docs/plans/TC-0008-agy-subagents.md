@@ -4,7 +4,7 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #82`\
-**Status:** `VERIFY` - Build DONE; post-fix verifier confirmation and owner acceptance pending\
+**Status:** `VERIFY` - Build DONE; post-fix verifier confirmation passed; owner acceptance pending\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - outcome 1 of section 5 adds the first agent template and subagent object for a shared-CLI adapter, files users load into every `agy` session, and its probe may write the owner's global `agy` configuration under question 1 (B); outcome 2, the one the planning probes point to, changes documentation only\
 **Capability:** `default`\
@@ -973,7 +973,7 @@ The task can only be declared `DONE` when:
 - [x] the `codex` and `claude-code` renders and the global block are byte for byte the entry commit's (issue #82);
 - [x] the model-ID scan of section 11 finds nothing outside its exclusions;
 - [x] no write to the owner's `agy` configuration happened beyond what question 1 authorized, shown by the configuration snapshots of section 11 (type, mode, link target and sha256 of `~/.gemini/GEMINI.md`, every path under `~/.gemini/config/` and `~/.gemini/antigravity-cli/settings.json`);
-- [ ] all applicable checks in section 11 pass;
+- [x] all applicable checks in section 11 pass;
 - [x] there was no change outside the Allowed scope of the recorded outcome;
 - [x] relevant limitations are recorded;
 - [x] the final evidence was read, not just presumed from the exit code.
@@ -1087,11 +1087,10 @@ Raw evidence, kept outside the repository: /tmp/tecbot-wave1/tc0008-run/ (probe-
 ### Status
 
 `DONE` for the TC-0008.2 Build, outcome 2. Contract status is `VERIFY`:
-TC-0008.3 round 2 ran; its four minor findings are fixed in this commit.
-Post-fix verifier confirmation of this commit and the owner's acceptance
-remain pending. The section 11 all-checks criterion stays unchecked until
-that confirmation passes with no remaining fixes. Outcome 1 requirements
-do not apply.
+TC-0008.3 round 3 confirmed the fixes in `2a15bcb`: `PASS`, no findings.
+Post-fix verifier confirmation has passed and the section 11 all-checks
+criterion is checked. The owner's acceptance remains pending. Outcome 1
+requirements do not apply.
 
 ### Changed
 
@@ -1112,10 +1111,15 @@ do not apply.
   unrelated settings change and record critique round 1.
 - `417c536`: `docs/plans/TC-0008-agy-subagents.md:1140` and `:1230`
   remove leading command spaces and the extra blank line.
-- This commit (`docs(plans): record TC-0008 critique round 2 and fix preamble (Refs #82)`):
-  this contract's routing preamble, cleanup conjunction, commit inventory,
-  round 2 provenance, status and pending post-fix confirmation. Its hash is
-  supplied in the Build return, since a commit cannot contain its own hash.
+- `2a15bcb`: `docs/plans/TC-0008-agy-subagents.md:7`, `:23`, `:976`,
+  `:1085`, `:1091`, `:1107` and `:1240` correct the routing preamble,
+  cleanup conjunction and commit inventory, record round 2 provenance and
+  leave post-fix confirmation pending.
+- This commit (`docs(plans): record TC-0008 critique round 3 PASS (Refs #82)`):
+  this contract's header, section 12 all-checks criterion, completion status,
+  commit inventory and round 3 provenance record the passed confirmation.
+  Its hash is supplied in the Build return, since a commit cannot contain
+  its own hash.
 
 ### Verification evidence
 
@@ -1246,13 +1250,23 @@ README and ADR amendment; no additional shared-process change is proposed.
   four minor findings: preamble versus section 16; the no-second-round
   sentence and early section 11 checkbox; missing conjunction in cleanup;
   and Changed inventory behind HEAD. All four were verified by the
-  orchestrator and fixed in this commit. Round 2 first confirmed the
+  orchestrator and fixed in `2a15bcb`. Round 2 first confirmed the
   round 1 updater-lock fix: the true set difference is 20 new paths and
   the lock already existed before the probes. It re-derived outcome 2
   from raw evidence; validators, 250 tests, three agy refusals, byte
   comparisons, model-ID scan, README and ADR, scope and repository rules
   all passed. This is the orchestrator's supplied critique record, not a
-  Build verdict. Post-fix verifier confirmation remains pending.
+  Build verdict.
+- TC-0008.3 independent critique, round 3: done on 2026-12-03 around
+  20:09-20:13 BRT (America/Sao_Paulo), on `2a15bcb`; role `radiant-verifier`;
+  capability `deep`; harness `agy`; full model ID `gemini-4-neon-high`,
+  confirmed in its transcript. Command:
+  `agy --model gemini-4-neon-high --mode plan --settings <session-only trust file>`.
+  Launched by the orchestrator in the Build worktree, read-only; brief at
+  `/tmp/tecbot-wave1/tc0008-run/crit3-brief.md`. Verdict: `PASS`, no findings.
+  It confirmed all four round 2 fixes and re-ran validators, 250 tests,
+  refusals, byte comparisons, model-ID scan, scope and repository rules.
+  This is the orchestrator's supplied critique record, not a Build verdict.
 
 ### Fix round 1
 
@@ -1280,11 +1294,11 @@ the Build return records the commit hash and clean-worktree result.
 
 ### Fix round 2
 
-The four minor findings from TC-0008.3 round 2 are corrected in this commit.
+The four minor findings from TC-0008.3 round 2 were corrected in `2a15bcb`.
 The routing preamble now permits the required section 16 evidence and
 provenance, the cleanup conjunction and commit inventory are corrected,
-and the status and unchecked section 11 criterion preserve the pending
-post-fix verifier confirmation. Probe facts and outcome 2 are unchanged.
+and the status and unchecked section 11 criterion recorded the then-pending
+post-fix verifier confirmation, now passed in round 3. Probe facts and outcome 2 are unchanged.
 Only this contract changes. The same validator, whitespace and scope checks
 listed for fix round 1 pass for this round; final clean status is checked
 after committing. The full unit suite is left to the orchestrator, as the
