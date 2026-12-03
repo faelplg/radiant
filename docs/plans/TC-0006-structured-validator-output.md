@@ -4,7 +4,7 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #36`\
-**Status:** `ready` - proposal, not activated; the owner approved the wave order, and the Build still needs the owner's yes on this contract and the answers to the questions of section 5\
+**Status:** `ready` - proposal, not activated; the owner approved the wave order, and the Build still needs the owner's yes on this contract\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change reaches `validators/check_project.py` and `validators/check_dispatch.py`, the pin and dispatch gates Demerzel calls through its pin and parses by their exact output, `validators/check_repository.py`, the CI gate of every Radiant change, and it defines the verdict format faelplg/demerzel#36 will store as Radiant defines it\
 **Capability:** `default`\
@@ -20,12 +20,12 @@ defines. Model IDs go only in the provenance lines of the Completion report,
 as [radiant-delegation](../../skills/radiant-delegation/SKILL.md#provenance)
 requires.
 
-Activation: none yet. The owner answers the questions in
-[section 5](#questions-for-the-owner) and authorizes the Build; the
-activation commit then records the answers in
-[section 18](#18-owner-decisions), amends the sections each
-answer names when it is not the recommended option, records the Demerzel
-commit of section 3 and moves the contract out of `ready`. If `main` has
+Activation: none yet. The owner answered the eight questions of
+[section 5](#questions-for-the-owner) on 2026-12-03, as recorded in
+[section 18](#18-owner-decisions); Build authorization is still pending.
+When the owner authorizes the Build, the activation commit records the
+entry commit, the Demerzel commit of section 3 and the move out of
+`ready`. If `main` has
 moved past the entry commit by then, in particular if TC-0007 has landed an
 `agy` adapter, the activation records the new entry commit and captures the
 baseline of section 3 again at it before the Build starts.
@@ -193,9 +193,9 @@ not inspect AIKM. Keeping the default output byte for byte keeps it working.
 
 ## 4. Allowed scope
 
-The paths below assume the recommended option of every question in section
-5. Paths that depend on one answer say so; the activation removes them when
-the owner chooses otherwise.
+The paths below follow the owner's answers to the questions of section 5,
+recorded in section 18; every answer is the recommended option (A). Paths
+that follow one answer say so.
 
 ### Paths allowed to change
 
@@ -227,7 +227,7 @@ docs/plans/TC-0006-structured-validator-output.md
 
 `validators/validator_output.py`, `validators/record_formats.py`, both new
 test modules, `docs/output-formats.md`, both examples and the ADR are new.
-Conditional paths: `validators/check_contract.py` and
+Paths that follow one answer: `validators/check_contract.py` and
 `tests/test_check_contract.py` follow question 7; `validators/record_formats.py`
 keeps its library either way, and the `verdict` and `report` commands in
 `check_dispatch.py` follow question 4; `skills/radiant-delegation/SKILL.md`
@@ -659,10 +659,12 @@ section 18; each stands unless the owner overturns it in review.
 ### Questions for the owner
 
 Each question is a plain choice; option (A) is the author's recommendation,
-and sections 4, 5, 7 and 11 are written for it. None is answered yet. The
-activation records each answer in [section 18](#18-owner-decisions), from
-the owner's own message, and amends the sections the question's contract
-impact names when the answer is not (A).
+and sections 4, 5, 7 and 11 are written for it. The owner answered all eight
+on 2026-12-03, choosing (A) each time; the answers are in
+[section 18](#18-owner-decisions). Had an answer not been (A), the sections
+its contract impact names would have been amended; none was, because every
+answer is (A). The questions and their options stay here as the record of
+what was asked.
 
 1. **How fine finding ids are.**
    - (A) One id per check family, plus `dispatch.routing.harness-without-adapter`,
@@ -1024,7 +1026,7 @@ The task can only be declared `DONE` when:
 - [ ] `python3 -m unittest discover -s tests -v` passes, with every format rule of section 7 tested and every printed result validated by `validate_result` (issue #36: "Schemas documented and tested");
 - [ ] `docs/output-formats.md` documents the validator result, the finding id catalog, the verdict and the unit report with every field and value of section 5, and the versioning rule;
 - [ ] `docs/verdict.example.json` and `docs/report.example.md` pass their validators and `check_repository.py`;
-- [ ] the Demerzel compatibility tests of section 11 pass, and the probe of question 8, if chosen, is reported;
+- [ ] the Demerzel compatibility tests of section 11 pass, and the probe of question 8, chosen by owner decision 8, is reported;
 - [ ] `docs/integration.md` has the note for Demerzel, linking faelplg/demerzel#36;
 - [ ] `git diff --name-only <entry>..HEAD` shows no file outside the Allowed scope and no Demerzel change;
 - [ ] all applicable checks in section 11 pass;
@@ -1126,8 +1128,51 @@ failing-before and mutation run]
 
 # 18. Owner decisions
 
-None.
+Source of entries 1 to 8: the owner's message in chat of 2026-12-03 at 14:51
+BRT, answering the eight questions of section 5. Each entry is the
+recommended option (A) of the question with the same number, quoted in the
+owner's Portuguese with a faithful English translation. These answers do not
+authorize the Build; Build authorization and activation are recorded
+separately when the owner gives them.
 
-The questions in [section 5](#questions-for-the-owner) await the owner's
-answers. Each answer is recorded here from the owner's own message, with its
-date and contract impact, before the Build starts.
+1. **`2026-12-03`:** Finding id granularity: option (A). "um id por família
+   de checagem" ("one id per check family"). **Contract impact:** the
+   catalog and the paragraph after it, section 4's limit on
+   `dispatch_formats.py`, the id item of section 7 and the change budget of
+   section 15.
+2. **`2026-12-03`:** Whether the verdict set has three values or four:
+   option (A). "só PASS, HOLD e FAIL" ("only PASS, HOLD and FAIL").
+   **Contract impact:** the `verdict` rule and the paragraph after the
+   verdict table, the verdict refusals of section 7, the versioning rule's
+   list of closed values and the note for Demerzel.
+3. **`2026-12-03`:** Unit report format: option (A). "bloco YAML no topo do
+   Markdown" ("a YAML block at the top of the Markdown"). **Contract
+   impact:** outputs 3 and 5, the unit report shape and API of section 5,
+   the report items of section 7, `docs/report.example.md` in section 4 and
+   unit TC-0006.2, and the skill pointer of question 5.
+4. **`2026-12-03`:** How verdicts and reports are validated: option (A).
+   "comandos verdict e report no check_dispatch.py" ("verdict and report
+   commands on check_dispatch.py"). **Contract impact:** output 4, the
+   `command` field and the catalog's two ids, the commands of section 5 and
+   the note for Demerzel, the `verdict` and `report` items of section 7, the
+   `verdict` and `report` lines of section 11's Automated list, and unit
+   TC-0006.2's objective and its `writes` of `validators/check_dispatch.py`
+   and `tests/test_check_dispatch.py`.
+5. **`2026-12-03`:** Adoption in the delegation skill: option (A). "a skill
+   passa a pedir os formatos" ("the skill starts requiring the formats").
+   **Contract impact:** the skill path of section 4, output 6 and unit
+   TC-0006.3's `writes`.
+6. **`2026-12-03`:** ADR: option (A). "escreve o ADR" ("write the ADR").
+   **Contract impact:** the ADR path and numbering paragraph of section 4,
+   output 6, unit TC-0006.3's `writes` and the `adr` practice of section 8.
+7. **`2026-12-03`:** `check_contract.py`: option (A). "check_contract.py
+   ganha --json" ("check_contract.py gets --json"). **Contract impact:** its
+   paths in section 4 and unit TC-0006.1's `writes`; output 2; in section 5,
+   the `validator` and `data` rows, the rendering list, the `--json`
+   position rule, the catalog and the location table; the `--json` item of
+   section 7; the comparison cases of section 11; and "the four validators"
+   of section 15.
+8. **`2026-12-03`:** Demerzel compatibility probe: option (A). "faz a sonda
+   só leitura no Demerzel" ("run the read-only probe of Demerzel").
+   **Contract impact:** the Demerzel input of section 3, the Demerzel
+   compatibility check of section 11 and the probe criterion of section 12.
