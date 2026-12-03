@@ -4,7 +4,7 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #36`\
-**Status:** `ready` - proposal, not activated; the owner approved the wave order, and the Build still needs the owner's yes on this contract and the answers of section 18\
+**Status:** `ready` - proposal, not activated; the owner approved the wave order, and the Build still needs the owner's yes on this contract and the answers to the questions of section 5\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change reaches `validators/check_project.py` and `validators/check_dispatch.py`, the pin and dispatch gates Demerzel calls through its pin and parses by their exact output, `validators/check_repository.py`, the CI gate of every Radiant change, and it defines the verdict format faelplg/demerzel#36 will store as Radiant defines it\
 **Capability:** `default`\
@@ -21,8 +21,9 @@ as [radiant-delegation](../../skills/radiant-delegation/SKILL.md#provenance)
 requires.
 
 Activation: none yet. The owner answers the questions in
-[section 18](#18-owner-decisions) and authorizes the Build; the activation
-commit then records the answers in section 18, amends the sections each
+[section 5](#questions-for-the-owner) and authorizes the Build; the
+activation commit then records the answers in
+[section 18](#18-owner-decisions), amends the sections each
 answer names when it is not the recommended option, records the Demerzel
 commit of section 3 and moves the contract out of `ready`. If `main` has
 moved past the entry commit by then, in particular if TC-0007 has landed an
@@ -46,8 +47,11 @@ baseline of section 3 again at it before the Build starts.
   "Demerzel stores it as Radiant defines it and has no format of its own".
   Its body proposes `demerzel record <id> --verdict accepted|rejected --by <role>`
   and `status --json` with `verdicts: [{ by, verdict, digest, at }]`, where
-  `digest` is the report digest `collect` computes. Question 3 of section 18
-  reconciles those words with the `PASS`, `HOLD`, `FAIL` of #36.
+  `digest` is the report digest `collect` computes. By the owner's
+  2026-11-17 decision recorded on both issues, Demerzel uses the values
+  defined here, so `accepted|rejected` gives way to the `PASS`, `HOLD`,
+  `FAIL` of #36; question 2 of section 5 asks only whether that set gains a
+  fourth value.
 - [Epic #30](https://github.com/faelplg/radiant/issues/30), track 2:
   "structured validator output, verdict and report formats".
 - [Constitution, operational states](../../constitution/CONSTITUTION.md#5-operational-states):
@@ -99,8 +103,8 @@ The agent may assume as input:
 - Demerzel, read-only, at the commit the activation records. Planning read
   `67215da9f0b0c5b1beca1451f161872ff7d62645` with `git show`; Demerzel's
   `.radiant.json` pins Radiant at
-  `93d61c0e1f39025e55cc10049cc82c9854c04434`. Under question 9 of section
-  18, the Build reads Demerzel only with
+  `93d61c0e1f39025e55cc10049cc82c9854c04434`. Under question 8 of section
+  5, the Build reads Demerzel only with
   `git -C <checkout> show <commit>:<path>`, and the request supplies the
   checkout's absolute root; the contract does not carry it, because the
   repository check refuses personal paths.
@@ -134,6 +138,7 @@ with a `.radiant.json` whose `frame` and `active_contract` are files,
 | P3 no map | `python3 validators/check_project.py <tmp>` | 1 | stderr | `HOLD: [Errno 2] No such file or directory: '<tmp>/.radiant.json'` |
 | P4 `--json` | `python3 validators/check_project.py <tmp>/consumer --json` | 2 | stderr | `usage: check_project.py [-h] project` and `check_project.py: error: unrecognized arguments: --json` |
 | P5 no argument | `python3 validators/check_project.py` | 2 | stderr | usage, then `check_project.py: error: the following arguments are required: project` |
+| P6 failed `git` call, run from a `git archive` copy that is not a Git repository | `python3 -B validators/check_project.py <tmp>/consumer` | 1 | stderr | `HOLD: fatal: not a git repository (or any of the parent directories): .git`, from `error.stderr.strip()` of the `CalledProcessError` (`check_project.py:120`), not `str(error)` |
 
 A selected stack pack appends ` Stack pack: <id>.` to the P1 line, as the
 validators README states and `tests/test_integration.py` asserts.
@@ -149,11 +154,17 @@ invalid content prints `{"errors": [...]}` on stdout, and both use
 | D3 no block | `python3 validators/check_dispatch.py units README.md` | 1 | stdout | `{"errors": ["contract without a radiant-units block"]}` |
 | D4 schema 2 routing | `python3 validators/check_dispatch.py routing docs/routing.example.json` | 0 | stdout | the folded view `{"schema": 2, "rules": [...], "default": [...]}`, 1165 bytes, SHA-256 `3dc25c4e27c48fa7ce7b1021f0333f7ab69e41bf2279560ead5e28dbc6cdf196` |
 | D5 schema 1 routing | `python3 validators/check_dispatch.py routing tests/fixtures/routing-schema1.json` | 0 | stdout | 1374 bytes, SHA-256 `31f4f2dcc54290e2a8d0feafdeadf51b9fd47da1d6b476f3cabffad015997cb9` |
-| D6 harness without an adapter | `routing` on a schema 1 file whose rule `docs-only` uses `agy` then `codex` | 1 | stdout | `{"errors": ["rule 'docs-only': harness without an adapter 'agy'"]}` |
+| D6 harness without an adapter | `routing` on a schema 1 file whose rule `docs-only` uses the fictional `unknown-harness` then `codex` | 1 | stdout | `{"errors": ["rule 'docs-only': harness without an adapter 'unknown-harness'"]}` |
+| D6b phrase in another error | `routing -` with a schema 1 rule whose id is `x harness without an adapter` | 1 | stdout | `{"errors": ["rule 'x harness without an adapter': id is not kebab-case"]}`, an error that contains the phrase and is not about an adapter |
 | D7 missing file | `routing <tmp>/nope.json` | 1 | stdout | `{"errors": ["[Errno 2] No such file or directory: '<tmp>/nope.json'"]}` |
 | D8 invalid JSON | `printf '{' \| python3 validators/check_dispatch.py routing -` | 1 | stdout | `{"errors": ["Expecting property name enclosed in double quotes: line 1 column 2 (char 1)"]}` |
 | D9 `--json` | `python3 validators/check_dispatch.py --json routing docs/routing.example.json` | 2 | stderr | `usage: check_dispatch.py [-h] {units,routing} ...` and `check_dispatch.py: error: unrecognized arguments: --json` |
 | D10 no command | `python3 validators/check_dispatch.py` | 2 | stderr | usage, then `check_dispatch.py: error: the following arguments are required: command` |
+
+D6 uses a fictional harness, as `tests/test_check_dispatch.py` already does
+with `unknown-harness`, so the case keeps meaning "no adapter" after #29
+adds `adapters/agy/`. TC-0005's test that asserts the `agy` refusal bytes
+belongs to TC-0007, not to this contract.
 
 `check_contract.py` follows the same protocol as `check_dispatch.py`: success
 prints `{"template_version": ..., "practices": [...]}`, invalid content
@@ -183,7 +194,7 @@ not inspect AIKM. Keeping the default output byte for byte keeps it working.
 ## 4. Allowed scope
 
 The paths below assume the recommended option of every question in section
-18. Paths that depend on one answer say so; the activation removes them when
+5. Paths that depend on one answer say so; the activation removes them when
 the owner chooses otherwise.
 
 ### Paths allowed to change
@@ -217,14 +228,20 @@ docs/plans/TC-0006-structured-validator-output.md
 `validators/validator_output.py`, `validators/record_formats.py`, both new
 test modules, `docs/output-formats.md`, both examples and the ADR are new.
 Conditional paths: `validators/check_contract.py` and
-`tests/test_check_contract.py` follow question 8; `validators/record_formats.py`
+`tests/test_check_contract.py` follow question 7; `validators/record_formats.py`
 keeps its library either way, and the `verdict` and `report` commands in
-`check_dispatch.py` follow question 5; `skills/radiant-delegation/SKILL.md`
-follows question 6; the ADR follows question 7.
+`check_dispatch.py` follow question 4; `skills/radiant-delegation/SKILL.md`
+follows question 5; the ADR follows question 6.
 
-`validators/dispatch_formats.py` changes only to name the existing
-`harness without an adapter` text as a constant that its messages and the
-finding id of section 5 share; no message text changes. In
+`validators/dispatch_formats.py` changes only so that the routing
+validation tags each error with its kind where it is built: the
+`harness without an adapter` text becomes a constant, and the routing rules
+gain an internal helper that returns `(kind, message)` pairs, where `kind`
+is `harness-without-adapter` only for the candidate check that builds that
+message (today `validate_candidates`, `dispatch_formats.py:214`, which both
+schemas use). `validate_routing` stays a wrapper that returns the same
+plain strings, in the same order, so `check_repository.py`, the existing
+tests and every message are unchanged. No other rule of the module changes. In
 `tests/test_integration.py` and `tests/test_repository.py`, existing tests
 change only where they need the new exact-output assertions.
 `docs/integration.md`, `docs/verification.md` and `docs/capabilities.md`
@@ -311,12 +328,12 @@ paths do not overlap in time.
    shapes, the one place that renders a result as JSON, and
    `validate_result`, which checks a result against the format below.
 2. `--json` on `check_repository.py`, `check_project.py`,
-   `check_dispatch.py` and, under question 8, `check_contract.py`, each
+   `check_dispatch.py` and, under question 7, `check_contract.py`, each
    printing the validator result; the default output of each is rendered
    from the same findings and stays byte for byte the entry commit's.
 3. `validators/record_formats.py`: `validate_verdict`, `extract_report_block`
    and `validate_report`, with tests in `tests/test_record_formats.py`.
-4. Under question 5, `check_dispatch.py verdict <file|->` and
+4. Under question 4, `check_dispatch.py verdict <file|->` and
    `check_dispatch.py report <file|->`, with the protocol of `units` and
    `routing`.
 5. `docs/verdict.example.json` and `docs/report.example.md`, validated by
@@ -325,7 +342,7 @@ paths do not overlap in time.
    the finding id catalog, the compatibility and versioning rules), the
    validators README, the note for Demerzel in `docs/integration.md`, one
    pointer in `docs/verification.md`, one row in `docs/capabilities.md`, the
-   delegation skill pointers of question 6 and the ADR of question 7.
+   delegation skill pointers of question 5 and the ADR of question 6.
 
 Do not create additional artifacts without an observed need.
 
@@ -343,7 +360,7 @@ Do not create additional artifacts without an observed need.
       "id": "dispatch.routing.harness-without-adapter",
       "severity": "error",
       "location": { "path": "routing.json", "line": null },
-      "message": "rule 'docs-only': harness without an adapter 'agy'"
+      "message": "rule 'docs-only': harness without an adapter 'unknown-harness'"
     }
   ],
   "data": null
@@ -355,18 +372,26 @@ Do not create additional artifacts without an observed need.
 | `format` | Always `"validator-result"` |
 | `schema` | `1`; section "Compatibility and versioning" says when it changes |
 | `validator` | The script name: `check_repository.py`, `check_project.py`, `check_dispatch.py` or `check_contract.py` |
-| `command` | The `check_dispatch.py` subcommand (`units`, `routing`, and under question 5 `verdict`, `report`); `null` for the other validators |
+| `command` | The `check_dispatch.py` subcommand (`units`, `routing`, and under question 4 `verdict`, `report`); `null` for the other validators |
 | `status` | `PASS` when no finding has severity `error`; otherwise the word the default output already uses: `HOLD` for `check_project.py`, `FAIL` for the others |
 | `findings` | List in the order the default output lists the same messages; empty on `PASS` today |
 | `findings[].id` | One id from the catalog below; it names the kind of finding, so several findings may share it |
 | `findings[].severity` | `error` or `warning`; every finding the validators produce today is `error`, and only `error` makes `status` other than `PASS` |
-| `findings[].location` | `null`, or `{path, line}`: `path` is the repository-relative POSIX path for a file of the checked tree, the path as given on the command line for an input (`-` for standard input), or a field of `.radiant.json` resolved relative to the project; `line` is an integer from 1, or `null` when the code does not hold the number as a value |
-| `findings[].message` | Exactly the text the default output prints for that finding, without the `FAIL:` or `HOLD:` prefix |
+| `findings[].location` | `null`, or exactly `{path, line}`: `path` is non-empty text, `line` an integer from 1 or `null`; the table "Location by validator" below says which value each finding takes |
+| `findings[].message` | Non-empty text: exactly the text the default output prints for that finding, without the `FAIL:` or `HOLD:` prefix |
 | `data` | On `PASS`, the value the default mode reports: `{"documents": n, "links": n}` for `check_repository.py`; `{"revision": "<commit>", "stack_pack": "<id>" or null}` for `check_project.py`; the value `check_dispatch.py` and `check_contract.py` print today. `null` otherwise |
 
 Keys are printed in the order of the table, with
 `json.dumps(..., ensure_ascii=False)` and one trailing newline, so the JSON
 output is reproducible too.
+
+`validate_result(data)` returns a list of error strings, empty when the
+result is valid, and checks the table above plus these cross-field rules:
+`command` is a subcommand of `check_dispatch.py` when `validator` is
+`check_dispatch.py`, and `null` otherwise; a non-`PASS` status is `HOLD`
+only for `check_project.py` and `FAIL` only for the others; every finding
+id is one the catalog lists for that `validator`; `schema` and `line` are
+integers and not booleans, although Python's `isinstance(True, int)` holds.
 
 With `--json`, the result goes to stdout and nothing to stderr, for every
 status; exit codes are the default mode's: 0 for `PASS`, 1 for `HOLD` and
@@ -381,7 +406,7 @@ argparse options do.
 
 ### Finding id catalog
 
-Under question 2, option (A): one id per check family, plus one id for the
+Under question 1, option (A): one id per check family, plus one id for the
 one rule a consumer already tells apart. Every finding gets exactly one id.
 
 | Validator | Id | Findings it covers today |
@@ -401,17 +426,37 @@ one rule a consumer already tells apart. Every finding gets exactly one id.
 | | `project.clean` | local changes in the Radiant checkout |
 | | `project.path` | a map field whose path escapes, is missing or has the wrong type |
 | | `project.profile` | the Engineering Profile and its stack pack line |
-| `check_dispatch.py` | `dispatch.input` | an input that cannot be read or is not JSON |
+| `check_dispatch.py` | `dispatch.input` | an input that cannot be read or is not JSON, and a Radiant file the command reads (`agents.json`, `requirements.json`, adapter files) that cannot be read or is invalid |
 | | `dispatch.units` | the `radiant-units` block: missing, repeated, its YAML and its units |
 | | `dispatch.routing` | routing content, except the next row |
-| | `dispatch.routing.harness-without-adapter` | every routing error containing `harness without an adapter` |
-| | `dispatch.verdict` | a verdict document (question 5) |
-| | `dispatch.report` | a unit report block (question 5) |
+| | `dispatch.routing.harness-without-adapter` | a routing candidate, in either schema, whose harness has no adapter |
+| | `dispatch.verdict` | a verdict document (question 4) |
+| | `dispatch.report` | a unit report block (question 4) |
 | `check_contract.py` | `contract.input` | a contract, Profile or Radiant file that cannot be read |
 | | `contract.content` | every rule of `task_contracts.py` |
 
-The `harness without an adapter` id is chosen where the message is built,
-through the constant of section 4, not by searching the finished text.
+`check_dispatch.py` takes the `harness-without-adapter` kind from the
+`(kind, message)` pairs of section 4, where the message is built, never by
+searching the finished text: an error that only contains the phrase, such
+as case D6b's rule id, stays `dispatch.routing`. In `check_repository.py`,
+routing errors of `docs/routing.example.json` stay `repository.dispatch`,
+since that validator's ids are per check family.
+
+### Location by validator
+
+| Validator | Findings | `location` |
+| --- | --- | --- |
+| `check_repository.py` | Built by `check_repository.py` itself about one file it names: registry, global block, routing example, template, cards, index, card form, contracts, portability and links | `{path: <repository-relative POSIX path of that file>, line: null}` |
+| | Returned as finished strings by the read-only `adapter_facts.py` (`adapters/<name>/<file>: ...`), the Constitution check, and `repository.aborted` | `null`; the message keeps naming the file, and no path is parsed out of it |
+| `check_project.py` | `project.map`, including the missing map of P3, `project.pin` and `project.path` | `{path: ".radiant.json", line: null}`, relative to the project; the message names the field |
+| | `project.profile` | `{path: <the engineering_profile value as written in the map>, line: null}`; the path checks run before the profile is read |
+| | `project.checkout`, `project.clean` | `null`; they are about the Radiant checkout, not a project file |
+| `check_dispatch.py` | Content of the input: `dispatch.units`, `dispatch.routing`, its adapter row, `dispatch.verdict`, `dispatch.report`, and `dispatch.input` for the input itself | `{path: <the path as given on the command line, - for standard input, or the default routing path as default_routing() returns it when routing has no argument>, line}` |
+| | `dispatch.input` for a Radiant file the command reads | `null` |
+| | `line` | the `lineno` of a `json.JSONDecodeError` of the input, which the code holds as an integer; `null` for every other finding, including restricted YAML errors, whose line counts from the start of the block, not of the file, and stays in the message |
+| `check_contract.py` | `contract.content`, including the `Profile / Project practices:` rows | `{path: <the contract path as given, - for standard input>, line: null}`; a Profile row names the Profile in its message |
+| | `contract.input` for the contract or the `--profile` file | `{path: <that path as given>, line: null}` |
+| | `contract.input` for a Radiant file | `null` |
 
 ### Default output rendered from the findings
 
@@ -423,6 +468,9 @@ Each validator builds its findings first and renders both modes from them:
 - `check_project.py`: the `PASS:` line of section 3 on stdout; for the first
   finding, `HOLD: {message}` on stderr, exit 1. The check stops at its first
   divergence today and keeps doing so, so a `HOLD` result has one finding.
+  A failed `git` call keeps today's message, `error.stderr.strip()` of the
+  `CalledProcessError` (`check_project.py:120`), not `str(error)`, as case
+  P6 shows.
 - `check_dispatch.py` and `check_contract.py`: the parsed value, or
   `{"errors": [messages]}` on stdout.
 
@@ -468,15 +516,20 @@ documents the command without arguments and CI calls it that way.
 | `subject.unit` | `null` for the whole contract, or an id of that contract's form `TC-0000.N` |
 | `subject.revision` | The full commit judged: 40 or 64 lowercase hex characters |
 | `subject.report_sha256` | `null`, or the 64 lowercase hex SHA-256 of the report judged, as Demerzel's `collect` computes it |
-| `reasons` | List of findings with the validator result's `id`, `severity`, `location` and `message`, plus optional `fix_target` |
+| `reasons` | List of findings with the validator result's `id`, `severity`, `location` and `message`, with the same rules (`message` non-empty text, `line` an integer and not a boolean), plus optional `fix_target`; a reason has no other key |
 | `reasons[].id` | A token matching `[A-Za-z0-9][A-Za-z0-9._-]*`: a reviewer's own label such as `F1`, or a validator finding id when the reason comes from a validator |
-| `reasons[].fix_target` | Optional: one of the Constitution's `fixTarget` layers, written as the Constitution names them (`Frame`, `Challenge`, `Spec`, `Design`, `Plan`, `Task Contract`, `Procedure`, `Verification Rule`, `Knowledge`, `Context`, `Operational Memory`) |
+| `reasons[].fix_target` | Optional, and omitted when absent; `null` is refused. One of the Constitution's `fixTarget` layers, written as the Constitution names them (`Frame`, `Challenge`, `Spec`, `Design`, `Plan`, `Task Contract`, `Procedure`, `Verification Rule`, `Knowledge`, `Context`, `Operational Memory`) |
+
+`validate_verdict(data, profiles)` takes the parsed JSON value and the
+profile names read from `agents.json` by the caller, as `validate_units`
+takes its agents, and returns a list of error strings, empty when the
+verdict is valid. `schema` is an integer and not a boolean.
 
 A verdict holds no model ID and no time. The model goes to the provenance
 line of the report, as the delegation skill requires. The time is the
 recording's, which Demerzel #36's `at` already holds.
 
-Under question 3, option (A), the three values are closed: a critique that
+Under question 2, option (A), the three values are closed: a critique that
 needs fixes before acceptance, which TC-0005 recorded as "PASS WITH FIXES",
 is `FAIL` with `error` reasons, each with its `fix_target`, and the next
 round confirms each fix before a `PASS`; nits are `warning` reasons of a
@@ -485,7 +538,7 @@ report's `DONE`, `HOLD`, `FAIL` below state the author's own.
 
 ### Data shape: unit report
 
-Under question 4, option (A): one fenced `radiant-report` block, in the
+Under question 3, option (A): one fenced `radiant-report` block, in the
 restricted YAML of [execution units](../../contracts/README.md#execution-units),
 at the top of the Completion report at `.radiant/reports/<id>.md`. The rest
 of the report stays section 16 of the template, so the digest Demerzel
@@ -508,19 +561,32 @@ reasons: []
 | block | Exactly one `radiant-report` block in the file, read by `radiant_yaml.py` |
 | keys | Exactly `contract`, `unit`, `status`, `revision`, `changed`, `checks` and `reasons` |
 | `contract`, `unit` | As the verdict's subject; `unit` is required here and starts with `contract` |
-| `status` | `DONE`, `HOLD` or `FAIL`, the Constitution's states, equal to the report's `Status` |
-| `revision` | The full commit the unit ended at, always quoted, since it may start with a digit |
+| `status` | `DONE`, `HOLD` or `FAIL`, the Constitution's states |
+| `revision` | Text matching `[0-9a-f]{40}` or `[0-9a-f]{64}`: the full commit the unit ended at |
 | `changed` | Paths the unit changed, relative and normalized by the rule `writes` follows; may be empty |
-| `checks` | List of `{command, exit}`: a non-empty command and its integer exit code; may be empty |
+| `checks` | List of mappings with exactly the keys `command`, non-empty text, and `exit`, an integer and not a boolean; may be empty |
 | `reasons` | List of non-empty texts; at least one for `HOLD` and `FAIL` |
 
-Comparing `changed` with the unit's `writes` stays the orchestrator's
-readback, as the delegation skill says; the format does not read the
-contract.
+The API mirrors `extract_units_block` and `validate_units`:
+`extract_report_block(markdown)` returns the block's text, `None` when the
+file has no block, and raises `ValueError` when it has more than one;
+`validate_report(data)` takes the value `radiant_yaml.load` returns for
+that text and returns a list of error strings, empty when the block is
+valid. The `report` command of section 5 turns no block, two blocks and a
+restricted YAML error, with its line, into errors before `validate_report`
+runs.
+
+Authoring rules, which no validator checks: the block comes first in the
+report, its `status` equals the report's `### Status`, and `revision` is
+always written in double quotes, because restricted YAML refuses an unquoted
+value that starts with a digit and cannot tell a quoted commit from an
+unquoted one that starts with a letter. Comparing `changed` with the unit's
+`writes` stays the orchestrator's readback, as the delegation skill says;
+the format does not read the contract or the Markdown around the block.
 
 ### Validation commands for verdicts and reports
 
-Under question 5, option (A), with the protocol of `units`:
+Under question 4, option (A), with the protocol of `units`:
 
 - `check_dispatch.py verdict <file|->` prints the parsed verdict and exits 0,
   or `{"errors": [...]}` and exit 1.
@@ -580,6 +646,7 @@ section 18; each stands unless the owner overturns it in review.
 
 | Decision | Choice | Basis |
 | --- | --- | --- |
+| `--json` on `check_dispatch.py`, which already prints JSON | `--json` prints the validator result: today's success value goes under `data` and each error string becomes a finding; the default output stays today's JSON, byte for byte | Issue #36 scope names `check_dispatch.py` among the validators that gain `--json` with "status, findings with id, severity, location, message", which today's `{"errors": [...]}` lacks; its acceptance keeps the default output unchanged |
 | How the default output stays unchanged | Both modes render from one findings list; messages are today's exact strings | Issue #36 acceptance; section 3 baseline |
 | `status` values | The word each validator already prints: `HOLD` for `check_project.py`, `FAIL` for the others | `check_project.py:121`, `check_repository.py:183,193`; Demerzel's `pin-mismatch` reads `HOLD:` |
 | `severity` | `error` and `warning`; validators emit only `error` today | Issue #36 asks for severity; a verdict needs non-blocking reasons, the nits of TC-0005's provenance |
@@ -589,15 +656,137 @@ section 18; each stands unless the owner overturns it in review.
 | Report and contract | The format does not compare `changed` with `writes` | Delegation skill readback |
 | Demerzel compatibility tests | Tests mirror the readers of section 3 | TC-0005 section 11 |
 
+### Questions for the owner
+
+Each question is a plain choice; option (A) is the author's recommendation,
+and sections 4, 5, 7 and 11 are written for it. None is answered yet. The
+activation records each answer in [section 18](#18-owner-decisions), from
+the owner's own message, and amends the sections the question's contract
+impact names when the answer is not (A).
+
+1. **How fine finding ids are.**
+   - (A) One id per check family, plus `dispatch.routing.harness-without-adapter`,
+     as the catalog of section 5. Consequence: library modules keep
+     returning plain strings, except the routing rules of
+     `dispatch_formats.py`, which tag their errors with a kind behind a
+     wrapper that keeps `validate_routing` unchanged (section 4); a consumer
+     that needs a finer split asks for it with evidence.
+   - (B) One id per rule, for every message of every library module.
+     Consequence: the finest reading for consumers; every library module
+     changes its return type, and on the order of 150 error sites (counted
+     by `errors.append`, `errors +=`, `errors.extend` and `raise ValueError`
+     in `validators/`) become public names.
+   - Recommendation: (A), the smallest set that serves the one observed
+     need (EB-01).
+   - Contract impact: the catalog and the paragraph after it, section 4's
+     limit on `dispatch_formats.py`, the id item of section 7 and the change
+     budget of section 15.
+2. **Whether the verdict set has three values or four.**
+   - (A) Exactly `PASS`, `HOLD`, `FAIL`. A critique that needs fixes before
+     acceptance, which TC-0005 recorded as "PASS WITH FIXES", is `FAIL` with
+     `error` reasons and `fix_target`; the next round confirms each fix, as
+     the delegation skill already says; nits are `warning` reasons of a
+     `PASS`. Consequence: the issue's three words; a fixable finding reads as
+     `FAIL` until the round that confirms the fix.
+   - (B) A fourth value, `PASS_WITH_FIXES`. Consequence: matches the word
+     TC-0005 used; every reader, Demerzel #36 included, must decide whether
+     it accepts, and the issue's three-value set grows.
+   - Recommendation: (A).
+   - Contract impact: the `verdict` rule and the paragraph after the verdict
+     table, the verdict refusals of section 7, the versioning rule's list of
+     closed values and the note for Demerzel.
+3. **Unit report format.**
+   - (A) One `radiant-report` block in restricted YAML at the top of the
+     Markdown Completion report. Consequence: one file, readable by people
+     and by `radiant_yaml.py`; Demerzel's digest covers both.
+   - (B) A sibling `.radiant/reports/<id>.json`. Consequence: plain JSON;
+     two files to collect, digest and keep consistent.
+   - (C) Required Markdown headings only. Consequence: no new syntax; a
+     reader parses prose headings, the fragility this issue removes.
+   - Recommendation: (A), the same pattern as `radiant-units`.
+   - Contract impact: outputs 3 and 5, the unit report shape and API of
+     section 5, the report items of section 7, `docs/report.example.md` in
+     section 4 and unit TC-0006.2, and the skill pointer of question 5.
+4. **How verdicts and reports are validated.**
+   - (A) `check_dispatch.py verdict <file|->` and `report <file|->`, with the
+     `units` protocol. Consequence: Demerzel validates through its pin, as it
+     does units and routing, and keeps no format code; two more public
+     commands to keep stable.
+   - (B) Library functions used by the tests and `check_repository.py` only.
+     Consequence: no new command; Demerzel #36 must reimplement the rules or
+     store unvalidated documents, against "no format of its own".
+   - Recommendation: (A).
+   - Contract impact: output 4, the `command` field and the catalog's two
+     ids, the commands of section 5 and the note for Demerzel, the `verdict`
+     and `report` items of section 7, the `verdict` and `report` lines of
+     section 11's Automated list, and unit TC-0006.2's objective and its
+     `writes` of `validators/check_dispatch.py` and
+     `tests/test_check_dispatch.py`.
+5. **Adoption in the delegation skill.**
+   - (A) `skills/radiant-delegation/SKILL.md` points to the formats: the
+     verifier's judgment is a verdict in the format, and a backend dispatch
+     report starts with the `radiant-report` block; the skill version moves
+     from `0.2.2` to `0.2.3`. No gate requires either. Consequence: agents
+     produce what Demerzel reads; a consumer that bumps its pin gets the new
+     instruction.
+   - (B) Formats only in `docs/output-formats.md`. Consequence: no process
+     change; verdicts stay prose until a later change adopts them.
+   - Recommendation: (A), so the formats have producers when Demerzel #36
+     lands.
+   - Contract impact: the skill path of section 4, output 6 and unit
+     TC-0006.3's `writes`.
+6. **ADR.**
+   - (A) A new ADR, numbered as section 4 says, records the validator output
+     protocol, the verdict and the report formats and their versioning rule.
+     Consequence: the decision lives where `AGENTS.md` says structural
+     decisions live.
+   - (B) No ADR; `docs/output-formats.md` and this contract record it.
+     Consequence: one document fewer.
+   - Recommendation: (A).
+   - Contract impact: the ADR path and numbering paragraph of section 4,
+     output 6, unit TC-0006.3's `writes` and the `adr` practice of section 8.
+7. **`check_contract.py`.**
+   - (A) It gains `--json` too, with ids `contract.input` and
+     `contract.content`. Consequence: every Radiant validator that prints a
+     result shares one format; one more validator to compare byte for byte.
+   - (B) Left out, with a follow-up issue. Consequence: the scope stays the
+     three validators the issue names; one validator keeps a different
+     protocol for now.
+   - Recommendation: (A), because it already shares `check_dispatch.py`'s
+     protocol and the inconsistency would otherwise need its own issue.
+   - Contract impact: its paths in section 4 and unit TC-0006.1's `writes`;
+     output 2; in section 5, the `validator` and `data` rows, the rendering
+     list, the `--json` position rule, the catalog and the location table;
+     the `--json` item of section 7; the comparison cases of section 11; and
+     "the four validators" of section 15.
+8. **Demerzel compatibility probe.**
+   - (A) The Build reads, read-only, `src/radiant/validators.ts`,
+     `src/core/commands/collect.ts` and `src/core/project.ts` at the Demerzel
+     commit recorded at activation, confirms the line references of section
+     3 and reports in section 16. Consequence: the compatibility tests mirror
+     the real readers; the sandbox needs read access to that checkout.
+   - (B) No probe; the tests mirror the references as planned. Consequence:
+     no consumer access; a drift in Demerzel since planning is found at its
+     pin bump.
+   - Recommendation: (A), as TC-0005 did by its own owner decision 7; that
+     answer does not carry over to this contract.
+   - Contract impact: the Demerzel input of section 3, the Demerzel
+     compatibility check of section 11 and the probe criterion of section 12.
+
 ### Build order
 
-Each step is one commit; after each, every automated check of section 11
-passes. New files are staged before the full test run:
-`tests/test_repository.py` copies only `git ls-files` into its fixtures.
+Each step is one commit. After each, the automated checks of section 11
+whose commands and files exist at that step pass: after step 1, the ones the
+entry commit already has; after step 2, those plus every `--json` command;
+after steps 3 and 4, the full list. New files are staged before the full
+test run: `tests/test_repository.py` copies only `git ls-files` into its
+fixtures.
 
-1. **Exact output first.** Before any validator changes, add exact-output
-   tests for the baseline cases of section 3 that no test asserts yet, and
-   see them pass on the entry code. They are the regression net of step 2.
+1. **Exact output first, a preparatory commit of TC-0006.1.** Before any
+   validator changes, add exact-output tests for the baseline cases of
+   section 3 that no test asserts yet, and see them pass on the entry code.
+   They are the regression net of step 2. Commit:
+   `test(validators): add baseline exact-output tests`.
 2. **Validator result, test-first (TC-0006.1).** Tests for the format,
    `validate_result`, `--json` on each validator and both renderings; see
    them fail; implement; see them pass. Commit:
@@ -634,16 +823,18 @@ Record it as an observation or a Learn Back candidate.
 # 7. Functional requirements
 
 - [ ] Without `--json`, each case of section 3 gives the same exit code and the same bytes on stdout and stderr as at the entry commit, by the cross-revision comparison of section 11; usage text is the only exception.
-- [ ] `--json` on `check_repository.py`, `check_project.py`, `check_dispatch.py units` and `check_dispatch.py routing`, and under question 8 `check_contract.py`, prints one validator result on stdout, nothing on stderr, and exits 0 for `PASS` and 1 otherwise.
-- [ ] Every result printed in the tests validates with `validate_result`; `validate_result` refuses a missing or unknown top-level key, a `status` that contradicts the severities, an unknown severity, an id outside the catalog, a `location` that is neither `null` nor `{path, line}`, a `line` below 1 and a non-null `data` on a status other than `PASS`.
+- [ ] `--json` on `check_repository.py`, `check_project.py`, `check_dispatch.py units` and `check_dispatch.py routing`, and under question 7 `check_contract.py`, prints one validator result on stdout, nothing on stderr, and exits 0 for `PASS` and 1 otherwise.
+- [ ] Every result printed in the tests validates with `validate_result`; `validate_result` refuses a missing or unknown top-level key, a `status` that contradicts the severities, an unknown severity, a `location` that is neither `null` nor exactly `{path, line}`, a `line` below 1, a boolean `schema` or `line`, an empty `message`, a non-null `data` on a status other than `PASS`, and the cross-field mismatches of section 5: a `command` that does not fit the `validator`, `HOLD` from a validator other than `check_project.py` or `FAIL` from it, and an id the catalog does not list for that `validator`.
 - [ ] For each validator and status, the default output equals the rendering of the findings that `--json` prints for the same input.
-- [ ] Every finding of the validators has one id from the catalog of section 5; a routing error naming a harness without an adapter, from either schema, has `dispatch.routing.harness-without-adapter`, and other routing errors `dispatch.routing`.
-- [ ] `check_project.py --json` gives `HOLD` with one `project.pin` finding for case P2 and `PASS` with `data.revision` equal to the pin for case P1, and `data.stack_pack` names a selected pack.
+- [ ] Every finding of the validators has one id from the catalog of section 5, and its `location` follows the table "Location by validator".
+- [ ] In `check_dispatch.py`, a routing candidate whose harness has no adapter, in either schema, has `dispatch.routing.harness-without-adapter`, and every other routing error has `dispatch.routing`, including case D6b, whose message contains the phrase; `validate_routing` returns the same strings as at the entry commit. In `check_repository.py`, every routing example error stays `repository.dispatch`.
+- [ ] `check_project.py --json` gives `HOLD` with one `project.pin` finding for case P2, one `project.checkout` finding whose message is case P6's text after `HOLD: ` for case P6, and `PASS` with `data.revision` equal to the pin for case P1; `data.stack_pack` names a selected pack.
 - [ ] `check_repository.py` with an argument other than `--json` exits 2; with no argument its output is unchanged.
 - [ ] `check_dispatch.py` accepts `--json` before and after the subcommand, with the same result.
-- [ ] `validate_verdict` refuses: an unknown or missing key at any level; a `verdict` outside the three; a `PASS` with an `error` reason; a `HOLD` or `FAIL` without one; a `by` that is neither `orchestrator`, `human` nor a profile; a malformed contract, unit or revision; a unit of another contract; a `report_sha256` that is not 64 lowercase hex; a reason id outside its pattern; a `fix_target` outside the Constitution's layers.
-- [ ] `validate_report` refuses: no block or more than one; invalid restricted YAML, with the line; an unknown or missing key; a `status` outside `DONE`, `HOLD`, `FAIL`; a `HOLD` or `FAIL` without reasons; a unit of another contract; a revision that is not a full commit; a path in `changed` that is absolute or not normalized; a check without command or with a non-integer exit.
-- [ ] Under question 5, `check_dispatch.py verdict` and `report` follow the `units` protocol, from a path or `-`, and `docs/verdict.example.json` and `docs/report.example.md` pass them and `check_repository.py`.
+- [ ] `validate_verdict(data, profiles)` refuses: an unknown or missing key at any level; a boolean `schema` or `line`; a `verdict` outside the three; a `PASS` with an `error` reason; a `HOLD` or `FAIL` without one; a `by` that is neither `orchestrator`, `human` nor one of `profiles`; a malformed contract, unit or revision; a unit of another contract; a `report_sha256` that is not 64 lowercase hex; a reason id outside its pattern; an empty reason `message`; a `fix_target` that is `null` or outside the Constitution's layers.
+- [ ] `extract_report_block` returns `None` without a block and raises `ValueError` with more than one; `validate_report(data)`, on the parsed block, refuses: an unknown or missing key; a `status` outside `DONE`, `HOLD`, `FAIL`; a `HOLD` or `FAIL` without reasons; an empty reason; a unit of another contract; a `revision` that does not match `[0-9a-f]{40}` or `[0-9a-f]{64}`; a path in `changed` that is absolute or not normalized; a check with a key other than `command` and `exit`, an empty command, or an `exit` that is not an integer or is a boolean.
+- [ ] The `report` command turns a file without a block, with two blocks, or with invalid restricted YAML into errors, the last one with its line; it does not compare the block's `status` with the report's `### Status` or check where the block sits.
+- [ ] Under question 4, `check_dispatch.py verdict` and `report` follow the `units` protocol, from a path or `-`, and `docs/verdict.example.json` and `docs/report.example.md` pass them and `check_repository.py`.
 - [ ] `check_repository.py` refuses a verdict or report example that its validator refuses, with `repository.records` in JSON mode.
 
 # 8. Engineering Check
@@ -666,7 +857,7 @@ Record it as an observation or a Learn Back candidate.
 | `tdd` | EB-03 | Every expected output is known before coding | Failing runs before each implementation, in the Completion report |
 | `test-strategy` | EB-03 | Format rules are unit tested; each command is proven at its CLI boundary on real inputs | `tests/test_validator_output.py`, `tests/test_record_formats.py`, command and repository tests |
 | `semantic-versioning` | EB-02 | Three published formats whose consumers pin Radiant | The `schema` rule of section 5 and its doc |
-| `adr` | EB-01 | A consumer-facing output protocol, costly to change once read | The ADR, under question 7 |
+| `adr` | EB-01 | A consumer-facing output protocol, costly to change once read | The ADR, under question 6 |
 
 # 9. Project-specific constraints
 
@@ -723,23 +914,35 @@ git archive "$ENTRY" validators | tar -x -C "$W/old"
 
 In each of the two trees, from its root, run every case below and save exit
 code, stdout and stderr; then compare each pair with `cmp`, all exiting 0.
+Inputs outside the trees, such as the consumer fixture and the routing
+files, live at one path under `$W` that both runs share. Only two
+substitutions are made before `cmp`, and each is named below; every other
+case is compared raw.
 
 - R1 and R3 of section 3 with `python3 -B validators/check_repository.py`,
   and R4 with the routing example removed. R3's faults are applied
-  identically to both trees.
-- D1 to D8 of section 3 with relative paths, so messages naming a path are
-  equal in both trees, plus `routing` with no argument and
-  `XDG_CONFIG_HOME` pointing to a directory holding a copy of
+  identically to both trees. R4's message embeds the tree's resolved root,
+  because `check_repository.py:20` resolves `ROOT` from `__file__`, so
+  before `cmp` each tree's `Path(<tree>).resolve()` is replaced with
+  `<root>` in R4's stderr.
+- D1 to D8 and D6b of section 3 with relative paths, so messages naming a
+  path are equal in both trees, plus `routing` with no argument and
+  `XDG_CONFIG_HOME` pointing to a directory under `$W` holding a copy of
   `tests/fixtures/routing-schema1.json` as `radiant/routing.json`, and
   `units -` on standard input for every `docs/plans/TC-*.md`.
-- Under question 8, `check_contract.py` on every `docs/plans/TC-*.md`, on
+- Under question 7, `check_contract.py` on every `docs/plans/TC-*.md`, on
   `templates/task-contract.md` and on a contract without section 8.
-- For `check_project.py`, each tree becomes a Git repository
-  (`git init -q`, `git add -A`, `git commit -q` with fixed author and date
-  variables), and the fixture consumer of section 3 is pinned to that
-  tree's own commit for P1, to forty zeros for P2, has no map for P3, and
-  has a dirty checkout for one more case. P1's stdout is compared after
-  replacing the 40-hex commit with `<rev>`; the others are compared raw.
+- For `check_project.py`, P6 runs first, while the trees are not yet Git
+  repositories, with `GIT_CEILING_DIRECTORIES=$W` so that no enclosing
+  repository is found; the `git` call fails as in section 3, with the same
+  bytes, as planning checked at the entry commit. Then each tree
+  becomes a Git repository (`git init -q`, `git add -A`,
+  `git -c user.name=Fixture -c user.email=fixture@example.invalid -c commit.gpgsign=false commit -q`,
+  as `tests/test_integration.py` does, with fixed date variables), and the
+  shared consumer fixture is pinned to that tree's own commit for P1, to
+  forty zeros for P2, has no map for P3, and has a dirty checkout for one
+  more case. P1's stdout is compared after replacing the 40-hex commit with
+  `<rev>`.
 
 If the entry commit's validators refuse a tree for a reason other than the
 faults applied, the Build stops on HOLD and reports it.
@@ -750,8 +953,11 @@ faults applied, the Build stops on HOLD and reports it.
   repository tests run the real command, as `tests/test_check_dispatch.py`,
   `tests/test_repository.py` and `tests/test_integration.py` do.
 - Exact-output tests assert the baseline strings of section 3 for R1's
-  pattern, R3, R4, P1, P2, D3, D6 and D8, so the property outlives this
-  contract's comparison.
+  pattern, R3, R4, P1, P2, P6, D3, D6, D6b and D8, so the property outlives
+  this contract's comparison. P6 runs with the Radiant root in a directory
+  that is not a Git repository, as `tests/test_integration.py` builds
+  checkouts. Every new test that needs a harness without an adapter uses a
+  fictional name such as `unknown-harness`, never `agy`, which #29 adds.
 - Failing-before: each new test is run before its implementation and seen to
   fail, and the Completion report shows each run. Tests of new modules fail
   with `ModuleNotFoundError`, which proves only that they reach the new
@@ -760,7 +966,9 @@ faults applied, the Build stops on HOLD and reports it.
   default `PASS` line from a changed template; print the result on stderr in
   JSON mode; return `PASS` with an `error` finding; return `FAIL` instead of
   `HOLD` for `check_project.py`; drop `location`; give every routing error
-  `dispatch.routing`; print the result without `--json`; ignore `--json`
+  `dispatch.routing`; choose the adapter id by searching the message for the
+  phrase; use `str(error)` for a failed `git` call; accept a boolean
+  `exit`; print the result without `--json`; ignore `--json`
   after the subcommand; accept a `PASS` verdict with an `error` reason; accept
   a `HOLD` verdict without reasons; accept a report status outside the
   three; accept two report blocks; accept a short revision; accept an
@@ -772,7 +980,7 @@ faults applied, the Build stops on HOLD and reports it.
   matches `^PASS: Radiant ([0-9a-f]{40}|[0-9a-f]{64});` on stdout, or exits 1
   with a stderr line starting `HOLD:`; `units -` and `routing` keep the
   shapes of section 3; an adapterless harness keeps the phrase
-  `harness without an adapter`. Under question 9, the Build confirms these
+  `harness without an adapter`. Under question 8, the Build confirms these
   against the recorded Demerzel commit and reports the probe in section 16.
 - `rg` over `validators/` finds each message literal of the changed
   validators once, so the two modes cannot drift apart.
@@ -799,7 +1007,8 @@ After execution:
   vendor different from the Build's; this is a routing choice, not a rule
   this contract adds ([delivery flow](../delivery-flow.md#5-independent-critique)).
   It checks the result against this contract, issue #36's acceptance and
-  section 18, reruns the cross-revision comparison itself, and writes one
+  the owner's answers in section 18, reruns the cross-revision comparison
+  itself, and writes one
   reason of its own verdict in the new format as a consumer would.
 - Launched and collected by the orchestrator, never by the Build. The
   orchestrator records role, capability, harness, full model ID and command
@@ -815,7 +1024,7 @@ The task can only be declared `DONE` when:
 - [ ] `python3 -m unittest discover -s tests -v` passes, with every format rule of section 7 tested and every printed result validated by `validate_result` (issue #36: "Schemas documented and tested");
 - [ ] `docs/output-formats.md` documents the validator result, the finding id catalog, the verdict and the unit report with every field and value of section 5, and the versioning rule;
 - [ ] `docs/verdict.example.json` and `docs/report.example.md` pass their validators and `check_repository.py`;
-- [ ] the Demerzel compatibility tests of section 11 pass, and the probe of question 9, if chosen, is reported;
+- [ ] the Demerzel compatibility tests of section 11 pass, and the probe of question 8, if chosen, is reported;
 - [ ] `docs/integration.md` has the note for Demerzel, linking faelplg/demerzel#36;
 - [ ] `git diff --name-only <entry>..HEAD` shows no file outside the Allowed scope and no Demerzel change;
 - [ ] all applicable checks in section 11 pass;
@@ -827,8 +1036,8 @@ The task can only be declared `DONE` when:
 
 Stop and ask for a decision when:
 
-- a question of section 18 has no recorded answer at activation, or the Build
-  would need to depart from an answer;
+- a question of section 5 has no answer recorded in section 18 at
+  activation, or the Build would need to depart from an answer;
 - keeping the default output byte for byte would need a change to a message,
   a stream or an exit code, or the entry commit's validators refuse a
   comparison tree for another reason;
@@ -861,7 +1070,8 @@ The agent may:
 - restructure the four validators so that each check returns findings with
   an id, keeping every message, stream, exit code and check order;
 - name the `harness without an adapter` text as a constant in
-  `dispatch_formats.py`;
+  `dispatch_formats.py` and add the internal `(kind, message)` helper of
+  section 4 behind an unchanged `validate_routing`;
 - update directly affected tests and pointers.
 
 The agent may not, without HOLD:
@@ -916,118 +1126,8 @@ failing-before and mutation run]
 
 # 18. Owner decisions
 
-None recorded yet. The owner's answers to the questions below are recorded
-here from the owner's own message, with date and contract impact, before the
-Build starts. Each question is a plain choice; option (A) is the author's
-recommendation, and sections 4, 5, 7 and 11 are written for it.
+None.
 
-### Open questions
-
-1. **What `--json` means for `check_dispatch.py`, which already prints JSON.**
-   - (A) `--json` prints the validator result; today's success value moves to
-     `data` and each error string becomes a finding. The default output stays
-     today's JSON, byte for byte. Consequence: the three validators share one
-     format and Demerzel can read ids; `check_dispatch.py` has two JSON
-     outputs to keep stable.
-   - (B) No flag; today's output is documented as its structured form.
-     Consequence: one output; its errors keep no id, severity or location,
-     so the issue's schema covers two validators, and `harness without an
-     adapter` stays a phrase to match.
-   - Recommendation: (A), because the issue names `check_dispatch.py` and the
-     only finding a consumer tells apart today needs an id.
-   - Contract impact: output 2, the `command` field, the
-     `check_dispatch.py` rows of the catalog and the `--json` position rule.
-2. **How fine finding ids are.**
-   - (A) One id per check family, plus `dispatch.routing.harness-without-adapter`,
-     as the catalog of section 5. Consequence: library modules keep returning
-     plain strings; a consumer that needs a finer split asks for it with
-     evidence.
-   - (B) One id per rule, for every message of every library module.
-     Consequence: the finest reading for consumers; every library module
-     changes its return type, and on the order of 150 error sites (counted
-     by `errors.append`, `errors +=`, `errors.extend` and `raise ValueError`
-     in `validators/`) become public names.
-   - Recommendation: (A), the smallest set that serves the one observed
-     need (EB-01).
-   - Contract impact: the catalog, section 4's limit on
-     `dispatch_formats.py`, the change budget.
-3. **Verdict values, the "PASS WITH FIXES" case and Demerzel #36's words.**
-   - (A) Exactly `PASS`, `HOLD`, `FAIL`. A critique that needs fixes is `FAIL`
-     with `error` reasons and `fix_target`; the next round confirms each fix,
-     as the delegation skill already says; nits are `warning` reasons of a
-     `PASS`. Demerzel #36 stores these values instead of `accepted|rejected`.
-     Consequence: the issue's three words; a fixable finding reads as `FAIL`
-     until the round that confirms the fix.
-   - (B) A fourth value, `PASS_WITH_FIXES`. Consequence: matches the word
-     TC-0005 used; readers must decide whether it accepts, and the issue's
-     three-value set grows.
-   - Recommendation: (A).
-   - Contract impact: the `verdict` rule and the paragraph after the verdict
-     table, the verdict refusals of section 7 and the note for Demerzel.
-4. **Unit report format.**
-   - (A) One `radiant-report` block in restricted YAML at the top of the
-     Markdown Completion report. Consequence: one file, readable by people
-     and by `radiant_yaml.py`; Demerzel's digest covers both.
-   - (B) A sibling `.radiant/reports/<id>.json`. Consequence: plain JSON;
-     two files to collect, digest and keep consistent.
-   - (C) Required Markdown headings only. Consequence: no new syntax; a
-     reader parses prose headings, the fragility this issue removes.
-   - Recommendation: (A), the same pattern as `radiant-units`.
-   - Contract impact: the unit report shape, `validate_report`, the report
-     example and the delegation skill pointer.
-5. **How verdicts and reports are validated.**
-   - (A) `check_dispatch.py verdict <file|->` and `report <file|->`, with the
-     `units` protocol. Consequence: Demerzel validates through its pin, as it
-     does units and routing, and keeps no format code; two more public
-     commands to keep stable.
-   - (B) Library functions used by the tests and `check_repository.py` only.
-     Consequence: no new command; Demerzel #36 must reimplement the rules or
-     store unvalidated documents, against "no format of its own".
-   - Recommendation: (A).
-   - Contract impact: output 4, the commands of section 5, the `verdict` and
-     `report` items of section 7 and the catalog's two ids.
-6. **Adoption in the delegation skill.**
-   - (A) `skills/radiant-delegation/SKILL.md` points to the formats: the
-     verifier's judgment is a verdict in the format, and a backend dispatch
-     report starts with the `radiant-report` block; the skill version moves
-     from `0.2.2` to `0.2.3`. No gate requires either. Consequence: agents
-     produce what Demerzel reads; a consumer that bumps its pin gets the new
-     instruction.
-   - (B) Formats only in `docs/output-formats.md`. Consequence: no process
-     change; verdicts stay prose until a later change adopts them.
-   - Recommendation: (A), so the formats have producers when Demerzel #36
-     lands.
-   - Contract impact: the skill path of section 4 and unit TC-0006.3.
-7. **ADR.**
-   - (A) A new ADR, numbered as section 4 says, records the validator output
-     protocol, the verdict and the report formats and their versioning rule.
-     Consequence: the decision lives where `AGENTS.md` says structural
-     decisions live.
-   - (B) No ADR; `docs/output-formats.md` and this contract record it.
-     Consequence: one document fewer.
-   - Recommendation: (A).
-   - Contract impact: the ADR path, unit TC-0006.3 and the `adr` practice.
-8. **`check_contract.py`.**
-   - (A) It gains `--json` too, with ids `contract.input` and
-     `contract.content`. Consequence: every Radiant validator that prints a
-     result shares one format; one more validator to compare byte for byte.
-   - (B) Left out, with a follow-up issue. Consequence: the scope stays the
-     three validators the issue names; one validator keeps a different
-     protocol for now.
-   - Recommendation: (A), because it already shares `check_dispatch.py`'s
-     protocol and the inconsistency would otherwise need its own issue.
-   - Contract impact: its paths in section 4, output 2, the catalog and the
-     comparison cases of section 11.
-9. **Demerzel compatibility probe.**
-   - (A) The Build reads, read-only, `src/radiant/validators.ts`,
-     `src/core/commands/collect.ts` and `src/core/project.ts` at the Demerzel
-     commit recorded at activation, confirms the line references of section
-     3 and reports in section 16. Consequence: the compatibility tests mirror
-     the real readers; the sandbox needs read access to that checkout.
-   - (B) No probe; the tests mirror the references as planned. Consequence:
-     no consumer access; a drift in Demerzel since planning is found at its
-     pin bump.
-   - Recommendation: (A), as TC-0005 did by its own owner decision 7; that
-     answer does not carry over to this contract.
-   - Contract impact: the Demerzel input of section 3 and the Demerzel
-     compatibility check of section 11.
+The questions in [section 5](#questions-for-the-owner) await the owner's
+answers. Each answer is recorded here from the owner's own message, with its
+date and contract impact, before the Build starts.
