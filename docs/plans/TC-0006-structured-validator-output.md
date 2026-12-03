@@ -4,7 +4,7 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #36`\
-**Status:** `VERIFY` - owner authorized the HOLD resolution; final verification in progress\
+**Status:** `VERIFY` - HOLD resolved and local checks pass; authorized main integration pending\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change reaches `validators/check_project.py` and `validators/check_dispatch.py`, the pin and dispatch gates Demerzel calls through its pin and parses by their exact output, `validators/check_repository.py`, the CI gate of every Radiant change, and it defines the verdict format faelplg/demerzel#36 will store as Radiant defines it\
 **Capability:** `default`\
@@ -830,7 +830,7 @@ Record it as an observation or a Learn Back candidate.
 
 # 7. Functional requirements
 
-- [ ] Without `--json`, each case of section 3 gives the same exit code and the same bytes on stdout and stderr as at the entry commit, by the cross-revision comparison of section 11; usage text is the only exception.
+- [x] Without `--json`, each case of section 3 gives the same exit code and the same bytes on stdout and stderr as at the entry commit, by the cross-revision comparison of section 11; usage text is the only exception.
 - [x] `--json` on `check_repository.py`, `check_project.py`, `check_dispatch.py units` and `check_dispatch.py routing`, and under question 7 `check_contract.py`, prints one validator result on stdout, nothing on stderr, and exits 0 for `PASS` and 1 otherwise.
 - [x] Every result printed in the tests validates with `validate_result`; `validate_result` refuses a missing or unknown top-level key, a `status` that contradicts the severities, an unknown severity, a `location` that is neither `null` nor exactly `{path, line}`, a `line` below 1, a boolean `schema` or `line`, an empty `message`, a non-null `data` on a status other than `PASS`, and the cross-field mismatches of section 5: a `command` that does not fit the `validator`, `HOLD` from a validator other than `check_project.py` or `FAIL` from it, and an id the catalog does not list for that `validator`.
 - [x] For each validator and status, the default output equals the rendering of the findings that `--json` prints for the same input.
@@ -918,7 +918,16 @@ git archive HEAD | tar -x -C "$W/new"
 git archive HEAD | tar -x -C "$W/old"
 rm -r "$W/old/validators"
 git archive "$ENTRY" validators | tar -x -C "$W/old"
+cp "$W/new/validators/README.md" "$W/old/validators/README.md"
 ```
+
+Non-material fixture clarification (2026-12-03): keep `validators/README.md`
+from the new tree in both copies. It is documentation input, not validator
+code. Replacing the entire directory otherwise compares different Markdown
+inputs and changes R1's link count (585 versus 581), contrary to the same-tree
+requirement above. No new Python module is retained in the old tree, no
+validator behavior or entry commit changes, and no extra output normalization
+is allowed.
 
 In each of the two trees, from its root, run every case below and save exit
 code, stdout and stderr; then compare each pair with `cmp`, all exiting 0.
@@ -1028,7 +1037,7 @@ After execution:
 
 The task can only be declared `DONE` when:
 
-- [ ] the cross-revision comparison of section 11 exits 0 for every case, so the default output of every validator is the entry commit's (issue #36);
+- [x] the cross-revision comparison of section 11 exits 0 for every case, so the default output of every validator is the entry commit's (issue #36);
 - [x] `python3 -m unittest discover -s tests -v` passes, with every format rule of section 7 tested and every printed result validated by `validate_result` (issue #36: "Schemas documented and tested");
 - [x] `docs/output-formats.md` documents the validator result, the finding id catalog, the verdict and the unit report with every field and value of section 5, and the versioning rule;
 - [x] `docs/verdict.example.json` and `docs/report.example.md` pass their validators and `check_repository.py`;
@@ -1094,10 +1103,10 @@ The agent may not, without HOLD:
 
 ### Status
 
-`HOLD` - final cross-revision fixture refusal, as section 11 explicitly
-requires. The implementation and local gates pass, but final compatibility
-acceptance is not established. Independent critique and acceptance belong to
-the orchestrator. No push or PR was performed.
+`DONE` - local Build return after the owner-authorized HOLD resolution.
+The contract stays `VERIFY`; independent critique and acceptance belong to
+the orchestrator. No push or PR was performed. Main integration is authorized
+and its post-merge verification will be recorded below.
 
 ### Changed
 
@@ -1160,15 +1169,17 @@ Cross-revision comparisons at baseline, after .1 and after .2:
   P6 before git init, P1/P2/P3 and dirty checkout after git init.
   Only R4 tree-root stderr and P1 revision stdout were normalized.
   On those comparison trees the old repository validator passes before faults.
-Final .3 comparison: HOLD at R1 before the fault cases.
-  New validator: exit 0, stdout PASS: 74 documents; 587 local links.
-  Entry validator: exit 1, stderr FAIL: followed by:
-    broken link: docs/output-formats.md: ../validators/validator_output.py
-    broken link: docs/output-formats.md: ../validators/record_formats.py
-  The prescribed fixture removes validators/ then restores only entry files;
-  the two new modules therefore do not exist in its old tree. The new docs
-  link to those files. Section 11 requires HOLD for this refusal.
-  Remaining final comparison cases were not run after that failure.
+Owner-authorized HOLD resolution, rerun on 2026-12-03 before main merge:
+  Commit 91b3921 replaces only the two module links with code paths.
+  Full section 11 comparison: exit 0, all 34 exit/stdout/stderr pairs equal.
+  R1: both validators exit 0, stdout PASS: 74 documents; 585 local links.
+  Every case after R1 runs, including the contract, stdin and project cases.
+  Both trees keep the same validators/README.md documentation input, as the
+  explicit fixture clarification above requires; old Python files still
+  come only from entry 51304981b39c79830995a6d9c283ebaf54a80b1f.
+  All 15 local gate commands exit 0; unittest: 235 tests, OK, 1 skip.
+  JSON outputs from every validator-result gate pass validate_result.
+  The two compatibility checkboxes are restored against this evidence.
   D9, D10, P4 and P5 are usage cases; their new argparse text is exempt.
 Readback:
   git diff --name-only <entry>..HEAD and git status --porcelain:
@@ -1228,10 +1239,6 @@ consumer edit, pin bump, network call or external write was made.
 
 ### Remaining limitations
 
-- Final comparison is on HOLD. Proposed narrow fix: replace the two new
-  module links with plain code-path references, preserving the prescribed
-  fixture. Alternative: retain the new modules in the old comparison tree,
-  requiring an explicit amendment. The owner decision is pending.
 - Independent cross-vendor critique, its consumer-authored verdict, and
   orchestrator acceptance remain pending. No claim of contract DONE or CI.
 - Python 3.9 was not installed for a live run. New modules parse under its
@@ -1253,7 +1260,7 @@ consumer edit, pin bump, network call or external write was made.
 ### Provenance
 
 - Build, `radiant-dev`, capability `standard`, harness `codex`, effective
-  model `gpt-6.1-sol`, effort `medium`, state `HOLD` (final fixture refusal), dispatch identifier `01a23d1a-6a59-7cb0-9641-53590dac6366`.
+  model `gpt-6.1-sol`, effort `medium`, state `DONE` (local Build return; independent acceptance pending), dispatch identifier `01a23d1a-6a59-7cb0-9641-53590dac6366`.
   The local rollout confirms model and effort. Interim usage snapshot:
   context 139285 tokens; cumulative round volume 4219150 tokens including
   cached input. Final duration/usage is absent until the round completes;
@@ -1321,3 +1328,20 @@ separately when the owner gives them.
    `docs/output-formats.md` with inline code paths, preserving section 11's
    comparison fixture and entry commit. Move back to `VERIFY`; rerun the
    full comparison and gates before restoring the two compatibility boxes.
+
+## Amendment: authorized TC-0007 integration (2026-12-03)
+
+The owner's follow-up Build instructions authorize merging `origin/main`
+with a merge commit after the HOLD-resolution checks pass. PR #81 landed
+TC-0007 at `3c320d4657e26539e4519504323104362b9411b2`, adding the agy adapters,
+routing example, documentation and tests without changing `validators/`.
+The three overlapping paths are `docs/capabilities.md`, `docs/integration.md`
+and `tests/test_check_dispatch.py`; the orchestrator judges this drift
+non-material and authorizes absorption despite section 13's main-drift HOLD
+condition. ADR-0006 remains free of collision; TC-0007 owns ADR-0005.
+The entry commit and cross-revision comparison of validator behavior remain
+unchanged. The README fixture clarification keeps documentation input equal;
+it does not retain new validator code. Changes inherited from this merge
+are attributed to TC-0007 rather than to TC-0006's writable scope. The final
+readback compares TC-0006's own changes with the merged `origin/main` as well
+as accounting for all inherited changes against the entry commit.
