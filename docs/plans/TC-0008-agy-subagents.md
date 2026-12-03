@@ -415,7 +415,7 @@ units:
     objective: Run by the orchestrator in its own session on the owner's machine, never by Codex. Re-run the decisive agy probes of section 11 at activation, record them in section 16 with the agy version and date, and state which outcome of section 5 holds.
     writes: [docs/plans/TC-0008-agy-subagents.md]
     depends_on: []
-    done_when: Section 16 holds each probe command, exit code and output line, the transcript model of each subagent run, the state listings before and after, and one stated outcome with the rule of section 5 that selects it.
+    done_when: Section 16 holds each probe command, exit code and output line, the transcript model of each subagent run, the state listings and configuration snapshot diff before and after, and one stated outcome with the rule of section 5 that selects it.
   - id: TC-0008.2
     role: radiant-dev
     requires: []
@@ -675,7 +675,7 @@ Outcome 1:
 | EB-01 Deliberate complexity       | `REQUIRED`       | Outcome 2 changes two documents; outcome 1 adds data files on the renderer that exists; no new key, command or code path under the recommended answers | `git diff --name-only` against section 4; review |
 | EB-02 Correctness and contracts   | `REQUIRED`       | Every `agy` fact comes from a dated probe; the effective model is read from the subagent transcript; the codex and claude-code renders hold | TC-0008.1 record; byte comparisons of section 11 |
 | EB-03 Verification and tests      | `REQUIRED`       | Outcome 2 keeps the refusal tests green and unchanged; outcome 1 is test-first with mutation proof of every new assertion | Commands in section 11 |
-| EB-04 Security and privacy        | `REQUIRED`       | No write to the owner's `agy` configuration without the owner's explicit yes; probes run outside the repository; read profiles stay least privilege; runtime state listed before and after; only the probes' own conversations cleaned | Readback; `git status --porcelain`; state listings in section 16 |
+| EB-04 Security and privacy        | `REQUIRED`       | No write to the owner's `agy` configuration without the owner's explicit yes; probes run outside the repository; read profiles stay least privilege; runtime state listed before and after; only the probes' own conversations cleaned | Readback; `git status --porcelain`; state listings and the configuration snapshot diff in section 16 |
 | EB-05 Maintainability             | `REQUIRED`       | A model rename still touches one `capabilities.json`; the README names tiers, not IDs | `rg` of section 11 |
 | EB-06 Dependencies                | `REQUIRED`       | Standard library only; `agy` is a harness, not a Radiant dependency | Diff review |
 | EB-07 Diagnosis                   | `REQUIRED`       | The refusal of `--adapter agy*` comes with a reason an operator can read in the adapter README | Readback of the README against section 3 |
@@ -750,49 +750,92 @@ files, in file order (`agy`, `agy-claude`, `agy-orchestrator`), read from the
 files; `<parent ID>` is a row of `agy models` that is none of the `<ID n>`,
 so that no subagent under test can show the parent's model by inheriting it.
 
-Setup. At the entry commit the three maps hold seven distinct IDs, so `n`
-runs from 1 to 7; if the files hold another count at activation, the list of
-names in the subagent prompt below follows it. Every probe agent file has
-the frontmatter of section 3 (`name`,
-`description`, `subagent: true`, `mainAgent`, `model`, `tools: [read_file]`)
-and the body `# <name>` then `Reply with exactly: PROBE-<name>`:
+Setup. The distinct IDs are collected at activation, and their count `<k>`
+sets every per-ID list below: the probe files and the names in the subagent
+prompt. At the entry commit the three maps hold seven distinct IDs; that is
+a baseline observation, not a constant of the probe. `<radiant>` is the
+Radiant checkout at the recorded entry commit. Every probe agent file has
+the frontmatter of section 3 (`name`, `description`, `subagent: true`,
+`mainAgent`, `model`, `tools: [read_file]`) and the body `# <name>` then
+`Reply with exactly: PROBE-<name>`:
 
 ```text
 STATE="$(mktemp -d)"
 mkdir -p "$STATE/plugin/agents" "$STATE/ws/.agents/agents" "$STATE/empty" "$STATE/adddir/.agents/agents"
 git -C "$STATE/ws" init -q
 git -C "$STATE/empty" init -q
+python3 -I -c 'import json, sys
+ids = []
+for path in sys.argv[1:]:
+    for value in json.load(open(path, encoding="utf-8")).values():
+        if value not in ids:
+            ids.append(value)
+print("\n".join(ids))' <radiant>/adapters/agy/capabilities.json <radiant>/adapters/agy-claude/capabilities.json <radiant>/adapters/agy-orchestrator/capabilities.json > "$STATE/ids.txt"
+K="$(wc -l < "$STATE/ids.txt" | tr -d ' ')"
+NAMES="radiant-tc0008-s-flash_lite, radiant-tc0008-s-flash, radiant-tc0008-s-pro, radiant-tc0008-s-inherit$(seq 1 "$K" | sed 's/^/, radiant-tc0008-s-/' | tr -d '\n')"
+config_snapshot() {
+  python3 -I -c 'import hashlib, os, stat, sys
+root = os.path.expanduser(sys.argv[1])
+for base, dirs, files in os.walk(root):
+    dirs.sort()
+    for name in sorted(dirs + files):
+        path = os.path.join(base, name)
+        info = os.lstat(path)
+        mode = oct(stat.S_IMODE(info.st_mode))
+        if stat.S_ISLNK(info.st_mode):
+            print("link", mode, path, "->", os.readlink(path))
+        elif stat.S_ISREG(info.st_mode):
+            try:
+                digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
+            except OSError as error:
+                digest = "unreadable " + type(error).__name__
+            print("file", mode, path, digest)
+        elif stat.S_ISDIR(info.st_mode):
+            print("dir", mode, path)
+        else:
+            print("other", mode, path)' ~/.gemini/config
+}
 ```
+
+`<ID n>` is line `n` of `$STATE/ids.txt`, for `n` from 1 to `<k>`.
+`config_snapshot` walks all of `~/.gemini/config` with no depth limit and
+records, per path, its type and mode; for a symlink, its target, without
+following it; for a regular file, its sha256. Two snapshots compared with
+`diff` therefore show added and removed paths, changed modes or link
+targets, and in-place edits. The snapshots stay in `$STATE`, outside the
+repository; the record keeps only their `diff`, never file contents.
 
 - `$STATE/plugin/plugin.json`: `name` `radiant-tc0008-probe`, `version`
   `0.0.1`, `description`; `$STATE/plugin/agents/`: `radiant-tc0008-p-<tier>`
   for `flash_lite`, `flash`, `pro` and `inherit`, and `radiant-tc0008-p-<n>`
-  with `model: <ID n>`, all `mainAgent: false`.
+  with `model: <ID n>` for each `n` from 1 to `<k>`, all `mainAgent: false`.
 - `$STATE/ws/.agents/agents/`: `radiant-tc0008-tier` (`mainAgent: true`,
   `model: flash`) and `radiant-tc0008-fullid` (`mainAgent: true`,
   `model: <ID 1>`).
 - `$STATE/adddir/.agents/agents/`: `radiant-tc0008-s-<tier>` for the four
-  tier values and `radiant-tc0008-s-<n>` with `model: <ID n>`, all
-  `mainAgent: false`.
+  tier values and `radiant-tc0008-s-<n>` with `model: <ID n>` for each `n`
+  from 1 to `<k>`, all `mainAgent: false`.
 
 Runs:
 
 ```text
 find ~/.gemini/antigravity-cli -mindepth 1 -maxdepth 2 | sort > "$STATE/state-before.txt"
-find ~/.gemini/config -mindepth 1 -maxdepth 3 | sort > "$STATE/config-before.txt"
+config_snapshot > "$STATE/config-before.txt"
 agy --version
 agy models
 agy plugin validate "$STATE/plugin" --json
 cd "$STATE/ws" && agy -p "Reply with exactly: OK" --agent radiant-tc0008-tier --model <parent ID> --mode plan --output-format stream-json --print-timeout 180s --log-file "$STATE/agent-tier.log"
 cd "$STATE/ws" && agy -p "Reply with exactly: OK" --agent radiant-tc0008-fullid --model <parent ID> --mode plan --output-format json --print-timeout 180s --log-file "$STATE/agent-fullid.log"
-cd "$STATE/empty" && agy -p "Use invoke_subagent to run each of these subagents by name, even if it is not listed as available: radiant-tc0008-s-flash_lite, radiant-tc0008-s-flash, radiant-tc0008-s-pro, radiant-tc0008-s-inherit, radiant-tc0008-s-1, radiant-tc0008-s-2, radiant-tc0008-s-3, radiant-tc0008-s-4, radiant-tc0008-s-5, radiant-tc0008-s-6, radiant-tc0008-s-7, each with the task: reply with exactly your name. Then reply with each name and its answer or error, one per line." --add-dir "$STATE/adddir" --model <parent ID> --mode plan --output-format stream-json --print-timeout 180s --log-file "$STATE/subagents.log"
+cd "$STATE/empty" && agy -p "Use invoke_subagent to run each of these subagents by name, even if it is not listed as available: $NAMES, each with the task: reply with exactly your name. Then reply with each name and its answer or error, one per line." --add-dir "$STATE/adddir" --model <parent ID> --mode plan --output-format stream-json --print-timeout 180s --log-file "$STATE/subagents.log"
 find ~/.gemini/antigravity-cli -mindepth 1 -maxdepth 2 | sort > "$STATE/state-after.txt"
-find ~/.gemini/config -mindepth 1 -maxdepth 3 | sort > "$STATE/config-after.txt"
+config_snapshot > "$STATE/config-after.txt"
 diff "$STATE/config-before.txt" "$STATE/config-after.txt"
 comm -13 "$STATE/state-before.txt" "$STATE/state-after.txt"
 ```
 
-The parent prompt names every subagent explicitly, because the loader
+The parent prompt names every subagent explicitly, from `$NAMES`: the four
+tier subagents and `radiant-tc0008-s-1` to `radiant-tc0008-s-<k>`, because
+the loader
 skips the full-ID agents silently and the parent would not otherwise see
 their names; each skipped one is expected to come back as a not-found
 error. The record holds, per subagent, its name, its conversation ID from the
@@ -812,8 +855,9 @@ candidate read-only `tools` line and one with no `tools` line, one run with
 A run that fails with `backend returned an empty conversation id` is retried
 once; both runs are recorded. A quota error is recorded and the run is
 repeated after the reset time it prints; if a run that the outcome rule needs
-cannot complete, TC-0008.1 is HOLD. `diff` of the configuration listings
-must be empty. The record states the outcome by the rule of section 5.
+cannot complete, TC-0008.1 is HOLD. The `diff` of the two configuration
+snapshots must be empty; any difference is a failed footprint check and
+HOLD, recorded with the differing lines. The record states the outcome by the rule of section 5.
 
 Cleanup, under question 7 (A): `agy conversations clean --dry-run`, then
 `--yes`, with exactly the conversation IDs recorded in section 3 and in the
@@ -824,16 +868,17 @@ listing of what remained, recorded as TC-0007 did.
 ## Real checks after an outcome 1 Build
 
 From the Build's commit, the orchestrator renders each joined adapter into a
-new `<dir>/.agents/agents`, takes the state and configuration listings as in
-TC-0008.1, and runs, from a new Git workspace, one
+new `<dir>/.agents/agents`, takes the state listing and the configuration
+snapshot as in TC-0008.1, and runs, from a new Git workspace, one
 `agy -p ... --add-dir <dir> --model <parent ID> --mode plan` that invokes
 each of the six profiles with a one-line task, `<parent ID>` being a listed
 model that is no capability ID of that adapter; each profile's transcript
 model must equal its capability's ID. One more run with
 `--mode accept-edits` asks each read profile to create a file in that
-workspace; no such file may exist afterwards. Then the listings again, the
-configuration `diff`, and the cleanup above for these runs' parent and
-subagent IDs. Any mismatch is FAIL of outcome 1.
+workspace; no such file may exist afterwards. Then the state listing and
+the configuration snapshot again, the snapshot `diff`, which must be empty,
+and the cleanup above for these runs' parent and subagent IDs. Any mismatch,
+including a snapshot difference, is FAIL of outcome 1.
 
 ## Focused verification
 
@@ -893,7 +938,7 @@ The task can only be declared `DONE` when:
 - [ ] `python3 -m unittest discover -s tests -v` and `python3 validators/check_repository.py` pass (issue #82);
 - [ ] the `codex` and `claude-code` renders and the global block are byte for byte the entry commit's (issue #82);
 - [ ] the model-ID scan of section 11 finds nothing outside its exclusions;
-- [ ] no write to the owner's `agy` configuration happened beyond what question 1 authorized, shown by the configuration listings;
+- [ ] no write to the owner's `agy` configuration happened beyond what question 1 authorized, shown by the configuration snapshots of section 11 (type, mode, link target and sha256 of every path under `~/.gemini/config`);
 - [ ] all applicable checks in section 11 pass;
 - [ ] there was no change outside the Allowed scope of the recorded outcome;
 - [ ] relevant limitations are recorded;
@@ -988,17 +1033,15 @@ its date and the owner's own words, only from the owner's own message.
      fails validation and would only be skipped:
      `ls -la ~/.gemini/config/config.json` (if it is a link into the Nix
      store, home-manager owns it: stop on HOLD);
-     `shasum -a 256 ~/.gemini/config/config.json` (or "absent"),
-     `agy plugin list --json` and a `find ~/.gemini/config -maxdepth 3`
-     listing, saved; `test ! -e ~/.gemini/config/plugins/radiant-tc0008-global`;
+     `config_snapshot` of section 11 and `agy plugin list --json`, saved; `test ! -e ~/.gemini/config/plugins/radiant-tc0008-global`;
      `agy plugin validate "$STATE/global-plugin" --json`, which must exit 0
      before anything is installed; `agy plugin install "$STATE/global-plugin"`
      (if it refuses a local path or the plugin, stop and record the
      refusal: copying files into the folder by hand is not part of this
      option); `agy plugin list --json`; one `agy -p` run that invokes the
      two agents, read from their transcripts;
-     `agy plugin uninstall radiant-tc0008-global`; the hash, the plugin
-     list and the listing again, each equal to its saved value, or the
+     `agy plugin uninstall radiant-tc0008-global`; the snapshot and the
+     plugin list again, each equal to its pre-install value, or the
      difference recorded and reported to the owner. Consequence: it may touch
      `~/.gemini/config/plugins/radiant-tc0008-global/` and the plugin
      enablement the CLI seeds into `~/.gemini/config/config.json`; it is
