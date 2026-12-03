@@ -59,12 +59,19 @@ effect was not probed.
 
 ## Subagents
 
-agy has native dynamically defined subagents, but no file-defined subagent
-path with a per-agent model was verified. Radiant renders none for any of
-these adapters (`subagents: null`), and `--adapter agy*` is refused by the
-renderer. A capability override therefore runs in the orchestrator's session,
-as rule 5 of [radiant-delegation](../../skills/radiant-delegation/SKILL.md#rules)
-requires. Agent templates and rendering await a separate issue.
+agy loads file-defined custom agents from `.agents/agents/<name>.md`, in
+the workspace and in each `--add-dir` directory, and can invoke them as
+subagents. Their `model` field takes only the three tiers `flash_lite`,
+`flash` and `pro`, or `inherit`. The loader skips an agent whose `model` is
+a full model ID. `inherit` runs on the parent session's model; the three
+tiers ran on models that `agy models` does not list. A rendered Radiant
+profile therefore cannot run on the model its capability maps to, so
+Radiant renders none for these adapters (`subagents: null`) and
+`render_bootstrap.py --adapter agy*` is refused with exit 2. A capability
+override runs in the orchestrator's session, as rule 5 of
+[radiant-delegation](../../skills/radiant-delegation/SKILL.md#rules)
+requires. Checked with `agy` 1.5.23 on 2026-12-03; the probe record is in
+[TC-0008 section 16](../../docs/plans/TC-0008-agy-subagents.md#16-completion-report).
 
 ## Launch facts for the operator
 
