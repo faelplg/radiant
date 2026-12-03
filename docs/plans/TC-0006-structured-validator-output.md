@@ -4,7 +4,7 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #36`\
-**Status:** `VERIFY` - Build complete; independent critique and orchestrator acceptance pending\
+**Status:** `HOLD` - final comparison fixture is refused by the entry validator; owner decision pending\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change reaches `validators/check_project.py` and `validators/check_dispatch.py`, the pin and dispatch gates Demerzel calls through its pin and parses by their exact output, `validators/check_repository.py`, the CI gate of every Radiant change, and it defines the verdict format faelplg/demerzel#36 will store as Radiant defines it\
 **Capability:** `default`\
@@ -830,7 +830,7 @@ Record it as an observation or a Learn Back candidate.
 
 # 7. Functional requirements
 
-- [x] Without `--json`, each case of section 3 gives the same exit code and the same bytes on stdout and stderr as at the entry commit, by the cross-revision comparison of section 11; usage text is the only exception.
+- [ ] Without `--json`, each case of section 3 gives the same exit code and the same bytes on stdout and stderr as at the entry commit, by the cross-revision comparison of section 11; usage text is the only exception.
 - [x] `--json` on `check_repository.py`, `check_project.py`, `check_dispatch.py units` and `check_dispatch.py routing`, and under question 7 `check_contract.py`, prints one validator result on stdout, nothing on stderr, and exits 0 for `PASS` and 1 otherwise.
 - [x] Every result printed in the tests validates with `validate_result`; `validate_result` refuses a missing or unknown top-level key, a `status` that contradicts the severities, an unknown severity, a `location` that is neither `null` nor exactly `{path, line}`, a `line` below 1, a boolean `schema` or `line`, an empty `message`, a non-null `data` on a status other than `PASS`, and the cross-field mismatches of section 5: a `command` that does not fit the `validator`, `HOLD` from a validator other than `check_project.py` or `FAIL` from it, and an id the catalog does not list for that `validator`.
 - [x] For each validator and status, the default output equals the rendering of the findings that `--json` prints for the same input.
@@ -1028,7 +1028,7 @@ After execution:
 
 The task can only be declared `DONE` when:
 
-- [x] the cross-revision comparison of section 11 exits 0 for every case, so the default output of every validator is the entry commit's (issue #36);
+- [ ] the cross-revision comparison of section 11 exits 0 for every case, so the default output of every validator is the entry commit's (issue #36);
 - [x] `python3 -m unittest discover -s tests -v` passes, with every format rule of section 7 tested and every printed result validated by `validate_result` (issue #36: "Schemas documented and tested");
 - [x] `docs/output-formats.md` documents the validator result, the finding id catalog, the verdict and the unit report with every field and value of section 5, and the versioning rule;
 - [x] `docs/verdict.example.json` and `docs/report.example.md` pass their validators and `check_repository.py`;
@@ -1094,8 +1094,10 @@ The agent may not, without HOLD:
 
 ### Status
 
-`DONE` - Build return only. The contract stays `VERIFY`; independent critique
-and acceptance belong to the orchestrator. No push or PR was performed.
+`HOLD` - final cross-revision fixture refusal, as section 11 explicitly
+requires. The implementation and local gates pass, but final compatibility
+acceptance is not established. Independent critique and acceptance belong to
+the orchestrator. No push or PR was performed.
 
 ### Changed
 
@@ -1150,14 +1152,23 @@ Final local gates:
   Additional --json checks: contract, units, verdict, report all exit 0;
     every output passes validate_result.
   git diff --check and git diff --cached --check: exit 0.
-Cross-revision comparisons at baseline, after .1, after .2 and final .3:
+Cross-revision comparisons at baseline, after .1 and after .2:
   34 comparisons each, all exit/stdout/stderr pairs equal against entry.
   R1, R3, R4; D1-D8, D6b; routing at default XDG path;
   units stdin and check_contract on all seven TC files;
   check_contract on template and missing section 8;
   P6 before git init, P1/P2/P3 and dirty checkout after git init.
   Only R4 tree-root stderr and P1 revision stdout were normalized.
-  On the comparison trees the old repository validator passes before faults.
+  On those comparison trees the old repository validator passes before faults.
+Final .3 comparison: HOLD at R1 before the fault cases.
+  New validator: exit 0, stdout PASS: 74 documents; 587 local links.
+  Entry validator: exit 1, stderr FAIL: followed by:
+    broken link: docs/output-formats.md: ../validators/validator_output.py
+    broken link: docs/output-formats.md: ../validators/record_formats.py
+  The prescribed fixture removes validators/ then restores only entry files;
+  the two new modules therefore do not exist in its old tree. The new docs
+  link to those files. Section 11 requires HOLD for this refusal.
+  Remaining final comparison cases were not run after that failure.
   D9, D10, P4 and P5 are usage cases; their new argparse text is exempt.
 Readback:
   git diff --name-only <entry>..HEAD and git status --porcelain:
@@ -1217,6 +1228,10 @@ consumer edit, pin bump, network call or external write was made.
 
 ### Remaining limitations
 
+- Final comparison is on HOLD. Proposed narrow fix: replace the two new
+  module links with plain code-path references, preserving the prescribed
+  fixture. Alternative: retain the new modules in the old comparison tree,
+  requiring an explicit amendment. The owner decision is pending.
 - Independent cross-vendor critique, its consumer-authored verdict, and
   orchestrator acceptance remain pending. No claim of contract DONE or CI.
 - Python 3.9 was not installed for a live run. New modules parse under its
@@ -1238,8 +1253,7 @@ consumer edit, pin bump, network call or external write was made.
 ### Provenance
 
 - Build, `radiant-dev`, capability `standard`, harness `codex`, effective
-  model `gpt-6.1-sol`, effort `medium`, state `DONE` (Build return; contract
-  `VERIFY`), dispatch identifier `01a23d1a-6a59-7cb0-9641-53590dac6366`.
+  model `gpt-6.1-sol`, effort `medium`, state `HOLD` (final fixture refusal), dispatch identifier `01a23d1a-6a59-7cb0-9641-53590dac6366`.
   The local rollout confirms model and effort. Interim usage snapshot:
   context 139285 tokens; cumulative round volume 4219150 tokens including
   cached input. Final duration/usage is absent until the round completes;
