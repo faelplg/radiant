@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Validate a contract's execution units or the user's routing rules for a dispatch operator.
 
-Read-only. Success prints the parsed value as JSON and exits 0, so the operator
-uses this checkout's reader instead of a second one. Invalid content prints
-{"errors": [...]} and exits 1; a usage error exits 2.
+Read-only. Success prints JSON and exits 0: parsed units or schema 1 routing,
+or schema 2 routing folded into rules/use/default for the operator. Invalid
+content prints {"errors": [...]} and exits 1; a usage error exits 2.
 """
 
 import argparse
@@ -13,7 +13,8 @@ from pathlib import Path
 import sys
 
 import radiant_yaml
-from adapter_facts import discover_adapters
+from routing_resolution import fold
+from adapter_facts import discover_adapters, load_adapters
 from dispatch_formats import extract_units_block, load_requirements, validate_routing, validate_units
 
 
@@ -43,7 +44,11 @@ def check_units(source):
 def check_routing(source):
     data = json.loads(read_text(source))
     adapters = discover_adapters(ROOT)
-    return data, validate_routing(data, adapters)
+    if isinstance(data, dict) and data.get("schema") == 2:
+        requirements = load_requirements(ROOT / "skills/radiant-delegation/requirements.json")
+        adapters = load_adapters(ROOT, requirements)
+    errors = validate_routing(data, adapters)
+    return (fold(data) if not errors and data["schema"] == 2 else data), errors
 
 
 def main():

@@ -219,7 +219,7 @@ def validate_candidates(candidates, adapters, where):
     return errors
 
 
-def validate_routing(data, adapters):
+def validate_schema1_routing(data, adapters):
     if not isinstance(data, dict) or set(data) != {"schema", "rules", "default"}:
         return ["expected {schema, rules, default}"]
     errors = []
@@ -250,3 +250,100 @@ def validate_routing(data, adapters):
         errors += validate_candidates(rule.get("use"), adapters, where)
     errors += validate_candidates(data["default"], adapters, "default")
     return errors
+
+
+def routing_keys(data, required, optional, where):
+    """Name structural errors without inspecting missing or malformed values."""
+    if not isinstance(data, dict):
+        return [f"{where}: must be an object"]
+    return ([f"{where}: missing {key!r}" for key in sorted(required - set(data))]
+            + [f"{where}: unknown key {key!r}" for key in sorted(set(data) - required - optional)])
+
+
+def validate_schema2_routing(data, adapters):
+    errors = routing_keys(data, {"schema", "policy", "resolution"}, set(), "routing schema 2")
+    if errors:
+        return errors
+    if type(data["schema"]) is not int:
+        return [f"unknown schema {data['schema']!r}"]
+    policy, profiles = data["policy"], data["resolution"]
+    errors = routing_keys(policy, {"rules", "default"}, set(), "policy")
+    if not isinstance(profiles, dict):
+        errors.append("resolution must be an object")
+    if errors:
+        return errors
+    rules = policy["rules"]
+    if not isinstance(rules, list):
+        return ["policy.rules must be a list"]
+    seen, references = set(), {name: [] for name in profiles}
+
+    def reference(name, where):
+        if not isinstance(name, str) or name not in profiles:
+            errors.append(f"{where}: reference to unknown resolution {name!r}")
+        else:
+            references[name].append(where)
+
+    reference(policy["default"], "policy.default")
+    for rule in rules:
+        if not isinstance(rule, dict):
+            errors.append("policy.rules: rule must be an object")
+            continue
+        rule_id = rule.get("id")
+        where = f"rule {rule_id!r}"
+        errors += routing_keys(rule, {"id", "when", "resolve"}, {"capability", "approval", "why"}, where)
+        if "id" in rule:
+            if not isinstance(rule_id, str) or not RULE_ID.fullmatch(rule_id):
+                errors.append(f"{where}: id is not kebab-case")
+            elif rule_id in seen:
+                errors.append(f"{where}: repeated id")
+            else:
+                seen.add(rule_id)
+        for key in ("when", "why"):
+            if key in rule and (not isinstance(rule[key], str) or not rule[key].strip()):
+                errors.append(f"{where}: {key} must be non-empty text")
+        if "approval" in rule and rule["approval"] != "human":
+            errors.append(f"{where}: approval only accepts 'human'")
+        if "capability" in rule and (not isinstance(rule["capability"], str)
+                                     or rule["capability"] not in CAPABILITIES):
+            errors.append(f"{where}: unknown capability {rule['capability']!r}")
+        if "resolve" in rule:
+            reference(rule["resolve"], f"{where} resolve")
+        profile = rule.get("resolve")
+        floor = rule.get("capability")
+        if (isinstance(profile, str) and isinstance(profiles.get(profile), list)
+                and isinstance(floor, str) and floor in CAPABILITIES):
+            for candidate in profiles[profile]:
+                if not isinstance(candidate, dict):
+                    continue
+                capability = candidate.get("capability")
+                if (isinstance(capability, str) and capability in CAPABILITIES
+                        and CAPABILITIES.index(capability) > CAPABILITIES.index(floor)):
+                    errors.append(f"{where}: resolution {profile!r} harness {candidate.get('harness')!r} "
+                                  f"capability {capability} below rule capability {floor}")
+    for name, candidates in profiles.items():
+        where = f"resolution {name!r}"
+        if not isinstance(name, str) or not RULE_ID.fullmatch(name):
+            errors.append(f"{where}: name is not kebab-case")
+        if not references[name]:
+            errors.append(f"{where}: unreferenced entry")
+        errors += validate_candidates(candidates, adapters, where)
+        if not isinstance(candidates, list):
+            continue
+        for candidate in candidates:
+            if not isinstance(candidate, dict):
+                continue
+            harness, effort = candidate.get("harness"), candidate.get("effort")
+            if isinstance(harness, str) and harness in adapters and isinstance(effort, str):
+                facts = adapters[harness] if isinstance(adapters, dict) else {}
+                if effort not in facts.get("efforts", []):
+                    owners = ", ".join(references[name])
+                    errors.append(f"{where} ({owners}): harness {harness!r} effort {effort!r} "
+                                  "not listed in adapter efforts")
+    return errors
+
+
+def validate_routing(data, adapters):
+    """Schema 1 keeps its protocol; schema 2 uses the adapter fact mapping."""
+    if isinstance(data, dict) and data.get("schema") == 2:
+        return validate_schema2_routing(data, adapters)
+    return validate_schema1_routing(data, adapters)

@@ -9,7 +9,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 import radiant_yaml
-from adapter_facts import adapter_directories, discover_adapters, load_adapters
+from adapter_facts import adapter_directories, load_adapters
 from task_contracts import unfenced, validate_contract, version_field
 from practice_cards import (PRACTICE_ID, baseline_ids, index_ids, practice_ids,
                             validate_card, validate_sections)
@@ -80,14 +80,13 @@ def check_delegation(errors):
 def check_dispatch(errors):
     """Keep requirements, provides, the template units example and the routing example consistent."""
     example = "docs/routing.example.json"
-    adapters = discover_adapters(ROOT)
+    requirements = load_requirements(ROOT / "skills/radiant-delegation/requirements.json")
+    adapters = load_adapters(ROOT, requirements, errors)
     try:
         routing = json.loads((ROOT / example).read_text(encoding="utf-8"))
         errors.extend(f"{example}: {message}" for message in validate_routing(routing, adapters))
     except ValueError as error:
         errors.append(f"{example}: invalid JSON: {error}")
-    requirements = load_requirements(ROOT / "skills/radiant-delegation/requirements.json")
-    load_adapters(ROOT, requirements, errors)
     template = "templates/task-contract.md"
     try:
         block = extract_units_block((ROOT / template).read_text(encoding="utf-8"))

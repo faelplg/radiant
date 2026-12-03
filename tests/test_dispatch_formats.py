@@ -248,8 +248,125 @@ class RoutingTests(unittest.TestCase):
 
     def test_unknown_schema_fails(self):
         data = copy.deepcopy(ROUTING)
-        data["schema"] = 2
+        data["schema"] = 3
         self.assertError(data, "schema")
+
+
+def schema2_fixture():
+    return {"schema": 2, "policy": {"rules": [
+        {"id": "build", "when": "Build", "resolve": "implementation", "why": "Owner preference"}],
+        "default": "implementation"},
+        "resolution": {"implementation": [{"harness": "codex", "effort": "medium"}]}}
+
+
+class RoutingSchema2Tests(unittest.TestCase):
+    def setUp(self):
+        from adapter_facts import load_adapters
+        from dispatch_formats import load_requirements
+        self.adapters = load_adapters(SOURCE, load_requirements(
+            SOURCE / "skills/radiant-delegation/requirements.json"))
+        self.data = schema2_fixture()
+
+    def assertError(self, data, *fragments):
+        errors = validate_routing(data, self.adapters)
+        self.assertTrue(errors, data)
+        for fragment in fragments:
+            self.assertTrue(any(fragment in error for error in errors), (fragment, errors))
+
+    def test_schema2_validates(self):
+        self.assertEqual(validate_routing(self.data, self.adapters), [])
+
+    def test_unknown_keys_at_every_level_are_refused(self):
+        for path, where in (((), "extra"), (("policy",), "policy"),
+                            (("policy", "rules", 0), "build"),
+                            (("resolution", "implementation", 0), "implementation")):
+            with self.subTest(path=path):
+                data = copy.deepcopy(self.data)
+                target = data
+                for step in path:
+                    target = target[step]
+                target["extra"] = True
+                self.assertError(data, where, "extra")
+
+    def test_missing_required_keys_are_refused(self):
+        for path, keys in (((), ("schema", "policy", "resolution")),
+                           (("policy",), ("rules", "default")),
+                           (("policy", "rules", 0), ("id", "when", "resolve"))):
+            for key in keys:
+                with self.subTest(path=path, key=key):
+                    data = copy.deepcopy(self.data)
+                    target = data
+                    for step in path:
+                        target = target[step]
+                    del target[key]
+                    self.assertError(data, key)
+
+    def test_policy_fields_keep_schema1_rules(self):
+        for key, value, fragment in (("id", "Bad ID", "id"), ("when", "", "when"),
+                                      ("why", None, "why"), ("approval", "auto", "approval"),
+                                      ("capability", "unknown", "capability"),
+                                      ("capability", [], "capability")):
+            with self.subTest(key=key, value=value):
+                data = copy.deepcopy(self.data)
+                data["policy"]["rules"][0][key] = value
+                self.assertError(data, fragment)
+        data = copy.deepcopy(self.data)
+        data["policy"]["rules"] *= 2
+        self.assertError(data, "build", "repeated")
+
+    def test_unknown_resolution_references_are_refused(self):
+        for key in ("resolve", "default"):
+            for value in ("missing", None, []):
+                with self.subTest(key=key, value=value):
+                    data = copy.deepcopy(self.data)
+                    target = data["policy"] if key == "default" else data["policy"]["rules"][0]
+                    target[key] = value
+                    self.assertError(data, key)
+
+    def test_unreferenced_and_invalid_profile_names_are_refused(self):
+        for name in ("unused", "Bad Profile"):
+            with self.subTest(name=name):
+                data = copy.deepcopy(self.data)
+                data["resolution"][name] = [{"harness": "codex"}]
+                self.assertError(data, name)
+
+    def test_candidates_keep_schema1_rules(self):
+        for candidates in ([], None, [None], [{"harness": []}],
+                           [{"harness": "codex", "capability": []}],
+                           [{"harness": "codex", "effort": ""}]):
+            with self.subTest(candidates=candidates):
+                data = copy.deepcopy(self.data)
+                data["resolution"]["implementation"] = candidates
+                self.assertError(data, "implementation")
+
+    def test_rule_capability_is_a_floor_for_every_shared_candidate(self):
+        for capability in ("standard", "light"):
+            with self.subTest(capability=capability):
+                data = copy.deepcopy(self.data)
+                data["policy"]["rules"].append({"id": "critique", "when": "Critique",
+                    "resolve": "implementation", "capability": "deep"})
+                data["resolution"]["implementation"][0]["capability"] = capability
+                self.assertError(data, "critique", "codex", "below")
+
+    def test_schema2_effort_outside_adapter_list_is_refused(self):
+        self.data["resolution"]["implementation"][0]["effort"] = "not-accepted"
+        self.assertError(self.data, "build", "codex", "not-accepted")
+
+    def test_schema1_still_accepts_an_unlisted_nonempty_effort(self):
+        data = {"schema": 1, "rules": [], "default": [{"harness": "codex", "effort": "not-accepted"}]}
+        self.assertEqual(validate_routing(data, self.adapters), [])
+
+    def test_malformed_schema2_containers_are_reported_not_raised(self):
+        for path, value in ((("policy",), []), (("resolution",), []),
+                            (("policy", "rules"), {}), (("policy", "rules"), [None]),
+                            (("resolution", "implementation"), "bad"), (("schema",), 2.0)):
+            with self.subTest(path=path, value=value):
+                data = copy.deepcopy(self.data)
+                target = data
+                for step in path[:-1]:
+                    target = target[step]
+                target[path[-1]] = value
+                self.assertError(data, path[-1])
 
 
 if __name__ == "__main__":

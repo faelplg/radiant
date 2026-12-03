@@ -250,6 +250,35 @@ class FixtureAdapterTests(RepositoryFixture):
             self.assertIn(str(self.root / "skills/radiant-delegation/SKILL.md"), text)
             self.assertNotIn("{{", text)
 
+    def test_fixture_schema2_routing_and_reference_resolution(self):
+        data = {"schema": 2, "policy": {"rules": [{"id": "fixture", "when": "Fixture work",
+            "resolve": "work", "capability": "standard"}], "default": "work"},
+            "resolution": {"work": [{"harness": "fixture-harness", "effort": "last"}]}}
+        routing = self.root / "fixture-routing.json"
+        routing.write_text(json.dumps(data))
+        result = run(sys.executable, str(self.root / "validators/check_dispatch.py"), "routing", str(routing))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout)["rules"][0]["use"],
+                         [{"harness": "fixture-harness", "effort": "last", "capability": "standard"}])
+        script = """
+import json
+from pathlib import Path
+import sys
+root = Path(sys.argv[1])
+sys.path.insert(0, str(root / "validators"))
+from adapter_facts import load_adapters
+from dispatch_formats import load_requirements
+from routing_resolution import fold, resolve
+adapters = load_adapters(root, load_requirements(root / "skills/radiant-delegation/requirements.json"))
+view = fold(json.loads((root / "fixture-routing.json").read_text()))
+print(json.dumps(resolve(view, "fixture", "light", [], adapters)))
+"""
+        result = run(sys.executable, "-c", script, str(self.root))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        models = json.loads((self.adapter / "capabilities.json").read_text())
+        self.assertEqual(json.loads(result.stdout), {"harness": "fixture-harness", "capability": "standard",
+            "model": models["standard"], "effort": "last", "approval": None})
+
     def test_null_subagents_pass_repository_but_are_not_a_render_choice(self):
         self.facts["subagents"] = None
         self.save_facts()
