@@ -82,4 +82,8 @@ independent critique before acceptance; this record does not assert they ran.
 
 ## Amendments
 
-None.
+- **2026-12-03:** [TC-0008](../plans/TC-0008-agy-subagents.md#16-completion-report)
+  probed the subagent follow-up. agy loads file-defined agents, but their
+  `model` takes only a tier or `inherit` and refuses full model IDs. The
+  three adapters therefore keep `subagents: null`; issue
+  [#82](https://github.com/faelplg/radiant/issues/82) closes with this evidence.
