@@ -144,12 +144,12 @@ class RoutingCommandTests(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertEqual(result.stdout, json.dumps(json.loads(ROUTING.read_text()), ensure_ascii=False) + "\n")
 
-    def test_schema1_agy_fallback_keeps_exact_refusal_bytes(self):
+    def test_schema1_missing_harness_fallback_keeps_exact_refusal_bytes(self):
         data = {"schema": 1, "rules": [{"id": "docs-only", "when": "Docs",
-            "use": [{"harness": "agy"}, {"harness": "codex"}]}], "default": [{"harness": "codex"}]}
+            "use": [{"harness": "missing-harness"}, {"harness": "codex"}]}], "default": [{"harness": "codex"}]}
         result = run("routing", "-", stdin=json.dumps(data))
         self.assertEqual(result.returncode, 1, result.stderr)
-        self.assertEqual(result.stdout, '{"errors": ["rule \'docs-only\': harness without an adapter \'agy\'"]}\n')
+        self.assertEqual(result.stdout, '{"errors": ["rule \'docs-only\': harness without an adapter \'missing-harness\'"]}\n')
 
     def test_schema2_prints_folded_view_and_demerzel_shape(self):
         from test_dispatch_formats import schema2_fixture
@@ -176,14 +176,63 @@ class RoutingCommandTests(unittest.TestCase):
                     if field in candidate:
                         self.assertIsInstance(candidate[field], str)
 
-    def test_schema2_agy_refusal_keeps_consumer_error_phrase(self):
+    def test_schema2_missing_harness_refusal_keeps_consumer_error_phrase(self):
         from test_dispatch_formats import schema2_fixture
         data = schema2_fixture()
-        data["resolution"]["implementation"][0]["harness"] = "agy"
+        data["resolution"]["implementation"][0]["harness"] = "missing-harness"
         result = run("routing", "-", stdin=json.dumps(data))
         self.assertEqual(result.returncode, 1, result.stderr)
         self.assertIn("harness without an adapter", result.stdout)
-        self.assertIn("agy", result.stdout)
+        self.assertIn("missing-harness", result.stdout)
+
+    def test_agy_schema1_fallback_is_accepted_with_exact_output(self):
+        for name in ("agy", "agy-claude", "agy-orchestrator"):
+            with self.subTest(adapter=name):
+                data = {"schema": 1, "rules": [{"id": "docs-only", "when": "Docs",
+                    "use": [{"harness": name}, {"harness": "codex"}]}],
+                    "default": [{"harness": "codex"}]}
+                result = run("routing", "-", stdin=json.dumps(data))
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(result.stdout, json.dumps(data, ensure_ascii=False) + "\n")
+
+    def test_agy_schema2_accepts_each_sibling_and_refuses_effort(self):
+        for name in ("agy", "agy-claude", "agy-orchestrator"):
+            with self.subTest(adapter=name):
+                data = {"schema": 2, "policy": {"rules": [
+                    {"id": "docs", "when": "Docs", "resolve": "documentation"}],
+                    "default": "documentation"},
+                    "resolution": {"documentation": [{"harness": name}]}}
+                result = run("routing", "-", stdin=json.dumps(data))
+                self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                self.assertEqual(json.loads(result.stdout)["rules"][0]["use"], [{"harness": name}])
+                data["resolution"]["documentation"][0]["effort"] = "high"
+                result = run("routing", "-", stdin=json.dumps(data))
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                for phrase in ("not listed in adapter efforts", "documentation", name, "high"):
+                    self.assertIn(phrase, result.stdout)
+
+    def test_agy_resolves_full_model_at_each_floor_and_omits_schema1_effort(self):
+        from adapter_facts import load_adapters
+        from dispatch_formats import load_requirements
+        from routing_resolution import resolve
+        adapters = load_adapters(SOURCE, load_requirements(
+            SOURCE / "skills/radiant-delegation/requirements.json"))
+        for name in ("agy", "agy-claude", "agy-orchestrator"):
+            for floor in ("deep", "standard", "light"):
+                with self.subTest(adapter=name, floor=floor):
+                    data = {"schema": 1, "rules": [], "default": [{"harness": name}]}
+                    result = run("routing", "-", stdin=json.dumps(data))
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    actual = resolve(json.loads(result.stdout), None, floor, [], adapters)
+                    self.assertEqual(actual, {"harness": name, "capability": floor,
+                        "model": adapters[name]["models"][floor], "effort": None, "approval": None})
+                    data["default"][0]["effort"] = "high"
+                    result = run("routing", "-", stdin=json.dumps(data))
+                    self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+                    actual = resolve(json.loads(result.stdout), None, floor, [], adapters)
+                    self.assertIsNone(actual["effort"])
+                    self.assertIn(name, actual["omitted_reason"])
+                    self.assertIn("high", actual["omitted_reason"])
 
     def test_no_resolve_command_is_added(self):
         self.assertEqual(run("resolve").returncode, 2)

@@ -15,7 +15,10 @@ Local commands: `python3 validators/check_repository.py` and
 `python3 -m unittest discover -s tests -v`. Use Python 3.9+ and Git.
 
 Integration with consumers is in [integration](docs/integration.md) and in the
-[Codex](adapters/codex/README.md) and [Claude Code](adapters/claude-code/README.md)
+[Codex](adapters/codex/README.md), [Claude Code](adapters/claude-code/README.md),
+[agy](adapters/agy/README.md),
+[agy-claude](adapters/agy-claude/README.md) and
+[agy-orchestrator](adapters/agy-orchestrator/README.md)
 adapters. The shared Core does not depend on an adapter. To coordinate roles
 and delegate, read the [radiant-delegation skill](skills/radiant-delegation/SKILL.md);
 Radiant's structural decisions live in [docs/adrs/](docs/adrs/ADR-0001-delegation-roles.md).

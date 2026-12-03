@@ -25,15 +25,35 @@
         "when": "Planning and non-docs Task Contracts",
         "capability": "deep",
         "resolve": "judgment",
-        "why": "Second opinion uses agy once its adapter exists"
+        "why": "Owner routing (2026-11-24): Claude Code at high effort on its deep model; the second opinion is a separate unit, routed by second-opinion"
       },
       {
         "id": "independent-critique",
         "when": "Critique of a Codex Build",
         "capability": "deep",
         "approval": "human",
-        "resolve": "judgment",
-        "why": "Stand-in until the agy adapter can serve this rule"
+        "resolve": "critique",
+        "why": "Owner routing (2026-11-24): Claude through agy, a vendor different from the Codex Build"
+      },
+      {
+        "id": "docs-only",
+        "when": "Documentation-only and small units",
+        "resolve": "documentation",
+        "why": "Owner routing (2026-11-24): agy at the unit floor; its standard model serves docs"
+      },
+      {
+        "id": "large-refactor",
+        "when": "Large multi-file refactors",
+        "capability": "deep",
+        "resolve": "refactoring",
+        "why": "Owner routing (2026-11-24): the agy Orchestrator"
+      },
+      {
+        "id": "second-opinion",
+        "when": "Large reads and second opinions, including the second opinion on plans and Task Contracts",
+        "capability": "deep",
+        "resolve": "wide-reading",
+        "why": "Owner routing (2026-11-24): agy on its deep model"
       }
     ],
     "default": "implementation"
@@ -62,6 +82,26 @@
       {
         "harness": "claude-code",
         "effort": "high"
+      }
+    ],
+    "critique": [
+      {
+        "harness": "agy-claude"
+      }
+    ],
+    "documentation": [
+      {
+        "harness": "agy"
+      }
+    ],
+    "refactoring": [
+      {
+        "harness": "agy-orchestrator"
+      }
+    ],
+    "wide-reading": [
+      {
+        "harness": "agy"
       }
     ]
   }

@@ -41,7 +41,11 @@ file and key named.
 Current facts are in the [Codex model map](../adapters/codex/capabilities.json)
 and [declaration](../adapters/codex/provides.json), and the
 [Claude Code model map](../adapters/claude-code/capabilities.json) and
-[declaration](../adapters/claude-code/provides.json). Model IDs and accepted
+[declaration](../adapters/claude-code/provides.json). The agy families have
+[agy](../adapters/agy/capabilities.json),
+[agy-claude](../adapters/agy-claude/capabilities.json) and
+[agy-orchestrator](../adapters/agy-orchestrator/capabilities.json) model maps,
+with their declarations in the same directories. Model IDs and accepted
 effort lists are read there rather than copied into this guide.
 
 ## How they are applied
@@ -176,8 +180,17 @@ For a harness serving one model per capability, add its `README.md`,
 `capabilities.json`, `provides.json` and, if needed, its template. No validator,
 reference resolver or renderer edit is needed. Navigation still needs a line
 in the global block, root README and capability index; the global list stays
-hand-written. More than one model per capability is outside this design and
-belongs to [#29](https://github.com/faelplg/radiant/issues/29).
+hand-written.
+
+An adapter represents one model family on one harness CLI. Several adapters
+may share a `cli`: `agy`, `agy-claude` and `agy-orchestrator` all launch
+`agy`, but each owns its three-capability map and effort list. A routing
+`harness` names an adapter, not a CLI. A full listed ID that fixes its effort
+goes with `efforts: []` and no separate `--effort`. This pattern needs no
+schema, validator, resolver or renderer edit; see
+[ADR-0005](adrs/ADR-0005-adapters-sharing-a-harness-cli.md).
+Each adapter still adds navigation lines. Multiple models within one
+adapter's capability value remain outside the three-string-map shape.
 
 An isolated fixture proves discovery, both routing schemas, reference
 resolution, repository checks and rendering with an added harness. With
@@ -190,6 +203,16 @@ The consumer follow-up is [Demerzel #60](https://github.com/faelplg/demerzel/iss
 Its backend can replace the `KIND` and `EFFORT` tables in
 `src/herdr/backend.ts` with `cli` and `efforts` from the pinned adapters'
 `provides.json`, and discover the harness list from adapter directories.
+
+The three `agy*` adapters share `cli: agy`. A backend using `cli` for launch
+kind sends all three to herdr kind `agy`; launch and flag branches in
+`src/herdr/backend.ts` can also key on `cli`, so another sibling needs no
+backend edit. `efforts: []` means pass no `--effort`; read-only roles need
+`--mode plan`. Until Demerzel #60, Demerzel's `KIND` table has no agy entry and must
+refuse an unsupported `agy*` harness with a message naming it. Dispatch
+through Demerzel waits for
+[Demerzel #61](https://github.com/faelplg/demerzel/issues/61); today the
+orchestrator dispatches agy directly through herdr.
 
 The existing readers remain compatible after a pin bump: `catalog.ts` reads
 unchanged string model maps and ignores extra declaration keys;
@@ -214,18 +237,27 @@ The approved routing is expressed as harness, capability and effort:
   `claude-code` at `deep`, `high`. Retry policy remains orchestrator judgment.
 - **Front end:** `claude-code` at `deep`, `medium` effort.
 - **Plans and Task Contracts:** `claude-code` at `deep`, `high` effort;
-  the second opinion uses `agy` once its adapter exists.
-- **Docs-only work and large refactors:** the `agy` assignments remain in
-  [#29's 2026-11-24 comment](https://github.com/faelplg/radiant/issues/29)
-  until that adapter supplies verified facts.
+  the second opinion is a separate unit using the `second-opinion` rule,
+  `agy` at `deep`, with no separate effort.
+- **Docs-only and small units:** `docs-only` selects `agy` at the unit floor;
+  its `standard` capability serves docs, with no separate effort.
+- **Large multi-file refactors:** `large-refactor` selects `agy-orchestrator`
+  at `deep`, with no separate effort.
+- **Large reads and second opinions:** `second-opinion` selects `agy` at
+  `deep`, with no separate effort.
 - **Critique:** the owner chooses a vendor different from the author's;
-  critique of a Codex Build runs on Claude through `agy`. This routing choice adds no
+  critique of a Codex Build uses `independent-critique`, `agy-claude` at
+  `deep`, no separate effort and `approval: human`. This routing choice adds no
   validator rule; vendor constraints belong to
   [#64](https://github.com/faelplg/radiant/issues/64).
 - **Non-adapter tools:** Copilot reviews pull requests; `cursor-agent` serves
   exploration or a second opinion. Neither is a routing candidate.
 
-Models are read from the adapter maps above. The validated example covers
-only routes served by existing adapters. The `agy` routes are outside the
-golden table until #29 lands; naming `agy` is refused even when a later
-fallback candidate has an adapter.
+Models are read from the adapter maps above. The validated example and its
+[golden tests](../tests/test_routing_resolution.py) cover every agy route at
+every floor, including browser-requirement HOLDs. The immutable schema 1
+fixture retains its original critique route; the schema 2 example selects
+`agy-claude`. The other 15 original example rows are unchanged. The owner
+confirmed that a full agy model ID fixes its effort and resolved effort is
+`None`; see [TC-0007 section 18](plans/TC-0007-agy-adapter.md#18-owner-decisions).
+No agy rule has a fallback candidate.
