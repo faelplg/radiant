@@ -4,13 +4,13 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #82`\
-**Status:** `READY` - proposal, not activated: the owner ordered #82 ahead of #64, #66, #65 and #54 on 2026-12-03 at 17:06 BRT; the owner answered the section 18 questions on 2026-12-03 at 19:10 BRT; the Build still needs the owner's yes on this contract\
+**Status:** `ACTIVE` - Build authorized on 2026-12-03 at 19:20 BRT\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - outcome 1 of section 5 adds the first agent template and subagent object for a shared-CLI adapter, files users load into every `agy` session, and its probe may write the owner's global `agy` configuration under question 1 (B); outcome 2, the one the planning probes point to, changes documentation only\
 **Capability:** `default`\
 **Engineering Baseline:** `Radiant Engineering Baseline v0.1`\
 **Engineering Profile:** `none`\
-**Entry commit:** `c47ea03598665968f6828da6719fbe12319565f9`, the planning baseline; the orchestrator records the real entry commit here at activation, before TC-0008.1 runs, and the Build reads it from this line\
+**Entry commit:** `7097ed577d993ac3f1605d10de4000d46d35e532`; the planning baseline is `c47ea03598665968f6828da6719fbe12319565f9`\
 **Tracking:** [issue #82](https://github.com/faelplg/radiant/issues/82) (milestone Demerzel synergy, due 2026-12-11), the follow-up of [#29](https://github.com/faelplg/radiant/issues/29) split out by owner decision 5A of [TC-0007 section 18](TC-0007-agy-adapter.md#18-owner-decisions); related [ADR-0005](../adrs/ADR-0005-adapters-sharing-a-harness-cli.md), [#64](https://github.com/faelplg/radiant/issues/64) (vendor rules, out of scope), [faelplg/demerzel#60](https://github.com/faelplg/demerzel/issues/60) and [faelplg/demerzel#61](https://github.com/faelplg/demerzel/issues/61) (consumer follow-ups, out of scope)
 
 Routing: the Build runs as `radiant-dev` at `standard`, the build tier, on
@@ -27,10 +27,13 @@ for example `agy:light`, for the model an adapter maps that capability to.
 The tier names `flash_lite`, `flash`, `pro` and `inherit` are values of the
 `agy` custom agent format, not model IDs.
 
-Activation: not activated. Activation requires the owner's authorization of
-the Build, recorded here with its date, and an answer to each open question
-of section 18. If an answer differs from a recommendation, the orchestrator
-amends the affected sections before activation; the Build does not.
+Activation: the owner's answers to all seven questions of section 18 are
+recorded on 2026-12-03 at 19:10 BRT. The owner agreed that the Build starts
+after the plan merged (PR #84, merge commit `7097ed5`); that decision was
+relayed to the orchestrator on 2026-12-03 at 19:20 BRT. The owner's own
+words authorizing the Build are not recorded here, only that relay. The
+orchestrator recorded the real entry commit above. Unit TC-0008.1 ran next
+and selected an outcome, recorded in section 16 in the next step.
 
 ## 1. Objective
 
