@@ -130,6 +130,7 @@ def read(path, *args, **kwargs):
     return read_text(path, *args, **kwargs)
 sys.argv = sys.argv[1:3]
 with patch.object(Path, "read_text", read):
+    sys.path.insert(0, str(Path(sys.argv[0]).parent))
     runpy.run_path(sys.argv[0], run_name="__main__")
 """
         result = run(sys.executable, "-c", script,
@@ -459,7 +460,11 @@ class WriteExclusiveTests(unittest.TestCase):
 if __name__ == "__main__":
     unittest.main()
 
-class PinExactOutputTests(IntegrationTests):
+class PinExactOutputTests(unittest.TestCase):
+    setUp = IntegrationTests.setUp
+    write_map = IntegrationTests.write_map
+    gate = IntegrationTests.gate
+
     def test_pin_pass_and_mismatch_exact_bytes(self):
         for field in self.config:
             if field != 'radiant_revision':

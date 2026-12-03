@@ -200,6 +200,15 @@ RULE_KEYS = {"id", "when", "use", "approval", "why"}
 CANDIDATE_KEYS = {"harness", "capability", "effort"}
 
 
+NO_ADAPTER = "harness without an adapter"
+
+
+class _RoutingMessage(str):
+    """Carry the candidate error kind from its construction site."""
+
+    kind = "harness-without-adapter"
+
+
 def validate_candidates(candidates, adapters, where):
     if not isinstance(candidates, list) or not candidates:
         return [f"{where}: a non-empty candidate list is required"]
@@ -211,7 +220,7 @@ def validate_candidates(candidates, adapters, where):
         errors += [f"{where}: unknown key {key!r}" for key in sorted(set(candidate) - CANDIDATE_KEYS)]
         harness = candidate.get("harness")
         if not isinstance(harness, str) or harness not in adapters:
-            errors.append(f"{where}: harness without an adapter {candidate.get('harness')!r}")
+            errors.append(_RoutingMessage(f"{where}: {NO_ADAPTER} {candidate.get('harness')!r}"))
         if "capability" in candidate and (not isinstance(candidate["capability"], str)
                                           or candidate["capability"] not in CAPABILITIES):
             errors.append(f"{where}: unknown capability {candidate['capability']!r}")
@@ -346,8 +355,15 @@ def validate_schema2_routing(data, adapters):
     return errors
 
 
-def validate_routing(data, adapters):
+def routing_findings(data, adapters):
     """Schema 1 keeps its protocol; schema 2 uses the adapter fact mapping."""
     if isinstance(data, dict) and data.get("schema") == 2:
-        return validate_schema2_routing(data, adapters)
-    return validate_schema1_routing(data, adapters)
+        messages = validate_schema2_routing(data, adapters)
+    else:
+        messages = validate_schema1_routing(data, adapters)
+    return [(getattr(message, "kind", "routing"), str(message)) for message in messages]
+
+
+def validate_routing(data, adapters):
+    """Keep the existing plain-string API and check order."""
+    return [message for _, message in routing_findings(data, adapters)]
