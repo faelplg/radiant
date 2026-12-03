@@ -244,8 +244,6 @@ class RoutingCommandTests(unittest.TestCase):
         self.assertEqual(run("routing", str(self.dir / "absent.json")).returncode, 1)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 class DispatchExactOutputTests(unittest.TestCase):
     def test_baseline_failures_exact_bytes(self):
@@ -262,3 +260,7 @@ class DispatchExactOutputTests(unittest.TestCase):
                 result = run(command, '-', stdin=stdin)
                 self.assertEqual((result.returncode, result.stdout, result.stderr),
                                  (1, json.dumps({'errors': [message]}, ensure_ascii=False) + '\n', ''))
+
+
+if __name__ == "__main__":
+    unittest.main()

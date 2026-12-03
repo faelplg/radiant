@@ -142,9 +142,13 @@ class ReportTests(unittest.TestCase):
 
 
 class RecordCommandTests(unittest.TestCase):
-    def invoke(self, command, source, stdin=None, structured=False):
+    def invoke(self, command, source, stdin=None, structured=False, before=False):
         args = [sys.executable, '-B', str(ROOT / 'validators/check_dispatch.py'), command, source]
-        if structured:args.append('--json')
+        if structured:
+            if before:
+                args.insert(3, '--json')
+            else:
+                args.append('--json')
         return subprocess.run(args, input=stdin, text=True, capture_output=True)
 
     def test_examples_and_stdin_both_modes(self):
@@ -159,6 +163,11 @@ class RecordCommandTests(unittest.TestCase):
                     if structured:
                         self.assertEqual(validate_result(data), [])
                         self.assertEqual(data['data'], expected)
+                        before = self.invoke(command, source, stdin, structured=True, before=True)
+                        self.assertEqual((before.returncode, before.stderr), (0, ''))
+                        before_data = json.loads(before.stdout)
+                        self.assertEqual(validate_result(before_data), [])
+                        self.assertEqual(before_data, data)
                     else:self.assertEqual(data, expected)
 
     def test_content_refusals_and_locations(self):
@@ -177,9 +186,11 @@ class RecordCommandTests(unittest.TestCase):
                     self.assertTrue(all(f['id'] == 'dispatch.'+command and f['location'] == {'path': '-', 'line': None} for f in data['findings']))
         for command in ['report', 'verdict']:
             response = self.invoke(command, 'missing-file', structured=True)
+            self.assertEqual((response.returncode, response.stderr), (1, ''))
             data = json.loads(response.stdout)
+            self.assertEqual(validate_result(data), [])
             self.assertEqual(data['findings'][0]['id'], 'dispatch.input')
-            self.assertEqual(data['findings'][0]['location']['path'], 'missing-file')
+            self.assertEqual(data['findings'][0]['location'], {'path': 'missing-file', 'line': None})
         response = self.invoke('report', '-', '# Prefix\n### Status\nFAIL\n'+block(REPORT))
         self.assertEqual(response.returncode, 0, response.stdout)
 

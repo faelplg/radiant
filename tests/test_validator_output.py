@@ -170,6 +170,51 @@ class JsonCommandTests(unittest.TestCase):
         self.assertEqual([f['id'] for f in data['findings']], ['repository.aborted'])
         self.assertIsNone(data['findings'][0]['location'])
 
+    def test_constitution_finding_has_no_location(self):
+        from test_repository import copy_tracked
+        root = self.dir / 'repo'
+        copy_tracked(root)
+        duplicate = root / 'constitution/duplicate.md'
+        duplicate.write_bytes((root / 'constitution/CONSTITUTION.md').read_bytes())
+        response = self.invoke(root, 'check_repository.py', ['--json'])
+        self.assertEqual((response.returncode, response.stderr), (1, ''))
+        data = json.loads(response.stdout)
+        self.assertEqual(validate_result(data), [])
+        findings = [item for item in data['findings'] if item['id'] == 'repository.constitution']
+        self.assertEqual(len(findings), 1)
+        self.assertIsNone(findings[0]['location'])
+
+    def test_radiant_dependency_failures_have_no_location(self):
+        from test_repository import copy_tracked
+        root = self.dir / 'repo'
+        copy_tracked(root)
+        requirements = root / 'skills/radiant-delegation/requirements.json'
+        original = requirements.read_bytes()
+        for contents in (None, b'{'):
+            with self.subTest(requirements=contents):
+                if contents is None:
+                    requirements.unlink()
+                else:
+                    requirements.write_bytes(contents)
+                response = self.invoke(root, 'check_dispatch.py',
+                                       ['--json', 'units', 'templates/task-contract.md'])
+                self.assertEqual((response.returncode, response.stderr), (1, ''))
+                data = json.loads(response.stdout)
+                self.assertEqual(validate_result(data), [])
+                self.assertEqual(len(data['findings']), 1)
+                self.assertEqual(data['findings'][0]['id'], 'dispatch.input')
+                self.assertIsNone(data['findings'][0]['location'])
+                requirements.write_bytes(original)
+        (root / 'engineering/engineering-baseline.md').unlink()
+        response = self.invoke(root, 'check_contract.py',
+                               ['--json', 'docs/plans/TC-0006-structured-validator-output.md'])
+        self.assertEqual((response.returncode, response.stderr), (1, ''))
+        data = json.loads(response.stdout)
+        self.assertEqual(validate_result(data), [])
+        self.assertEqual(len(data['findings']), 1)
+        self.assertEqual(data['findings'][0]['id'], 'contract.input')
+        self.assertIsNone(data['findings'][0]['location'])
+
     def test_project_families_stack_pack_and_git_failure(self):
         from test_integration import IntegrationTests
         fixture = IntegrationTests('test_demerzel_example_profile_passes'); fixture.setUp()
@@ -184,7 +229,7 @@ class JsonCommandTests(unittest.TestCase):
         self.assertEqual(self.pair(root, 'check_project.py', [str(project)])['data']['stack_pack'], 'typescript-bun')
         fixture.profile('- Stack pack: `missing-pack`\n')
         data = self.pair(root, 'check_project.py', [str(project)])
-        self.assertEqual(data['findings'][0]['location']['path'], 'PROFILE.md')
+        self.assertEqual(data['findings'][0]['location'], {'path': 'PROFILE.md', 'line': None})
         self.assertEqual(data['findings'][0]['id'], 'project.profile')
         fixture.config['engineering_profile'] = None
         for field, value, ident in [('radiant_revision', '0'*40, 'project.pin'), ('frame', 'absent.md', 'project.path')]:
@@ -197,13 +242,16 @@ class JsonCommandTests(unittest.TestCase):
         (root / 'dirty').write_text('dirty')
         data = self.pair(root, 'check_project.py', [str(project)])
         self.assertEqual(data['findings'][0]['id'], 'project.clean')
+        self.assertIsNone(data['findings'][0]['location'])
         (root / 'dirty').unlink(); (project / '.radiant.json').unlink()
         data = self.pair(root, 'check_project.py', [str(project)])
         self.assertEqual(data['findings'][0]['id'], 'project.map')
+        self.assertEqual(data['findings'][0]['location'], {'path': '.radiant.json', 'line': None})
         import shutil
         shutil.rmtree(root / '.git')
         data = self.pair(root, 'check_project.py', [str(project)])
         self.assertEqual(data['findings'][0]['id'], 'project.checkout')
+        self.assertIsNone(data['findings'][0]['location'])
         self.assertEqual(data['findings'][0]['message'], 'fatal: not a git repository (or any of the parent directories): .git')
 
     def test_usage_errors_remain_argparse(self):

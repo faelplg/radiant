@@ -375,8 +375,6 @@ class GitRepositoryCheckTests(RepositoryFixture):
         self.assertIn("git ls-files", result.stderr)
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 class RepositoryExactOutputTests(RepositoryFixture):
     def test_pass_exact_pattern(self):
@@ -402,3 +400,7 @@ class RepositoryExactOutputTests(RepositoryFixture):
         result = self.check()
         self.assertEqual((result.returncode, result.stdout, result.stderr),
                          (1, '', f"FAIL: [Errno 2] No such file or directory: '{path.resolve()}'\n"))
+
+
+if __name__ == "__main__":
+    unittest.main()

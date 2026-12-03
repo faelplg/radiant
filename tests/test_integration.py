@@ -457,8 +457,6 @@ class WriteExclusiveTests(unittest.TestCase):
             self.assertEqual(list(outside.iterdir()), [])
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 class PinExactOutputTests(unittest.TestCase):
     setUp = IntegrationTests.setUp
@@ -484,3 +482,7 @@ class PinExactOutputTests(unittest.TestCase):
         result = self.gate()
         self.assertEqual((result.returncode, result.stdout, result.stderr), (1, '',
             'HOLD: fatal: not a git repository (or any of the parent directories): .git\n'))
+
+
+if __name__ == "__main__":
+    unittest.main()
