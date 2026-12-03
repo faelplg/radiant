@@ -1299,6 +1299,56 @@ Scope readback: fix-round changes affect only the five named test files,
   consumer files, adapters and generated files are unchanged by this round.
 ```
 
+### Copilot PR #83 payload-validation fix (2026-12-03, 17:09 BRT)
+
+The orchestrator judged the [Copilot review comment](https://github.com/faelplg/radiant/pull/83#discussion_r4790213245)
+valid: successful dispatch and contract data previously accepted arbitrary
+dictionaries. The exact example
+`result("check_dispatch.py", "routing", [], {"unexpected": True})` now
+produces validation errors. The explicit non-material amendment below keeps
+this tightening within the already documented payload contract.
+
+- `c364d90`, `validators/validator_output.py:116`: check successful units,
+  routing and contract containers/types; lazily reuse verdict/report
+  validators. Verdict profiles come from the same registry as the dispatch
+  command, and unreadable/invalid JSON profile input is refused.
+- `tests/test_validator_output.py:63`: cover every new missing/unknown key
+  and type refusal, the exact review example, record validation, all
+  registered verdict authors, profile input failures and accepted real CLI
+  payloads. Tests also prove that routing checks remain shallow.
+- `docs/output-formats.md:63`: describe payload shapes and what
+  `validate_result` checks. No CLI renderer, message or exit code changes.
+
+```text
+Failing-before: unittest discover -s tests -p test_validator_output.py -v:
+  15 tests, 24 failures; malformed successful payloads were accepted.
+Focused verification after implementation and profile-input cases:
+  16 tests, OK; each real --json result passes validate_result.
+Precommit full gates: all 15 commands exit 0; unittest: 250 tests, OK,
+  1 skip (optional PyYAML absent).
+Mutation proof after c364d90:
+  All 17 existing mutations caught, plus six new mutations in the table
+  above: units, routing, verdict, report and contract payload checks, and
+  verdict profile-input refusal. All 23 caught by their named tests.
+  The helper mutate-tc0006.py in the external Build staging directory has
+  a payloads mode for the six new checks; no helper artifact enters Git.
+  Every mutation restored to the original committed bytes.
+Final gates after restoration and final report:
+  All 15 commands exit 0: repository, contract, units/routing/verdict/report,
+  all listed --json variants, full unittest discovery and both Git
+  whitespace checks. JSON gate output passes validate_result.
+  Full suite: 250 tests, OK, 1 skip (optional PyYAML absent).
+Full cross-revision comparison on the final tree:
+  All 34 exit/stdout/stderr pairs equal; exit 0, against entry
+  51304981b39c79830995a6d9c283ebaf54a80b1f.
+  R1: both exit 0, stdout PASS: 78 documents; 629 local links.
+Syntax: both changed Python files parse under Python 3.9 grammar;
+  no live Python 3.9 interpreter was available in this round.
+Scope: only validator_output.py, test_validator_output.py, output-formats.md
+  and this contract's amendment/section 16 changed in this round.
+No push, PR comment or other external write was performed.
+```
+
 ### Engineering notes
 
 - Family ids and explicit source locations keep messages in one place.
@@ -1372,6 +1422,14 @@ supersedes that incomplete run.
   `codex`, effective model `gpt-6.1-sol`, effort `medium`, local state `DONE`;
   contract remains `VERIFY` pending independent fix confirmation and owner
   ratification. Usage and duration not collected for this resumed round.
+
+- Copilot PR #83 review (orchestrator-supplied): the linked comment identifies
+  the malformed successful-payload acceptance; the orchestrator judged it
+  valid. No full Copilot model ID, usage or duration was supplied. The Build
+  did not post a PR reply or launch an independent acceptance round.
+- Payload-validation fix round, `radiant-dev`, capability `standard`, harness
+  `codex`, effective model `gpt-6.1-sol`, effort `medium`, local state `DONE`;
+  contract stays `VERIFY`. Resumed-round usage and duration not collected.
 
 # 17. Completion rule
 
