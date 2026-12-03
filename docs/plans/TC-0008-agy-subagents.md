@@ -1031,8 +1031,56 @@ The agent may not, without HOLD:
 
 # 16. Completion report
 
-Not started. Unit TC-0008.1 records its probe here first; the Build fills the
-rest after activation.
+### TC-0008.1 probe record
+
+Run by the orchestrator in its own session on the owner's machine, never by Codex.
+Date: 2026-12-03, 19:22 to 19:31 BRT (America/Sao_Paulo; 22:22 to 22:31 UTC).
+Entry commit: 7097ed577d993ac3f1605d10de4000d46d35e532 (main after PR #84).
+Radiant checkout used to read the capability maps: the main checkout at that commit.
+Probe directories, all outside the repository: a mktemp directory under /var/folders/.../T/tmp.0ymjtwFS5n holding plugin/, ws/, empty/, adddir/.
+Raw evidence, kept outside the repository: /tmp/tecbot-wave1/tc0008-run/ (probe-run.log, probe-run2.log, probe-run3.log, evidence/).
+
+#### Facts
+
+- `agy --version`: `1.5.23`, exit 0 (the planning baseline version). `agy models`: exit 0, the same 20 rows as section 3 (diffed against the planning copy; identical).
+- k = 7 distinct IDs across the three capabilities.json files, in file order (agy, agy-claude, agy-orchestrator):
+  1 gemini-4-neon-high, 2 gemini-4-hydrogen-medium, 3 gemini-4-hydrogen-low, 4 claude-opus-5-5-high,
+  5 claude-sonnet-5-5-medium, 6 claude-sonnet-5-5-low, 7 gemini-pro-orchestrator-neon.
+- Parent model ID for the runs: `gemini-4-carbon-medium`, a listed model that is none of the seven IDs.
+- `agy plugin validate <plugin dir> --json` (plugin with 4 tier agents and 7 full-ID agents): exit 1, `Error: validation failed: 7 errors, 0 warnings`, `components.agents` 4. Seven errors, one per full ID, each verbatim `model output error: invalid tool call error (invalid_args) Invalid model tier <ID>. The loader skips this agent` for IDs 1 to 7. The four tier agents (flash_lite, flash, pro, inherit) raised no error. One note: no logo.
+- `--agent radiant-tc0008-tier` (workspace agent, mainAgent true, model flash), parent `--model gemini-4-carbon-medium`, `--output-format stream-json`: exit 0, `init.agent` `radiant-tc0008-tier`, `init.model` `gemini-4-carbon-medium`, result SUCCESS, conversation 6328afd9-17f9-4a4e-81ab-b01f726e32cf. The workspace `.agents/agents/` path loads.
+- `--agent radiant-tc0008-fullid` (model = ID 1), `--output-format json`: exit 1, `unknown agent "radiant-tc0008-fullid" (available: radiant-tc0008-tier)`, no conversation (empty conversation ID). The loader skips the full-ID agent silently.
+- Subagent run 1 (the recipe command, `--add-dir` directory with the 11 subagents, 4 tiers + IDs 1 to 7, parent gemini-4-carbon-medium, stream-json): exit 0, conversation 36f8df8a-1811-4a64-ad8b-a5e488b1411c. The parent tried an `ls` through run_command, which headless mode auto-denied ("a tool required the command permission that headless mode cannot prompt for"), and answered with an empty response. It invoked no subagent. Recorded as a non-result; the same command was repeated once (run 2). No `backend returned an empty conversation id` occurred.
+- Subagent run 2 (same command), conversation 9934bb06-499b-4e0f-8ffe-d2e18b72568b, exit 0, status SUCCESS. The parent invoked all 11 by name through `invoke_subagent`. Results, each read from the stream and the subagent's transcript `"model"` field(s):
+  - radiant-tc0008-s-flash_lite: answered `PROBE-radiant-tc0008-s-flash_lite`; subagent 1692140e-6224-436e-9cd7-f8a9d7232407; transcript model `gemini-3.5-flash-lite` (not listed by `agy models`).
+  - radiant-tc0008-s-flash: answered; subagent dc921b84-749b-4660-88a1-4d8db76ebce4; transcript model `gemini-4-hydrogen-tiered-high` (not listed).
+  - radiant-tc0008-s-pro: answered; subagent 1c82cd45-1d2c-4a47-9c2c-4fb8c2ba410e; transcript model `gemini-4-hydrogen-tiered-xhigh` (not listed).
+  - radiant-tc0008-s-inherit: answered; subagent 090d5607-b737-4fe7-8218-3c7ace0406ab; transcript model `gemini-4-carbon-medium` (the parent's model).
+  - radiant-tc0008-s-1 to radiant-tc0008-s-7 (the seven full-ID agents): each came back as `error: subagent "radiant-tc0008-s-<n>" not found or not allowed to be invoked`. None ran, so none ran on its ID.
+  - Parent transcript model: `gemini-4-carbon-medium` only.
+- Tier resolution under other parents (optional runs of section 11; same `--add-dir`, only the four tier subagents named, plan mode, stream-json, exit 0, all four answered):
+  - Claude parent `--model claude-sonnet-5-5-low` (27f16287-abc7-4424-b5c9-b3605280ce75, transcript `claude-sonnet-5-5-low`; no quota error this time): flash_lite 7e80f6f7-44e8-4be8-9843-59490aa4a47a `gemini-3.5-flash-lite`; flash 65909cf9-c19e-4e38-9c52-e39ec54cfa98 `gemini-4-hydrogen-tiered-high`; pro c9c3f188-494c-415c-90d9-3f653e4c5bf0 `gemini-4-hydrogen-tiered-xhigh`; inherit 1a316935-3d59-4a77-8cda-637f1dd353ef `claude-sonnet-5-5-low`.
+  - Orchestrator parent `--model gemini-pro-orchestrator-neon` (a7eb0f5e-26de-4620-9d38-6969318e45a0; its own transcript records two models, `gemini-4-neon-high` then `gemini-4-hydrogen-high`): flash_lite 356cc7e8-b6fa-422f-92ec-2207c268db2f `gemini-3.5-flash-lite`; flash d1cff351-6299-410a-8698-36b445304fd9 `gemini-4-hydrogen-tiered-high`; pro ba5a4a32-dc84-4244-b324-78c412733ce2 `gemini-4-hydrogen-tiered-xhigh`; inherit 62247e74-b01f-491d-8c35-9f0bf0e414d7 `gemini-4-hydrogen-high`.
+  - So the non-inherit tiers run on the same unlisted models under Gemini, Claude and Orchestrator parents; `inherit` follows the parent.
+- Condition (a): holds. A file-defined subagent path loads with no write outside the probe directories: the workspace `.agents/agents/` and the `--add-dir` directory's `.agents/agents/`.
+- Condition (b): does not hold. `agy plugin validate` refuses all seven IDs; the loader skips the `--agent` full-ID file; as subagents all seven are "not found or not allowed to be invoked". The accepted `model` values are only flash_lite, flash, pro and inherit, and they run on models that `agy models` does not list (inherit runs on the parent's model).
+- Global plugin path `~/.gemini/config/plugins/`: not probed (owner decision 1 (A): no global probe); unverified.
+- Outcome selected by the rule of section 5: OUTCOME 2 (condition (b) fails), exactly as the planning baseline pointed.
+
+#### Footprint
+
+- Configuration snapshot (type, mode, link target, sha256 of `~/.gemini/GEMINI.md`, every path under `~/.gemini/config/`, `~/.gemini/antigravity-cli/settings.json`): 95 lines before; `diff` of before against after the three runs, after run 2, after the optional runs and after cleanup: all empty. The footprint check passes. No `agy plugin install/uninstall/enable/disable` ran.
+- State listing (`find ~/.gemini/antigravity-cli -mindepth 1 -maxdepth 2`): 458 paths before. `comm -13` after the runs: new `brain/` directories for 17 conversations (7 from runs 1, 2 and the tier run; 10 from the optional runs), new `conversations/*.db|.pb`, `presence/*.lock`, `implicit/0ef22a3b-42fa-405a-a055-73b4f6046325.pb`, `log/cli-20261203_192219.log`, `log/cli-20261203_192913.log` and `updater/update.lock`.
+- Conversation IDs created by the activation probes (17):
+  6328afd9-17f9-4a4e-81ab-b01f726e32cf, 36f8df8a-1811-4a64-ad8b-a5e488b1411c, 9934bb06-499b-4e0f-8ffe-d2e18b72568b,
+  1692140e-6224-436e-9cd7-f8a9d7232407, dc921b84-749b-4660-88a1-4d8db76ebce4, 1c82cd45-1d2c-4a47-9c2c-4fb8c2ba410e, 090d5607-b737-4fe7-8218-3c7ace0406ab,
+  27f16287-abc7-4424-b5c9-b3605280ce75, 7e80f6f7-44e8-4be8-9843-59490aa4a47a, 65909cf9-c19e-4e38-9c52-e39ec54cfa98, c9c3f188-494c-415c-90d9-3f653e4c5bf0, 1a316935-3d59-4a77-8cda-637f1dd353ef,
+  a7eb0f5e-26de-4620-9d38-6969318e45a0, 356cc7e8-b6fa-422f-92ec-2207c268db2f, d1cff351-6299-410a-8698-36b445304fd9, ba5a4a32-dc84-4244-b324-78c412733ce2, 62247e74-b01f-491d-8c35-9f0bf0e414d7.
+
+#### Cleanup (owner decision 7 (A))
+
+- `agy conversations clean --dry-run` then `--yes` with exactly the 14 section 3 IDs plus the 7 IDs of runs 1 and 2 and the tier run (21 IDs, `--dry-run` matched 11 main conversations and 10 subagents, 11.4 MB; `--yes`: "Deleted 21 conversation(s), reclaimed 11.4 MB"), then the same with the 10 IDs of the optional runs (2 main, 8 subagents, 6.0 MB; "Deleted 10 conversation(s)"). Total 31 conversations deleted by exact ID. Never `--older-than`, `--min-size` or `--keep-recent`.
+- What remained, for those 31 IDs: no `conversations/<id>.*` file and no `presence/<id>.lock` remain; the 31 `brain/<id>/` directories (with their transcripts) remain, because `agy conversations clean` does not remove them; the `implicit/` file, the two `log/` files and `updater/update.lock` also remain. Nothing was removed by `rm`. Removing the `brain/` directories, which would need a plain delete outside the `agy` command, is left to the owner.
 
 # 17. Completion rule
 
