@@ -4,7 +4,7 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #29`\
-**Status:** `ACTIVE` - Build authorized on 2026-12-03 at 15:07 BRT\
+**Status:** `VERIFY` - offline Build complete; orchestrator live checks and independent critique pending\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change introduces a structural pattern (more than one adapter for one harness CLI), adds harness names that every user's `routing.json` will name, changes the global bootstrap block every harness installs and changes a route of the validated example; no validator, resolver or renderer code changes under the recommended answers\
 **Capability:** `default`\
@@ -746,17 +746,17 @@ Record it as an observation or a Learn Back candidate.
 
 # 7. Functional requirements
 
-- [ ] `load_adapters` discovers `agy`, `agy-claude` and `agy-orchestrator` next to `claude-code` and `codex`, and each `agy*` adapter has `cli` `agy`, `efforts` `[]`, `provides` `[]` and `subagents` `null`; the `agy-orchestrator` map holds one ID at every tier. Tests read the IDs from the files and never write them.
+- [x] `load_adapters` discovers `agy`, `agy-claude` and `agy-orchestrator` next to `claude-code` and `codex`, and each `agy*` adapter has `cli` `agy`, `efforts` `[]`, `provides` `[]` and `subagents` `null`; the `agy-orchestrator` map holds one ID at every tier. Tests read the IDs from the files and never write them.
 - [ ] Every model ID in an `agy*` `capabilities.json` is the section 5 value and a row of the section 3 `agy models` output, shown by readback and by the orchestrator's real `agy` checks of section 11, not by a test that copies IDs.
-- [ ] `check_dispatch.py routing` accepts a schema 1 file whose rule names `agy` then `codex`, and prints it back byte for byte.
-- [ ] `check_dispatch.py routing` accepts a schema 2 file whose resolution names each `agy*` adapter, and refuses one whose `agy*` candidate has an `effort`, with the text `not listed in adapter efforts`, the rule or entry and the harness named.
-- [ ] `resolve` of a rule naming `agy` returns `agy`, the resolved capability and the full model ID from `adapters/agy/capabilities.json`, with effort `None`, the reading of #29's acceptance that the owner confirmed under question 2 (A), recorded in section 18; for a schema 1 `agy` candidate with an effort, it returns the effort omitted with its reason.
-- [ ] A harness name with no adapter keeps the refusal bytes and phrase that TC-0005's two tests asserted for `agy`.
-- [ ] `render_bootstrap.py --adapter agy` (and each sibling) is refused as an invalid choice, asserted in `tests/test_adapter_facts.py`, and the `codex` and `claude-code` renders are byte for byte the entry commit's.
-- [ ] The global block names `adapters/agy/README.md`, `adapters/agy-claude/README.md` and `adapters/agy-orchestrator/README.md`, and differs from the entry commit's only in its adapter list.
-- [ ] `resolve` gives the schema 1 golden table of section 11 for the frozen fixture and the example golden table of section 11 for the new example, through the library and through the `check_dispatch.py routing` stdout.
-- [ ] `fold` of the new example equals the frozen fixture, except `schema` and `why`, for every rule the fixture has except `independent-critique`, and for `default`.
-- [ ] No file outside `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/`, `docs/adrs/ADR-0001-delegation-roles.md` and `tests/fixtures/routing-schema1.json` names a model ID of any adapter.
+- [x] `check_dispatch.py routing` accepts a schema 1 file whose rule names `agy` then `codex`, and prints it back byte for byte.
+- [x] `check_dispatch.py routing` accepts a schema 2 file whose resolution names each `agy*` adapter, and refuses one whose `agy*` candidate has an `effort`, with the text `not listed in adapter efforts`, the rule or entry and the harness named.
+- [x] `resolve` of a rule naming `agy` returns `agy`, the resolved capability and the full model ID from `adapters/agy/capabilities.json`, with effort `None`, the reading of #29's acceptance that the owner confirmed under question 2 (A), recorded in section 18; for a schema 1 `agy` candidate with an effort, it returns the effort omitted with its reason.
+- [x] A harness name with no adapter keeps the refusal bytes and phrase that TC-0005's two tests asserted for `agy`.
+- [x] `render_bootstrap.py --adapter agy` (and each sibling) is refused as an invalid choice, asserted in `tests/test_adapter_facts.py`, and the `codex` and `claude-code` renders are byte for byte the entry commit's.
+- [x] The global block names `adapters/agy/README.md`, `adapters/agy-claude/README.md` and `adapters/agy-orchestrator/README.md`, and differs from the entry commit's only in its adapter list.
+- [x] `resolve` gives the schema 1 golden table of section 11 for the frozen fixture and the example golden table of section 11 for the new example, through the library and through the `check_dispatch.py routing` stdout.
+- [x] `fold` of the new example equals the frozen fixture, except `schema` and `why`, for every rule the fixture has except `independent-critique`, and for `default`.
+- [x] No file outside `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/`, `docs/adrs/ADR-0001-delegation-roles.md` and `tests/fixtures/routing-schema1.json` names a model ID of any adapter.
 
 # 8. Engineering Check
 
@@ -1002,20 +1002,20 @@ After execution:
 
 The task can only be declared `DONE` when:
 
-- [ ] a routing rule with `{"harness": "agy"}` validates and resolves as issue #29's acceptance reads under the answer to question 2 of section 5, confirmed by the owner in section 18: under (A), to the full listed model ID of `adapters/agy/capabilities.json` for the resolved capability, whose name fixes the effort, with resolved `effort` `None`; under (B), to the family ID of that file and an effort from the adapter's `efforts` (issue #29);
-- [ ] `python3 -m unittest discover -s tests -v` passes, with the `agy` facts, dispatch and golden tests of section 7 (issue #29);
-- [ ] `python3 validators/check_repository.py` passes and `check_dispatch.py routing docs/routing.example.json` exits 0 (issue #29);
-- [ ] both golden tables of section 11 hold: the schema 1 table on the unchanged fixture, and the example table with every `agy` row;
-- [ ] `docs/routing.md` and the example show an `agy` rule, including critique of a Codex Build by Claude through `agy` (issue #29);
-- [ ] `cmp` shows the `codex` and `claude-code` renders and the schema 1 routing output unchanged, and the global block changed only in its adapter list;
-- [ ] `git diff --name-only <entry>..HEAD` shows no file in `validators/`, `adapters/render_bootstrap.py`, `adapters/codex/`, `adapters/claude-code/` or `tests/fixtures/`;
+- [x] a routing rule with `{"harness": "agy"}` validates and resolves as issue #29's acceptance reads under the answer to question 2 of section 5, confirmed by the owner in section 18: under (A), to the full listed model ID of `adapters/agy/capabilities.json` for the resolved capability, whose name fixes the effort, with resolved `effort` `None`; under (B), to the family ID of that file and an effort from the adapter's `efforts` (issue #29);
+- [x] `python3 -m unittest discover -s tests -v` passes, with the `agy` facts, dispatch and golden tests of section 7 (issue #29);
+- [x] `python3 validators/check_repository.py` passes and `check_dispatch.py routing docs/routing.example.json` exits 0 (issue #29);
+- [x] both golden tables of section 11 hold: the schema 1 table on the unchanged fixture, and the example table with every `agy` row;
+- [x] `docs/routing.md` and the example show an `agy` rule, including critique of a Codex Build by Claude through `agy` (issue #29);
+- [x] `cmp` shows the `codex` and `claude-code` renders and the schema 1 routing output unchanged, and the global block changed only in its adapter list;
+- [x] `git diff --name-only <entry>..HEAD` shows no file in `validators/`, `adapters/render_bootstrap.py`, `adapters/codex/`, `adapters/claude-code/` or `tests/fixtures/`;
 - [ ] the orchestrator's real `agy` checks of section 11 pass and are recorded with their output, with the new runtime paths under `~/.gemini/antigravity-cli/`, the cleanup result and the paths it left;
-- [ ] the model-ID scan of section 11 finds nothing outside its exclusions;
-- [ ] the Completion report lists the follow-up issues of section 16 for the orchestrator to open: the owner's dotfiles routing, the living pages, and, under the recommended answers, `agy` subagents and the `browser` probe;
+- [x] the model-ID scan of section 11 finds nothing outside its exclusions;
+- [x] the Completion report lists the follow-up issues of section 16 for the orchestrator to open: the owner's dotfiles routing, the living pages, and, under the recommended answers, `agy` subagents and the `browser` probe;
 - [ ] all applicable checks in section 11 pass;
-- [ ] there was no change outside the Allowed scope;
-- [ ] relevant limitations are recorded;
-- [ ] the final evidence was read, not just presumed from the exit code.
+- [x] there was no change outside the Allowed scope;
+- [x] relevant limitations are recorded;
+- [x] the final evidence was read, not just presumed from the exit code.
 
 # 13. HOLD conditions
 
@@ -1072,31 +1072,160 @@ The agent may not, without HOLD:
 
 # 16. Completion report
 
-Not started. The Build fills this section in the template's format with
-its offline evidence: status, changed paths with line references per
-commit, verification evidence with failing-before runs and the mutation
-table, engineering notes, remaining limitations, Learn Back candidate and
-provenance. The Build does not run `agy`: it leaves a marked subsection,
-"Real `agy` checks", empty for the orchestrator, who runs the checks of
-section 11 after the Build and records them there before the critique:
-each command and exit code, the new paths under
-`~/.gemini/antigravity-cli/` from the before and after listings, the
-`agy conversations clean` output, and the paths left after cleanup.
+### Status
+
+`HOLD` for final acceptance; offline Build complete and returned in `VERIFY`.
+All three units are implemented. No new owner decision is requested. The
+orchestrator owns the real agy checks, independent critique and acceptance;
+those steps remain pending under the authorized division of work.
+
+### Changed
+
+- `c477638` - activation: contract header and activation paragraph, lines 7,
+  14 and 29, with the supplied authorization and entry commit.
+- `ecf6589` - TC-0007.1: the nine `adapters/agy*/` files (each from line 1),
+  with setup and launch facts in `adapters/agy/README.md:8,22,67`; navigation
+  in `adapters/global.template.md:5`, `README.md:16,41,56`, `AGENTS.md:18`,
+  `docs/capabilities.md:11` and `docs/integration.md:14`; behavior tests in
+  `tests/test_adapter_facts.py:57,71,83` and
+  `tests/test_check_dispatch.py:147,179,188,198,214`.
+- `8f539ff` - TC-0007.1 readback correction: keep the capability index's
+  harness links within one Markdown table row (`docs/capabilities.md:11`)
+  and correct list punctuation in `AGENTS.md:18` and `docs/integration.md:14`.
+- `3b1772f` - TC-0007.2: `docs/routing.example.json:27` onward adds the agy
+  rules and resolution entries; `tests/test_routing_resolution.py:26,32,85`
+  separates historical and current tables and preserves the shared fold rows.
+- TC-0007.3, this report's commit: `docs/routing.md:41,177,200,230` documents
+  the families, shared CLI pattern, backend boundary and owner routes;
+  `docs/adrs/ADR-0005-adapters-sharing-a-harness-cli.md:1` records the owner
+  decision; ADR-0004 gains only its header pointer at line 8. This contract's
+  header, checklists and section 16 record delivery state and evidence.
+
+### Verification evidence
+
+All commands ran locally without network or agy. Ephemeral logs and entry
+snapshots are under `/tmp/tecbot-wave1/tc0007-evidence/`; they are local
+supporting evidence, not durable repository artifacts. The summary below is
+persisted here so it does not depend on those temporary files surviving.
+
+| Check | Observed result |
+| --- | --- |
+| `PYTHONDONTWRITEBYTECODE=1 python3 validators/check_repository.py` | Exit 0; 75 documents, 610 local links, including the completed report |
+| `python3 -m unittest discover -s tests -v` | Exit 0; 219 tests, OK, one pre-existing optional PyYAML comparison skipped because PyYAML is absent |
+| `python3 -m unittest discover -s tests -p test_routing_resolution.py -v` | Exit 0; 17 tests, OK; historical 18 selections and 18 browser HOLDs, current 27 selections and 27 browser HOLDs, both library and command views |
+| `python3 validators/check_contract.py docs/plans/TC-0007-agy-adapter.md` | Exit 0; PASS |
+| `python3 validators/check_dispatch.py units docs/plans/TC-0007-agy-adapter.md` | Exit 0; all three units parsed |
+| `python3 validators/check_dispatch.py routing docs/routing.example.json` | Exit 0; folded view contains all eight rules and default |
+| Each `render_bootstrap.py --adapter agy`, `agy-claude`, `agy-orchestrator` with a fresh destination | Expected exit 2, `invalid choice`, no destination created; covered by the real-command test and separate checks |
+| Historical `git show 4e4ff16:docs/routing.example.json` versus frozen fixture | Byte-identical; fixture unchanged |
+| Entry and final `check_dispatch.py routing tests/fixtures/routing-schema1.json` | `cmp` exit 0 |
+| Entry and final Codex and Claude Code renders | `diff -r` exit 0 for all six profiles per adapter; both snapshots rendered at this checkout root |
+| Entry and final global block | Diff shows only the adapter list; removing exactly the three additions reproduces entry bytes |
+| `rg -n agy validators/ adapters/render_bootstrap.py` | Exit 1, no matches |
+| `rg -n -F` with every adapter model ID, excluding only section 11's paths | Exit 1, no matches; includes new READMEs and ADR-0005 |
+| Adapter readback against section 5 JSON blocks | Exact match for all nine capability values; identical CLI/effort/provides/subagents declarations |
+| Preserved example entries | Original first three rules, default and implementation/investigation/interface/judgment profiles equal entry data; plans changes only why; critique changes as authorized |
+| `git diff --check` and `git diff --cached --check` | Exit 0 |
+| Scope readback against entry, including index and working tree | Only section 4 paths; no validators, renderer, original adapters, fixtures, consumers, configuration or TC-0006 files changed |
+
+Failing-before evidence:
+
+- TC-0007.1, before adding adapter files or navigation:
+  `unittest discover -s tests -p test_adapter_facts.py -v` ran 8 tests and
+  failed 5 subcases: missing siblings and missing global pointers.
+  `test_check_dispatch.py` ran 21 tests and failed 15 subcases: the three
+  schema 1, schema 2 and resolution tests refused missing adapters. After
+  implementation both focused files and the full suite passed.
+- TC-0007.2, before changing the example: `test_routing_resolution.py`
+  ran 17 tests and failed exactly `test_schema2_golden_table` and
+  `test_schema2_command_golden_table`. After implementation all 17 passed.
+  The historical schema 1 tests remained green throughout.
+
+Mutation proof, one committed file at a time. Each mutation exited 1 in the
+named focused test run, was restored with `git checkout -- <file>`, and was
+followed by a passing 219-test full suite (one optional skip). The completed
+sequence ran with the other test files held stable.
+
+| Mutation | Test rejecting it |
+| --- | --- |
+| Add `high` to agy efforts | `test_agy_siblings_share_cli_without_effort_or_subagent_rendering` |
+| Change one Orchestrator tier ID | `test_agy_siblings_share_cli_without_effort_or_subagent_rendering` |
+| Set agy subagents to the valid README template object of section 11 | Both `test_agy_siblings_share_cli_without_effort_or_subagent_rendering` and `test_agy_siblings_are_not_subagent_render_choices` |
+| Remove agy-claude from the global list | `test_global_block_names_every_agy_sibling` |
+| Set docs candidate capability to standard | Both schema 2 golden tests, deep and light floors |
+| Drop second-opinion rule capability | Both schema 2 golden tests, standard and light floors |
+| Route critique back to claude-code | Both schema 2 golden tests, all three floors |
+
+### Engineering notes
+
+EB-01/05/06: this is adapter data plus documentation and tests; no runtime
+code, schema change or dependency was needed. EB-02/03/07: tests exercise
+actual dispatch stdout and rejection messages, library resolution and both
+golden tables. Unknown adapters retain the refusal protocol. EB-04/08:
+readback confirms one global block, the pin gate, `--mode plan` for read
+roles, full IDs and no `--effort`; no owner configuration was accessed or
+changed. A conceptual setup readback is not a fresh agy session test.
+
+No material amendment was needed. The section 18 decisions stand. No
+subagent was launched by this Build; no issue, PR, push or merge was made.
+
+### Real `agy` checks
+
+Pending for the orchestrator only. No agy command was run by the Build.
+The orchestrator must fill this subsection with the exact section 11
+commands, exits and relevant output, model-list membership and success for
+each distinct ID (including any one permitted retry), new runtime paths,
+cleanup dry-run and result, and paths left after cleanup. No results are
+claimed here.
+
+### Remaining limitations
+
+- Real agy checks and different-vendor independent critique are pending.
+  The final all-checks and live-check acceptance boxes remain unchecked.
+- Runtime model identity provenance below is limited by what this Build
+  harness exposed; the orchestrator should add its dispatch identifier and
+  effective full model ID from its launch record before acceptance.
+- PyYAML is optional and absent. No dependency was installed to remove the
+  existing skip. Standard-library verification passed.
+- This Build does not establish backend adoption, browser behavior, subagent
+  installation, fresh-session rule compliance or later consumer reuse.
 
 Follow-ups for the orchestrator to open as issues once the owner approves,
-each assigned to `faelplg`, labelled with its type and added to the project:
+each assigned to `faelplg`, carrying exactly one matching type label, added
+to `lab.fael.tech` and kept current there:
 
-- the owner's `routing.json` in faelplg/dotfiles names the `agy*` adapters;
-- the living pages in `faelplg/design-systems` gain the `agy` adapters and
-  ADR-0005;
-- under question 5 (A), "feat(adapters): render Radiant subagents for agy",
-  which carries the part of #29's scope this contract narrows (the agent
-  template in `adapters/agy/` and its bootstrap support): verify a
-  file-defined subagent path and a per-agent model, then decide
-  `subagents`, the template and the renderer change;
-- a probe of the `agy` browser tools' effect before any `provides` term;
-- Demerzel launch support for `agy`, inside faelplg/demerzel#60 or its own
-  issue there.
+- Owner routing migration in faelplg/dotfiles to the agy adapters.
+- Living pages in faelplg/design-systems for the adapters and ADR-0005.
+- `feat(adapters): render Radiant subagents for agy`: verify a file-defined
+  path and per-agent model before adding a template or renderer support.
+- Probe agy browser tool effects before declaring any provides term.
+- Demerzel launch support in faelplg/demerzel#60 or its own consumer issue;
+  dispatch integration remains faelplg/demerzel#61.
+
+The later PR belongs to the orchestrator: assignee `faelplg`, one `feat`
+type label and `Closes #29` in its description.
+
+### Learn Back candidate
+
+The existing adapter extension point serves multiple model families through
+one CLI without code changes. ADR-0005 and routing.md capture the responsible
+structural decision. This is verified locally, not evidence of consumer
+reuse or a reason for a constitutional amendment.
+
+### Provenance
+
+- Build round, units TC-0007.1-.3: role `radiant-dev` responsibility in this
+  Codex session; requested capability `standard`; system model identity
+  `GPT-6`. A more specific full runtime model ID, dispatch identifier,
+  per-round token counters and duration were not exposed to this session;
+  none is inferred from the Codex adapter mapping. State: offline Build
+  complete, final acceptance `HOLD` pending orchestrator checks.
+- Procedure: `skills/radiant-cycle/SKILL.md` v0.1.6, as committed at entry
+  `51304981b39c79830995a6d9c283ebaf54a80b1f`; contract template v0.4;
+  conventional-commits skill applied for local commits.
+- Independent critique: pending; not performed by the author. Orchestrator
+  records role, capability, harness, full model ID and launch command here.
+
 
 # 17. Completion rule
 
