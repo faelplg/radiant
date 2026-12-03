@@ -27,17 +27,18 @@ activation, the orchestrator confirmed the owner's `routing.json` present
 at its default path.
 
 
-### Clarification 2026-12-03: historical schema 1 fixture
+### Clarification 2026-12-03: historical schema 1 fixture (confirmed)
 
-The orchestrator resolved a contract inconsistency after the Build raised
-HOLD: section 11 requires `tests/fixtures/routing-schema1.json` to preserve
-the planning baseline byte for byte, including model IDs in historical
-`why` text, while the model-ID scan did not exclude it. The orchestrator
-chose option 1 within its brief: keep the fixture unchanged and exempt it as
-historical test evidence in sections 7, 11 and 12; owner confirmation at
-review is pending. Both baseline byte comparisons remain required. This
-clarifies the scope of owner decision 4 rather than departing from it. The
-original seven owner decisions below are unchanged.
+During the Build, the Build raised HOLD on a contract inconsistency: section
+11 requires `tests/fixtures/routing-schema1.json` to preserve the planning
+baseline byte for byte, including model IDs in historical `why` text,
+while the model-ID scan did not exclude it. The orchestrator recommended
+option 1 - keep the fixture unchanged and exempt it as historical test
+evidence in sections 7, 11 and 12 - and the owner confirmed it on
+2026-12-03 as decision 8 of section 18. Both baseline byte comparisons
+remain required, and the fixture stays immutable. This confirms the scope
+of owner decision 4 rather than departing from it. Entries 1 to 7 of
+section 18 are unchanged.
 
 ## 1. Objective
 
@@ -627,7 +628,7 @@ Record it as an observation or a Learn Back candidate.
 - [x] `check_dispatch.py routing` on a schema 2 file prints the folded schema 1 shape, `{"schema": 2, "rules": [...], "default": [...]}` (owner decision 1).
 - [x] `docs/routing.example.json` is schema 2 and passes `check_repository.py` and `check_dispatch.py routing`.
 - [x] Adding the fixture adapter of section 5 needs no change outside its directory and the global block line.
-- [x] After the Build, the Radiant tree outside `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/`, the historical evidence in `docs/adrs/ADR-0001-delegation-roles.md` and the immutable `tests/fixtures/routing-schema1.json` names no model ID (owner decision 4, clarified on 2026-12-03 above).
+- [x] After the Build, the Radiant tree outside `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/`, the historical evidence in `docs/adrs/ADR-0001-delegation-roles.md` and the immutable `tests/fixtures/routing-schema1.json` names no model ID (owner decision 4, confirmed by owner decision 8 of 2026-12-03).
 
 # 8. Engineering Check
 
@@ -791,13 +792,13 @@ decision 2).
   file, at the entry commit and at the end, and compares the two exit codes
   and, with `cmp`, the two stdouts; the Build never opens the file.
 - `rg` over `validators/` and `adapters/render_bootstrap.py` finds no
-  adapter name in code. By owner decision 4, `rg` over the tree, outside
-  `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/`,
+  adapter name in code. By owner decisions 4 and 8, `rg` over the tree,
+  outside `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/`,
   `docs/adrs/ADR-0001-delegation-roles.md` and
   `tests/fixtures/routing-schema1.json`, finds no model ID from the adapters.
   The ADR evidence and the byte-exact fixture are historical and read-only;
-  the fixture exclusion is the dated clarification above, pending owner
-  confirmation at review. Tests otherwise read model IDs from the maps.
+  the fixture exclusion is confirmed by owner decision 8 of 2026-12-03.
+  Tests otherwise read model IDs from the maps.
 
 ## Readback
 
@@ -846,11 +847,11 @@ The task can only be declared `DONE` when:
 - [x] there was no change outside the Allowed scope;
 - [x] relevant limitations are recorded;
 - [x] the final evidence was read, not just presumed from the exit code.
-- [x] the model-ID scan finds no adapter model ID outside `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/`, the historical evidence in `docs/adrs/ADR-0001-delegation-roles.md` and the immutable `tests/fixtures/routing-schema1.json`, using the dated clarification above; both fixture byte comparisons still pass.
+- [x] the model-ID scan finds no adapter model ID outside `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/`, the historical evidence in `docs/adrs/ADR-0001-delegation-roles.md` and the immutable `tests/fixtures/routing-schema1.json`, per owner decision 8 of 2026-12-03; both fixture byte comparisons still pass.
 
 The remaining unchecked item includes final independent critique and readback
-of the docs and owner confirmation of the fixture clarification. Automated
-checks pass; that does not grant final acceptance.
+of the docs and final owner acceptance. Automated checks pass; that does not
+grant final acceptance.
 
 # 13. HOLD conditions
 
@@ -907,8 +908,9 @@ The [template](../../templates/task-contract.md) includes `VERIFY`, not
 `REVIEW`. [TC-0004](TC-0004-practice-validator.md#16-completion-report) was
 marked `DONE` only after owner-reported independent critique and orchestrator
 acceptance. Here the unit .1 and .2 critiques were reported by the
-orchestrator, while final docs review, confirmation of the fixture clarification
-and acceptance remain pending. No acceptance date is invented.
+orchestrator, and the owner confirmed the fixture exemption on 2026-12-03
+(decision 8 of section 18), while final docs review and acceptance remain
+pending. No acceptance date is invented.
 
 Part B resumed after the orchestrator's 2026-12-03 option 1 clarification
 resolved HOLD. The fixture stays byte-identical. No network, push, PR, issue
@@ -927,7 +929,7 @@ the docs row refers to the files delivered with this report.
 | `058499a` unit .1 critique fixes | `validators/adapter_facts.py:39`: relative labels; `validators/dispatch_formats.py:31`: checks only for present values; `tests/test_integration.py:320`: null-adapter filtering; `adapters/render_bootstrap.py:90`: duplicate root removed; regression tests in the allowed test files |
 | `b52070c` unit .2 | `validators/routing_resolution.py:12`: fold; :31: reference resolve; `validators/dispatch_formats.py:263`: schema 2 rules; `validators/check_dispatch.py:44`: folded output; `validators/check_repository.py:80`: shared facts for routing; `docs/routing.example.json:1`; schema 1 fixture and golden, command, format and repository tests |
 | `065df2c` unit .2 critique nits | `validators/dispatch_formats.py:336`: effort diagnostics; `validators/check_dispatch.py:46`: schema-specific discovery; `tests/test_routing_resolution.py:139`: absent effort has no omission reason; format regressions |
-| Unit .3, this docs commit | `docs/routing.md:1`: facts, both schemas, fold, migration and consumer note; `docs/integration.md:262`: Demerzel follow-up pointer; `validators/README.md:15`: shared reader/reference library and output protocol; adapter READMEs and `docs/verification.md`: pointers only; ADR-0004; ADR-0002:8 supersession pointer only; this contract's evidence and dated clarification |
+| Unit .3, this docs commit | `docs/routing.md:1`: facts, both schemas, fold, migration and consumer note; `docs/integration.md:262`: Demerzel follow-up pointer; `validators/README.md:15`: shared reader/reference library and output protocol; adapter READMEs and `docs/verification.md`: pointers only; ADR-0004; ADR-0002:8 supersession pointer only; this contract's evidence and confirmed fixture decision |
 
 Inventory rows 1 to 7 have these outcomes:
 
@@ -1053,9 +1055,10 @@ is orchestrator-supplied evidence rather than a Build rerun.
 
 The orchestrator reported unit .1 critique `PASS WITH FIXES`, its fixes
 complete before .2, and unit .2 critique `PASS` with the three nits addressed
-in `065df2c`. Final docs critique, readback, fixture-clarification confirmation
-and acceptance remain with the orchestrator and owner. This report is a
-Build return, not an independent review of its own output.
+in `065df2c`. Final docs critique, readback and acceptance remain with the
+orchestrator and owner (the fixture exemption was confirmed on 2026-12-03 as
+decision 8 of section 18). This report is a Build return, not an independent
+review of its own output.
 
 ### Engineering notes
 
@@ -1064,10 +1067,11 @@ Build return, not an independent review of its own output.
   resolution profiles preserve rules that share a capability but differ in
   harness or effort. The fold preserves the consumer protocol.
 - The initial model-ID exclusion contradicted the required byte-exact schema
-  1 fixture. The orchestrator resolved this inconsistency for the owner to
-  confirm at review: that fixture is historical evidence, explicitly exempt
-  from the scan, unchanged and still subject to both byte comparisons. This
-  is a clarification, not an owner-decision departure.
+  1 fixture. After the orchestrator recommended keeping the fixture
+  unchanged and exempting it as historical evidence, the owner confirmed
+  that exemption on 2026-12-03 as decision 8 of section 18: the fixture
+  stays in place, unchanged and subject to both byte comparisons. This
+  confirms the scope of owner decision 4 rather than departing from it.
 - The Build used radiant-cycle version 0.1.6 at entry revision
   `ee7f40d044e1910e3b90a249ced25695be96b4a1` and conventional-commits. No
   dependency or unrelated validator refactor was added.
@@ -1076,9 +1080,9 @@ Build return, not an independent review of its own output.
 
 - The golden table does not cover the `agy` routes of the 2026-11-24 owner
   routing until [#29](https://github.com/faelplg/radiant/issues/29) lands.
-- Owner confirmation of the orchestrator's historical-fixture scan
-  clarification remains pending at review. The fixture is deliberately a
-  snapshot, so it contains old IDs and must not be used for live facts.
+- `tests/fixtures/routing-schema1.json` is deliberately a historical
+  snapshot (exempt from the model-ID scan per owner decision 8 of
+  2026-12-03), so it contains old IDs and must not be used for live facts.
 - [Demerzel #60](https://github.com/faelplg/demerzel/issues/60) must adopt
   `cli` and `efforts` and bump its pin; the owner's dotfiles migrate their
   routing in their own change. No consumer or owner-file migration occurred.
@@ -1136,7 +1140,8 @@ answering the seven questions of section 5. Each entry is the recommended
 option (A) of the question with the same number, quoted in the owner's
 Portuguese with a faithful English translation. These answers do not
 authorize the Build; Build authorization and activation are recorded
-separately when the owner gives them.
+separately when the owner gives them. Entry 8 records a later owner
+decision of 2026-12-03.
 
 1. **`2026-12-01`:** What `check_dispatch.py routing` prints for schema 2:
    option (A). "imprime o formato dobrado do schema 1, pra o Demerzel
@@ -1184,3 +1189,16 @@ separately when the owner gives them.
    section 3 and the Demerzel compatibility check of section 11; the
    activation must record the Demerzel commit, and the Build reports the
    probe in section 16.
+8. **`2026-12-03`:** Historical schema 1 fixture exemption: after a
+   recommendation to keep `tests/fixtures/routing-schema1.json` where it is
+   and confirm the exception, the owner answered "1. Sim." ("Yes." -
+   affirming to keep `tests/fixtures/routing-schema1.json` in place and
+   confirm its exemption). The fixture stays in place as a frozen byte copy
+   of `4e4ff16d43ea83c589b3557cea99227029f7769a:docs/routing.example.json`
+   (including the historical model IDs in two `why` lines) and is exempt as
+   historical test evidence from the model-ID `rg` of sections 11 and 12,
+   like `docs/adrs/ADR-0001-delegation-roles.md`; both baseline byte
+   comparisons remain required. This confirms the scope of owner decision 4
+   rather than departing from it. **Contract impact:** the model-ID
+   exemption items of sections 7, 11 and 12, and the fixture's immutable,
+   byte-compared status in section 11.
