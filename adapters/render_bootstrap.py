@@ -4,14 +4,17 @@
 import argparse
 import json
 from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "validators"))
+
+from adapter_facts import load_adapters  # noqa: E402
+from dispatch_formats import load_requirements  # noqa: E402
 
 
-ADAPTERS = {
-    "codex": {"agent": "agent.template.toml", "ext": ".toml",
-              "read": 'sandbox_mode = "read-only"\n'},
-    "claude-code": {"agent": "agent.template.md", "ext": ".md",
-                    "read": "tools: Read, Grep, Glob, WebFetch, WebSearch\n"},
-}
+def adapter_facts(root):
+    requirements = load_requirements(root / "skills/radiant-delegation/requirements.json")
+    return load_adapters(root, requirements)
 
 
 def as_json(value):
@@ -35,9 +38,10 @@ def instructions(root: Path, agent: dict) -> str:
 
 
 def render_agents(root: Path, adapter: str) -> dict:
-    config = ADAPTERS[adapter]
-    template = (root / "adapters" / adapter / config["agent"]).read_text(encoding="utf-8")
-    models = json.loads((root / "adapters" / adapter / "capabilities.json").read_text(encoding="utf-8"))
+    facts = adapter_facts(root)[adapter]
+    config = facts["subagents"]
+    template = (root / "adapters" / adapter / config["template"]).read_text(encoding="utf-8")
+    models = facts["models"]
     registry = json.loads((root / "skills/radiant-delegation/agents.json").read_text(encoding="utf-8"))
     files = {}
     for agent in registry["agents"]:
@@ -48,12 +52,12 @@ def render_agents(root: Path, adapter: str) -> dict:
             "{{MODEL_JSON}}": as_json(models[agent["capability"]]),
             "{{INSTRUCTIONS_JSON}}": as_json(text),
             "{{INSTRUCTIONS}}": text,
-            "{{ACCESS}}": config["read"] if agent["access"] == "read" else "",
+            "{{ACCESS}}": config["read_access"] if agent["access"] == "read" else "",
         }
         rendered = template
         for placeholder, value in values.items():
             rendered = rendered.replace(placeholder, value)
-        files[agent["name"] + config["ext"]] = rendered
+        files[agent["name"] + config["extension"]] = rendered
     return files
 
 
@@ -70,7 +74,14 @@ def write_exclusive(files: dict) -> None:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--adapter", choices=sorted(ADAPTERS), help="harness for --agents-dir")
+    root = Path(__file__).resolve().parents[1]
+    try:
+        facts = adapter_facts(root)
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"Could not read adapter facts: {error}\n")
+    parser.add_argument("--adapter", choices=sorted(name for name, data in facts.items()
+                                                  if data["subagents"] is not None),
+                        help="harness for --agents-dir")
     target = parser.add_mutually_exclusive_group()
     target.add_argument("--output", type=Path, help="create the global block in a new local file")
     target.add_argument("--agents-dir", type=Path, help="create the Radiant subagents in this directory")

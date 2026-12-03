@@ -3,6 +3,7 @@
 import copy
 from pathlib import Path
 import sys
+import tempfile
 import unittest
 
 SOURCE = Path(__file__).resolve().parents[1]
@@ -13,23 +14,80 @@ from dispatch_formats import (extract_units_block, validate_provides, validate_r
 
 
 class ProvidesTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.adapter = Path(self.temp.name) / "adapter"
+        self.adapter.mkdir()
+        (self.adapter / "profile.txt").write_text("{{ACCESS}}")
+        self.valid = {"provides": ["browser"], "cli": "fixture",
+                      "efforts": ["low", "high"], "subagents": None}
+
+    def errors(self, data):
+        return validate_provides(data, {"browser"}, self.adapter)
+
+    def assertInvalid(self, data, key):
+        errors = self.errors(data)
+        self.assertTrue(any(key in error for error in errors), errors)
+
     def test_known_requirement_passes(self):
-        self.assertEqual(validate_provides({"provides": ["browser"]}, {"browser"}), [])
+        self.assertEqual(self.errors(self.valid), [])
 
-    def test_non_string_term_is_reported_not_raised(self):
-        self.assertNotEqual(validate_provides({"provides": [["browser"]]}, {"browser"}), [])
+    def test_provides_refusals(self):
+        for value, message in (([["browser"]], "unknown"), (["turbo"], "unknown"),
+                               (["browser", "browser"], "repeated"), (None, "provides")):
+            with self.subTest(value=value):
+                self.assertInvalid(dict(self.valid, provides=value), message)
 
-    def test_unknown_requirement_fails(self):
-        errors = validate_provides({"provides": ["turbo"]}, {"browser"})
-        self.assertTrue(any("'turbo'" in error for error in errors), errors)
+    def test_missing_and_unknown_keys_fail(self):
+        for key in self.valid:
+            with self.subTest(key=key):
+                data = dict(self.valid)
+                del data[key]
+                self.assertInvalid(data, key)
+        self.assertInvalid(dict(self.valid, extra=True), "extra")
+        self.assertInvalid([], "provides")
 
-    def test_repeated_requirement_fails(self):
-        errors = validate_provides({"provides": ["browser", "browser"]}, {"browser"})
-        self.assertTrue(any("repeated" in error for error in errors), errors)
+    def test_cli_refusals(self):
+        for value in (None, [], "", " ", "two words", "cli\n", "cli\targ"):
+            with self.subTest(value=value):
+                self.assertInvalid(dict(self.valid, cli=value), "cli")
 
-    def test_wrong_shape_fails(self):
-        errors = validate_provides({"outros": []}, {"browser"})
-        self.assertTrue(any("provides" in error for error in errors), errors)
+    def test_efforts_refusals(self):
+        for value in (None, "low", ["low", "low"], [""], [" "], [None], [[]]):
+            with self.subTest(value=value):
+                self.assertInvalid(dict(self.valid, efforts=value), "efforts")
+        self.assertEqual(self.errors(dict(self.valid, efforts=[])), [])
+
+    def test_subagents_valid_shape_and_null(self):
+        self.assertEqual(self.errors(dict(self.valid, subagents={
+            "template": "profile.txt", "extension": ".fixture", "read_access": "read\n"})), [])
+        self.assertEqual(self.errors(dict(self.valid, subagents=None)), [])
+
+    def test_subagents_shape_refusals(self):
+        valid = {"template": "profile.txt", "extension": ".fixture", "read_access": "read\n"}
+        for value in ([], "yes", {}, dict(valid, extra=True)):
+            with self.subTest(value=value):
+                self.assertInvalid(dict(self.valid, subagents=value), "subagents")
+        for key in valid:
+            data = dict(valid)
+            del data[key]
+            self.assertInvalid(dict(self.valid, subagents=data), key)
+        for key, value in (("template", None), ("template", []), ("template", ""),
+                           ("extension", "txt"), ("extension", None),
+                           ("read_access", None)):
+            with self.subTest(key=key, value=value):
+                self.assertInvalid(dict(self.valid, subagents=dict(valid, **{key: value})), key)
+
+    def test_template_must_be_a_file_within_adapter(self):
+        outside = self.adapter.parent / "outside.txt"
+        outside.write_text("outside")
+        (self.adapter / "escape.txt").symlink_to(outside)
+        (self.adapter / "folder").mkdir()
+        for template in ("missing", "folder", "../outside.txt", str(outside), "escape.txt"):
+            with self.subTest(template=template):
+                self.assertInvalid(dict(self.valid, subagents={
+                    "template": template, "extension": ".fixture", "read_access": "read"}), "template")
 
 
 VALID = {"units": [

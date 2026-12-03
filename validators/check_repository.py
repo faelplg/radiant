@@ -9,11 +9,12 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 import radiant_yaml
+from adapter_facts import adapter_directories, discover_adapters, load_adapters
 from task_contracts import unfenced, validate_contract, version_field
 from practice_cards import (PRACTICE_ID, baseline_ids, index_ids, practice_ids,
                             validate_card, validate_sections)
 from dispatch_formats import (CAPABILITIES, extract_units_block, load_requirements,
-                              validate_provides, validate_routing, validate_units)
+                              validate_routing, validate_units)
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -71,42 +72,22 @@ def check_delegation(errors):
         if agent.get("role") not in roles:
             errors.append(f"{registry}: {name}: role without a section in the skill: {agent.get('role')!r}")
     bootstrap = (ROOT / "adapters/global.template.md").read_text(encoding="utf-8")
-    for adapter in sorted(p for p in (ROOT / "adapters").iterdir() if p.is_dir()):
+    for adapter in adapter_directories(ROOT):
         if f"adapters/{adapter.name}/README.md" not in bootstrap:
             errors.append(f"adapters/global.template.md: does not point to adapters/{adapter.name}/README.md")
-        mapping = adapter / "capabilities.json"
-        relative = mapping.relative_to(ROOT).as_posix()
-        if not mapping.is_file():
-            errors.append(f"{relative}: adapter without a capability map")
-            continue
-        models = json.loads(mapping.read_text(encoding="utf-8"))
-        if (not isinstance(models, dict) or set(models) != set(CAPABILITIES)
-                or not all(isinstance(v, str) and v.strip() for v in models.values())):
-            errors.append(f"{relative}: must map {CAPABILITIES} to non-empty model IDs")
 
 
 def check_dispatch(errors):
     """Keep requirements, provides, the template units example and the routing example consistent."""
     example = "docs/routing.example.json"
-    adapters = {p.name for p in (ROOT / "adapters").iterdir() if p.is_dir()}
+    adapters = discover_adapters(ROOT)
     try:
         routing = json.loads((ROOT / example).read_text(encoding="utf-8"))
         errors.extend(f"{example}: {message}" for message in validate_routing(routing, adapters))
     except ValueError as error:
         errors.append(f"{example}: invalid JSON: {error}")
     requirements = load_requirements(ROOT / "skills/radiant-delegation/requirements.json")
-    for adapter in sorted(p for p in (ROOT / "adapters").iterdir() if p.is_dir()):
-        path = adapter / "provides.json"
-        relative = path.relative_to(ROOT).as_posix()
-        if not path.is_file():
-            errors.append(f"{relative}: adapter without a declaration of provided requirements")
-            continue
-        try:
-            data = json.loads(path.read_text(encoding="utf-8"))
-        except ValueError as error:
-            errors.append(f"{relative}: invalid JSON: {error}")
-            continue
-        errors.extend(f"{relative}: {message}" for message in validate_provides(data, requirements))
+    load_adapters(ROOT, requirements, errors)
     template = "templates/task-contract.md"
     try:
         block = extract_units_block((ROOT / template).read_text(encoding="utf-8"))

@@ -15,6 +15,9 @@ except ImportError:  # Python < 3.11
 
 
 SOURCE = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(SOURCE / "validators"))
+
+from adapter_facts import discover_adapters  # noqa: E402
 
 
 def run(*args, cwd=None):
@@ -311,10 +314,10 @@ with patch.object(Path, "read_text", read):
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertTrue(result.stdout.startswith("<!-- radiant:begin -->\n"))
         self.assertTrue(result.stdout.endswith("<!-- radiant:end -->\n"))
-        for adapter in sorted(p.name for p in (self.root / "adapters").iterdir() if p.is_dir()):
+        for adapter in discover_adapters(self.root):
             with self.subTest(adapter=adapter):
                 self.assertIn(f"adapters/{adapter}/README.md", result.stdout)
-        for adapter in ("codex", "claude-code"):
+        for adapter in discover_adapters(self.root):
             with self.subTest(flag=adapter):
                 self.assertEqual(self.render("--adapter", adapter).stdout, result.stdout)
 
@@ -326,7 +329,11 @@ with patch.object(Path, "read_text", read):
     def test_agents_render_one_file_per_profile(self):
         agents = json.loads((self.root / "skills/radiant-delegation/agents.json").read_text())["agents"]
         skill = str(self.root / "skills/radiant-delegation/SKILL.md")
-        for adapter, ext in (("claude-code", ".md"), ("codex", ".toml")):
+        for adapter, path in discover_adapters(self.root).items():
+            facts = json.loads((path / "provides.json").read_text())
+            if facts["subagents"] is None:
+                continue
+            ext = facts["subagents"]["extension"]
             with self.subTest(adapter=adapter):
                 models = json.loads((self.root / f"adapters/{adapter}/capabilities.json").read_text())
                 target = self.project / f"agents-{adapter}"

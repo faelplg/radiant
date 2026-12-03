@@ -188,6 +188,90 @@ class RepositoryCheckTests(RepositoryFixture):
         self.assertIn("adapters/claude-code", result.stderr)
 
 
+class FixtureAdapterTests(RepositoryFixture):
+    def setUp(self):
+        super().setUp()
+        self.adapter = self.root / "adapters/fixture-harness"
+        self.adapter.mkdir()
+        (self.adapter / "README.md").write_text("# Fixture adapter\n")
+        # Read model values from an adapter instead of duplicating model IDs.
+        shutil.copy2(self.root / "adapters/codex/capabilities.json", self.adapter / "capabilities.json")
+        self.facts = {"provides": [], "cli": "fixture", "efforts": ["first", "last"],
+                      "subagents": {"template": "profile.txt", "extension": ".fixture",
+                                    "read_access": "fixture read access\n"}}
+        (self.adapter / "profile.txt").write_text("{{NAME_JSON}}\n{{MODEL_JSON}}\n{{ACCESS}}{{INSTRUCTIONS}}\n")
+        self.save_facts()
+        block = self.root / "adapters/global.template.md"
+        block.write_text(block.read_text() + "adapters/fixture-harness/README.md\n")
+
+    def save_facts(self):
+        (self.adapter / "provides.json").write_text(json.dumps(self.facts))
+
+    def render(self, *args):
+        return run(sys.executable, str(self.root / "adapters/render_bootstrap.py"),
+                   "--adapter", "fixture-harness", *args)
+
+    def test_fixture_passes_repository_routing_and_rendering(self):
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        routing = self.root / "fixture-routing.json"
+        data = {"schema": 1, "rules": [{"id": "fixture", "when": "Fixture work",
+                "use": [{"harness": "fixture-harness", "effort": "last"}]}],
+                "default": [{"harness": "fixture-harness"}]}
+        routing.write_text(json.dumps(data))
+        result = run(sys.executable, str(self.root / "validators/check_dispatch.py"), "routing", str(routing))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), data)
+        target = self.root / "rendered"
+        result = self.render("--agents-dir", str(target))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        agents = json.loads((self.root / "skills/radiant-delegation/agents.json").read_text())["agents"]
+        models = json.loads((self.adapter / "capabilities.json").read_text())
+        self.assertEqual(sorted(p.name for p in target.iterdir()), sorted(a["name"] + ".fixture" for a in agents))
+        for agent in agents:
+            text = (target / (agent["name"] + ".fixture")).read_text()
+            self.assertTrue(text.startswith(json.dumps(agent["name"]) + "\n" + json.dumps(models[agent["capability"]]) + "\n"))
+            self.assertEqual("fixture read access\n" in text, agent["access"] == "read")
+            self.assertIn(str(self.root / "skills/radiant-delegation/SKILL.md"), text)
+            self.assertNotIn("{{", text)
+
+    def test_null_subagents_pass_repository_but_are_not_a_render_choice(self):
+        self.facts["subagents"] = None
+        self.save_facts()
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        result = self.render()
+        self.assertEqual(result.returncode, 2, result.stderr)
+        self.assertIn("invalid choice", result.stderr)
+
+    def test_repository_names_each_missing_adapter_file(self):
+        for name in ("README.md", "capabilities.json", "provides.json"):
+            path = self.adapter / name
+            original = path.read_bytes()
+            path.unlink()
+            result = self.check()
+            self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+            self.assertIn("adapters/fixture-harness/" + name, result.stderr)
+            path.write_bytes(original)
+
+    def test_repository_names_file_and_each_provides_refusal(self):
+        original = dict(self.facts)
+        for key in original:
+            with self.subTest(missing=key):
+                self.facts = dict(original)
+                del self.facts[key]
+                self.save_facts()
+                result = self.check()
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("adapters/fixture-harness/provides.json", result.stderr)
+                self.assertIn(key, result.stderr)
+        self.facts = dict(original, extra=True)
+        self.save_facts()
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("extra", result.stderr)
+
+
 
 class GitRepositoryCheckTests(RepositoryFixture):
     """Inside a Git checkout, the validator lists documents through Git."""
