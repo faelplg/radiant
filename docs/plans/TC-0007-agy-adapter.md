@@ -1120,9 +1120,18 @@ owner's Portuguese with a faithful English translation. These answers do not
 authorize the Build; Build authorization and activation are recorded
 separately when the owner gives them.
 
+Source of the confirmations in entries 2 and 5: the owner's later message in
+chat of 2026-12-03 at 14:57 BRT, quoted verbatim: "Confirmo: no 2A o effort
+fica vazio e o id do modelo cobre o aceite, e no 5A o template de agente sai
+do #29 e vai pra uma issue nova" ("I confirm: under 2A the effort is left
+empty and the model id covers the acceptance, and under 5A the agent
+template leaves #29 and goes to a new issue."). It confirms the (A) reading
+of #29's acceptance line asked by question 2 and the narrowing of #29's
+stated scope asked by question 5; neither confirmation is pending.
+
 1. **`2026-12-03`:** How `agy` serves more than one model per capability:
    option (A). "três adapters com a mesma CLI" ("three adapters with the
-   same CLI") **Contract impact:** the three `adapters/agy*/` directories
+   same CLI.") **Contract impact:** the three `adapters/agy*/` directories
    of section 4 and unit TC-0007.1, the adapter data shape of section 5 with
    `cli: agy` in each `provides.json`, three entries in the global block's
    adapter list, and the `agy-claude` and `agy-orchestrator` rows of the
@@ -1130,36 +1139,43 @@ separately when the owner gives them.
    schema change.
 2. **`2026-12-03`:** How effort is expressed for `agy`, and how #29's
    acceptance reads: option (A). "id completo fixa o esforço" ("the full id
-   fixes the effort") **Contract impact:** each `agy*` `capabilities.json`
+   fixes the effort.") **Contract impact:** each `agy*` `capabilities.json`
    holds full listed IDs and each `provides.json` has `efforts: []`
    (section 5); schema 2 refuses an effort on an `agy*` candidate. This
    answer confirms the (A) reading of #29's acceptance line that question 2
    asked the owner to confirm: a rule naming `agy` resolves to a full listed
    model ID whose name fixes the effort, the resolved `effort` is `None`,
    and no `--effort` is passed; the `resolve` item of section 7 and the
-   first criterion of section 12 test that reading.
+   first criterion of section 12 test that reading. The owner confirmed
+   this reading at 14:57 BRT, in the words quoted above: "no 2A o
+   effort fica vazio e o id do modelo cobre o aceite" ("under 2A the
+   effort is left empty and the model id covers the acceptance").
 3. **`2026-12-03`:** The names of the adapters: option (A).
    "agy, agy-claude, agy-orchestrator" (the three adapter names, as
-   written) **Contract impact:** the adapter paths of section 4 and unit TC-0007.1,
+   written.) **Contract impact:** the adapter paths of section 4 and unit TC-0007.1,
    the harness names of the example rules of section 5 and of the golden
    table of section 11; the issue's acceptance rule `{"harness": "agy"}`
    names the Gemini 4 adapter.
 4. **`2026-12-03`:** The capability map values that the owner routing does
-   not name: option (A). "valores como propostos" ("values as proposed")
+   not name: option (A). "valores como propostos" ("values as proposed.")
    **Contract impact:** the three `capabilities.json` contents of the data
    shape in section 5 stand as written, including `agy:light`,
    `agy-claude:standard`, `agy-claude:light` and the Orchestrator at every
    tier.
 5. **`2026-12-03`:** Subagents for `agy`, and the scope of #29: option (A).
    "sem subagentes agora, issue depois" ("no subagents for now, a follow-up
-   issue later") **Contract impact:** this answer is the owner's explicit
+   issue later.") **Contract impact:** this answer is the owner's explicit
    yes to narrowing #29's stated scope: no agent template in
    `adapters/agy/` and `subagents: null` now (output 1 of section 5), so
    `adapters/render_bootstrap.py` stays read-only and refuses
    `--adapter agy*` (sections 7 and 11); the template and subagent rendering
    move to the follow-up issue "feat(adapters): render Radiant subagents
    for agy", which the orchestrator opens, not the Build (section 16).
+   The owner confirmed this narrowing at 14:57 BRT, in the words
+   quoted above: "no 5A o template de agente sai do #29 e vai pra uma
+   issue nova" ("under 5A the agent template leaves #29 and goes to a
+   new issue").
 6. **`2026-12-03`:** ADR: option (A). "escreve o ADR-0005" ("write
-   ADR-0005") **Contract impact:** the ADR-0005 path and the ADR-0004 header
+   ADR-0005.") **Contract impact:** the ADR-0005 path and the ADR-0004 header
    line of section 4 and unit TC-0007.3, output 4 of section 5, and the
    `adr` practice of section 8, evidenced by ADR-0005.
