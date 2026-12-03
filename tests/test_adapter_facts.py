@@ -3,6 +3,7 @@
 import json
 from pathlib import Path
 import sys
+import subprocess
 import tempfile
 import unittest
 
@@ -52,6 +53,39 @@ class AdapterFactsTests(unittest.TestCase):
                 self.assertTrue(all(isinstance(v, str) for v in data["models"].values()))
                 self.assertTrue(all(isinstance(v, str) for v in data["provides"]))
                 self.assertEqual(data["provides"], json.loads((path / "provides.json").read_text())["provides"])
+
+    def test_agy_siblings_share_cli_without_effort_or_subagent_rendering(self):
+        adapters = discover_adapters(SOURCE)
+        self.assertEqual(set(adapters),
+                         {"codex", "claude-code", "agy", "agy-claude", "agy-orchestrator"})
+        for name in ("agy", "agy-claude", "agy-orchestrator"):
+            with self.subTest(adapter=name):
+                facts = read_adapter(adapters[name], {"browser"})
+                for key, expected in (("cli", "agy"), ("efforts", []),
+                                      ("provides", []), ("subagents", None)):
+                    self.assertEqual(facts[key], expected)
+                self.assertEqual(set(facts["models"]), {"deep", "standard", "light"})
+                if name == "agy-orchestrator":
+                    self.assertEqual(len(set(facts["models"].values())), 1)
+
+    def test_agy_siblings_are_not_subagent_render_choices(self):
+        for name in ("agy", "agy-claude", "agy-orchestrator"):
+            with self.subTest(adapter=name):
+                # Check discovery too: argparse's refusal alone also passes for absent adapters.
+                self.assertIn(name, discover_adapters(SOURCE))
+                result = subprocess.run([sys.executable,
+                    str(SOURCE / "adapters/render_bootstrap.py"), "--adapter", name,
+                    "--agents-dir", str(self.root / name)], capture_output=True, text=True)
+                self.assertEqual(result.returncode, 2)
+                self.assertIn("invalid choice", result.stderr)
+                self.assertFalse((self.root / name).exists())
+
+    def test_global_block_names_every_agy_sibling(self):
+        result = subprocess.run([sys.executable, str(SOURCE / "adapters/render_bootstrap.py")],
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name in ("agy", "agy-claude", "agy-orchestrator"):
+            self.assertIn("adapters/" + name + "/README.md", result.stdout)
 
     def test_reader_names_file_and_invalid_key(self):
         path = self.adapter()

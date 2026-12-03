@@ -1,0 +1,5 @@
+{
+  "deep": "claude-opus-5-5-high",
+  "standard": "claude-sonnet-5-5-medium",
+  "light": "claude-sonnet-5-5-low"
+}

@@ -12,7 +12,9 @@ The repository is the authority. The Core is logical, spread across the
 directories listed in the [README](../README.md); it does not require an extra
 `core/` folder. Global configuration can be rebuilt. The
 [Codex](../adapters/codex/README.md) and
-[Claude Code](../adapters/claude-code/README.md) adapters implement discovery
+[Claude Code](../adapters/claude-code/README.md), [agy](../adapters/agy/README.md),
+[agy-claude](../adapters/agy-claude/README.md) and
+[agy-orchestrator](../adapters/agy-orchestrator/README.md) adapters implement discovery
 in each harness. Other harnesses may locate the same bodies with their own
 adapters.
 

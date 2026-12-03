@@ -13,9 +13,9 @@ normative source.
 
 ## Status
 
-Radiant has a cycle skill, templates, validators, Codex and Claude Code
-adapters, and a CI job named `check`. The Antigravity CLI (`agy`) adapter is
-planned in [#29](https://github.com/faelplg/radiant/issues/29).
+Radiant has a cycle skill, templates, validators, Codex, Claude Code and
+Antigravity CLI (`agy`) adapters, and a CI job named `check`. Three agy
+adapters serve Gemini, Claude and Orchestrator model families through one CLI.
 
 ## Find what you need
 
@@ -38,6 +38,9 @@ planned in [#29](https://github.com/faelplg/radiant/issues/29).
 | [contracts/README.md](contracts/README.md)                                                                                       | Shared contract convention                                           |
 | [adapters/codex/](adapters/codex/README.md)                                                                                      | Codex bootstrap and subagents                                        |
 | [adapters/claude-code/](adapters/claude-code/README.md)                                                                          | Claude Code bootstrap and subagents                                  |
+| [adapters/agy/](adapters/agy/README.md) | Antigravity CLI entry and setup |
+| [adapters/agy-claude/](adapters/agy-claude/README.md) | Claude models through agy |
+| [adapters/agy-orchestrator/](adapters/agy-orchestrator/README.md) | Orchestrator models through agy |
 | [validators/](validators/README.md)                                                                                              | Local integrity and review checks                                    |
 | [docs/contributing.md](docs/contributing.md)                                                                                     | Evolution and versioning                                             |
 | [docs/integration.md](docs/integration.md)                                                                                       | Consumer adoption, pin policy and tool boundaries                    |
@@ -50,7 +53,9 @@ planned in [#29](https://github.com/faelplg/radiant/issues/29).
 
 1. Choose a Radiant commit and a clean checkout of that revision.
 2. Generate the global block according to your harness's adapter:
-   [Codex](adapters/codex/README.md) or [Claude Code](adapters/claude-code/README.md).
+   [Codex](adapters/codex/README.md), [Claude Code](adapters/claude-code/README.md),
+   [agy](adapters/agy/README.md), [agy-claude](adapters/agy-claude/README.md) or
+   [agy-orchestrator](adapters/agy-orchestrator/README.md).
 3. In the consumer, follow [Adopt in a project](docs/integration.md#adopt-in-a-project):
    declare the revision and the local paths and add the Radiant section to
    `AGENTS.md`.

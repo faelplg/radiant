@@ -1,0 +1,5 @@
+{
+  "deep": "gemini-4-neon-high",
+  "standard": "gemini-4-hydrogen-medium",
+  "light": "gemini-4-hydrogen-low"
+}
