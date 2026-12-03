@@ -1137,14 +1137,14 @@ python3 adapters/render_bootstrap.py
   exit 0; stdout saved as <checks>/bare.out
 cmp <entry>/entry-bare.out <checks>/bare.out
   exit 0, no output: identical bytes
- git --no-pager diff --check
- git --no-pager diff --cached --check
+git --no-pager diff --check
+git --no-pager diff --cached --check
   each exit 0, no output
- git --no-pager diff --name-only 7097ed5..HEAD
+git --no-pager diff --name-only 7097ed5..HEAD
   adapters/agy/README.md
   docs/adrs/ADR-0005-adapters-sharing-a-harness-cli.md
   docs/plans/TC-0008-agy-subagents.md
- git --no-pager status --porcelain
+git --no-pager status --porcelain
   exit 0, empty before this report; checked again after the fourth commit
 ```
 
@@ -1227,7 +1227,6 @@ README and ADR amendment; no additional shared-process change is proposed.
   ran because the one finding was minor and verified by the orchestrator.
   This is the orchestrator's supplied critique record, not a Build verdict.
 
-
 ### Fix round 1
 
 The orchestrator verified the independent critique's minor state-listing
@@ -1242,10 +1241,10 @@ Verification commands for this fix round:
 PYTHONDONTWRITEBYTECODE=1 python3 validators/check_repository.py
 python3 validators/check_contract.py docs/plans/TC-0008-agy-subagents.md
 python3 validators/check_dispatch.py units docs/plans/TC-0008-agy-subagents.md
- git --no-pager diff --check
- git --no-pager diff --cached --check
- git --no-pager diff --name-only 7097ed5..HEAD
- git --no-pager status --porcelain
+git --no-pager diff --check
+git --no-pager diff --cached --check
+git --no-pager diff --name-only 7097ed5..HEAD
+git --no-pager status --porcelain
 ```
 
 All validators and whitespace checks exit 0. The entry-to-HEAD diff retains
