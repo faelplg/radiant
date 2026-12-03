@@ -2,8 +2,8 @@
 
 Radiant defines three schema 1 formats. Python 3.9+ and the standard library
 validate them; no JSON Schema package is needed. These tables and
-[validator_output.py](../validators/validator_output.py) and
-[record_formats.py](../validators/record_formats.py) define the formats.
+`validators/validator_output.py` and
+`validators/record_formats.py` define the formats.
 The commands are read-only: they do not record verdicts, compute digests,
 change pins or authorize work.
 

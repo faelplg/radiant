@@ -4,7 +4,7 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #36`\
-**Status:** `HOLD` - final comparison fixture is refused by the entry validator; owner decision pending\
+**Status:** `VERIFY` - owner authorized the HOLD resolution; final verification in progress\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change reaches `validators/check_project.py` and `validators/check_dispatch.py`, the pin and dispatch gates Demerzel calls through its pin and parses by their exact output, `validators/check_repository.py`, the CI gate of every Radiant change, and it defines the verdict format faelplg/demerzel#36 will store as Radiant defines it\
 **Capability:** `default`\
@@ -1313,3 +1313,11 @@ separately when the owner gives them.
    só leitura no Demerzel" ("run the read-only probe of Demerzel").
    **Contract impact:** the Demerzel input of section 3, the Demerzel
    compatibility check of section 11 and the probe criterion of section 12.
+
+9. **`2026-12-03`, 15:53 BRT:** HOLD resolution: option (A).
+   "No TC-0006, vai de A: troca os links por caminhos de código"
+   ("On TC-0006, go with A: replace the links with code paths").
+   **Contract impact:** replace only the two module links in
+   `docs/output-formats.md` with inline code paths, preserving section 11's
+   comparison fixture and entry commit. Move back to `VERIFY`; rerun the
+   full comparison and gates before restoring the two compatibility boxes.
