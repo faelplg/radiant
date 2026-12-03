@@ -4,7 +4,7 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #82`\
-**Status:** `READY` - proposal, not activated: the owner ordered #82 ahead of #64, #66, #65 and #54 on 2026-12-03 at 17:06 BRT; the Build still needs the owner's yes on this contract and the answers of section 18\
+**Status:** `READY` - proposal, not activated: the owner ordered #82 ahead of #64, #66, #65 and #54 on 2026-12-03 at 17:06 BRT; the owner answered the section 18 questions on 2026-12-03 at 19:10 BRT; the Build still needs the owner's yes on this contract\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - outcome 1 of section 5 adds the first agent template and subagent object for a shared-CLI adapter, files users load into every `agy` session, and its probe may write the owner's global `agy` configuration under question 1 (B); outcome 2, the one the planning probes point to, changes documentation only\
 **Capability:** `default`\
@@ -1037,11 +1037,62 @@ rest after activation.
 
 # 18. Owner decisions
 
-No owner decision is recorded yet. Each question below is open; the
-recommended option is (A), with the reason. An answer is recorded here, with
-its date and the owner's own words, only from the owner's own message.
+Source of entries 1 to 7: the owner's message in chat of 2026-12-03 at
+19:10 BRT (America/Sao_Paulo), quoted verbatim: "Faça o recomendado" ("Do
+the recommended option."). It answers the seven questions below, choosing
+the recommended option (A) of each. Each entry quotes that message with its
+translation and states the contract impact as the chosen option already
+states it. Every answer matches the recommendation, so no other section of
+this contract changes. These answers do not authorize the Build and do not
+activate the contract; Build authorization and activation are recorded
+separately when the owner gives them.
 
-### Open questions
+1. **`2026-12-03`:** When and by whom a global-plugin probe runs, and whether
+   it may write `~/.gemini/config/plugins/`: option (A), no global probe.
+   "Faça o recomendado" ("Do the recommended option.") **Contract impact:** nobody writes under
+   `~/.gemini/config/`; TC-0008.1 relies on the workspace and `--add-dir`
+   runs and on `agy plugin validate` (section 11); the global plugin path is
+   recorded as unverified; the steps of option (B) are not run, so the
+   exception for them in section 4 does not apply.
+2. **`2026-12-03`:** One contract with both outcomes, or a probe-only
+   contract first: option (A), this contract with both outcomes.
+   "Faça o recomendado" ("Do the recommended option.") **Contract impact:** units TC-0008.1 to
+   TC-0008.3 of section 4 stand; TC-0008.1 re-runs the decisive probes at
+   activation and selects the outcome by the rule of section 5; the Build
+   applies only that outcome's list; one PR closes #82.
+3. **`2026-12-03`:** What "per-agent model" must prove: option (A), strict.
+   "Faça o recomendado" ("Do the recommended option.") **Contract impact:** condition (b) of the
+   outcome selection rule in section 5 requires each subagent to run on
+   exactly the full ID its adapter maps its capability to, as its transcript
+   records; under the planning evidence of section 3, outcome 2 applies.
+4. **`2026-12-03`:** The shape of the rendered output for `agy`: option (A),
+   flat `.agents/agents/` files loaded with `agy --add-dir`.
+   "Faça o recomendado" ("Do the recommended option.") **Contract impact:** if outcome 1 holds, the
+   data shape of section 5 applies; `adapters/render_bootstrap.py` and
+   `validators/` stay read-only (section 4); siblings follow the sibling
+   policy of section 5.
+5. **`2026-12-03`:** Whether the orchestrator opens a follow-up re-probe
+   issue when #82 closes under outcome 2: option (A), no follow-up issue.
+   "Faça o recomendado" ("Do the recommended option.") **Contract impact:** under outcome 2 the Build
+   PR closes #82 and no re-probe issue is opened; the probe recipe stays in
+   section 11.
+6. **`2026-12-03`:** What outcome 2 records outside this contract: option
+   (A), the `adapters/agy/README.md` "Subagents" section and one dated entry
+   in ADR-0005 "Amendments". "Faça o recomendado" ("Do the recommended option.") **Contract
+   impact:** the outcome 2 paths of section 4 and the texts of section 5;
+   the orchestrator tracks the living pages as a follow-up issue, as
+   `AGENTS.md` asks.
+7. **`2026-12-03`:** Cleanup of the planning probe conversations: option
+   (A), the orchestrator cleans them together with TC-0008.1's.
+   "Faça o recomendado" ("Do the recommended option.") **Contract impact:** the cleanup step of
+   section 11 runs `agy conversations clean --dry-run`, then `--yes`, on
+   exactly the IDs recorded in section 3 and in TC-0008.1's listings, a
+   write to the CLI's runtime state only, and records what remained.
+
+### Questions as asked
+
+The questions and options stay as the record of what was asked; the chosen
+option of each is marked.
 
 1. **When and by whom a global-plugin probe runs, and whether it may write
    `~/.gemini/config/plugins/`.** The only documented global path is
@@ -1049,7 +1100,7 @@ its date and the owner's own words, only from the owner's own message.
    no flag that loads a plugin from an arbitrary path, but `--add-dir` loads
    an added directory's `.agents/agents/`, and `agy plugin validate` reads a
    plugin "the way the plugin loader reads it" without installing it.
-   - (A) No global probe. TC-0008.1 relies on the workspace and `--add-dir`
+   - (A) **Chosen on 2026-12-03.** No global probe. TC-0008.1 relies on the workspace and `--add-dir`
      runs and on `agy plugin validate`; the global plugin path is recorded
      as unverified. Consequence: no write under `~/.gemini/config/`; the
      refusal of full IDs in `model` is shown both by behavior (workspace
@@ -1083,7 +1134,7 @@ its date and the owner's own words, only from the owner's own message.
    - Recommendation: (A). The `--add-dir` path avoids every global write,
      and the global path cannot change the result of condition 2.
 2. **One contract with both outcomes, or a probe-only contract first.**
-   - (A) This contract, with both outcomes: TC-0008.1 re-runs the decisive
+   - (A) **Chosen on 2026-12-03.** This contract, with both outcomes: TC-0008.1 re-runs the decisive
      probes at activation and selects the outcome; the Build applies only
      that outcome's list. Consequence: one review, one activation and one PR
      that closes #82; the writable list holds both outcomes and the record
@@ -1101,7 +1152,7 @@ its date and the owner's own words, only from the owner's own message.
      outcome 1 design reviewed in case TC-0008.1 sees a newer `agy`.
 3. **What "per-agent model" must prove, given that the format takes only a
    tier.**
-   - (A) Strict: each profile runs as a subagent on exactly the full ID that
+   - (A) **Chosen on 2026-12-03.** Strict: each profile runs as a subagent on exactly the full ID that
      its adapter's `capabilities.json` maps the profile's capability to, as
      its transcript records. Consequence: matches #82's acceptance ("with the
      model of each capability"), the delegation skill's "full model ID
@@ -1126,7 +1177,7 @@ its date and the owner's own words, only from the owner's own message.
 4. **The shape of the rendered output for `agy`.** Relevant only if
    outcome 1 holds. Which siblings join follows the sibling policy of
    section 5 under every option.
-   - (A) Flat `.agents/agents/` files: `subagents` is `{template:
+   - (A) **Chosen on 2026-12-03.** Flat `.agents/agents/` files: `subagents` is `{template:
      "agent.template.md", extension: ".md", read_access: <verified tools
      line>}`; the user renders with `--agents-dir <dir>/.agents/agents`
      into a directory the user chooses, and the operator launches
@@ -1153,7 +1204,7 @@ its date and the owner's own words, only from the owner's own message.
    condition does not hold, which is the planning result: record the
    finding, keep `subagents: null` and close #82 with the evidence. The open
    choice is only whether the limitation stays tracked.
-   - (A) No follow-up issue. Consequence: nothing stays open; a later `agy`
+   - (A) **Chosen on 2026-12-03.** No follow-up issue. Consequence: nothing stays open; a later `agy`
      that accepts full IDs is caught only if someone re-probes, with the
      recipe of section 11.
    - (B) The orchestrator opens a follow-up issue to re-probe the `model`
@@ -1166,7 +1217,7 @@ its date and the owner's own words, only from the owner's own message.
    stale when #82 closes: `adapters/agy/README.md:67` ("Agent templates and
    rendering await a separate issue") and ADR-0005 `:55` ("rendering waits
    for a separate subagent follow-up").
-   - (A) The README "Subagents" section, rewritten as section 5 proposes,
+   - (A) **Chosen on 2026-12-03.** The README "Subagents" section, rewritten as section 5 proposes,
      and one dated entry in ADR-0005 "Amendments". Consequence: both
      statements stay true; operators read the reason where they look for
      subagents; AGENTS.md then asks the orchestrator to track the living
@@ -1177,7 +1228,7 @@ its date and the owner's own words, only from the owner's own message.
    - Recommendation: (A).
 7. **Cleanup of the planning probe conversations.** The planning runs left
    14 conversations under `~/.gemini/antigravity-cli/` (section 3).
-   - (A) The orchestrator cleans them together with TC-0008.1's, through
+   - (A) **Chosen on 2026-12-03.** The orchestrator cleans them together with TC-0008.1's, through
      `agy conversations clean --dry-run` and then `--yes` on exactly the
      IDs recorded in section 3 and in TC-0008.1's listings, parent and
      subagent IDs alike, and records what remained. Consequence: a write to the
