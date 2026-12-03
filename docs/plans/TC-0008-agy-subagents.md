@@ -1082,7 +1082,7 @@ Raw evidence, kept outside the repository: /tmp/tecbot-wave1/tc0008-run/ (probe-
 #### Cleanup (owner decision 7 (A))
 
 - `agy conversations clean --dry-run` then `--yes` with exactly the 14 section 3 IDs plus the 7 IDs of runs 1 and 2 and the tier run (21 IDs, `--dry-run` matched 11 main conversations and 10 subagents, 11.4 MB; `--yes`: "Deleted 21 conversation(s), reclaimed 11.4 MB"), then the same with the 10 IDs of the optional runs (2 main, 8 subagents, 6.0 MB; "Deleted 10 conversation(s)"). Total 31 conversations deleted by exact ID. Never `--older-than`, `--min-size` or `--keep-recent`.
-- What remained, for those 31 IDs: no `conversations/<id>.*` file and no `presence/<id>.lock` remain; the 31 `brain/<id>/` directories (with their transcripts) remain, because `agy conversations clean` does not remove them; the `implicit/` file and the two `log/` files also remain. Nothing was removed by `rm`. Removing the `brain/` directories, which would need a plain delete outside the `agy` command, is left to the owner.
+- After `agy conversations clean` of the 31 probe conversation IDs, no `conversations/<id>.*` file and no `presence/<id>.lock` remained; the 31 `brain/<id>/` directories (with their transcripts) remained because `agy conversations clean` does not remove them, along with `implicit/0ef22a3b-42fa-405a-a055-73b4f6046325.pb`, `log/cli-20261203_192219.log` and `log/cli-20261203_192913.log`. With the owner's approval, those 34 leftover paths were deleted on 2026-12-03 at 20:16 BRT (America/Sao_Paulo) using the exact recorded IDs after a dry-run listing; nothing else was removed, and the configuration snapshot was unchanged.
 
 ### Status
 
@@ -1118,6 +1118,10 @@ requirements do not apply.
 - This commit (`docs(plans): record TC-0008 critique round 3 PASS (Refs #82)`):
   this contract's header, section 12 all-checks criterion, completion status,
   commit inventory and round 3 provenance record the passed confirmation.
+- This commit (`docs(plans): record deletion of TC-0008 probe leftovers`):
+  `docs/plans/TC-0008-agy-subagents.md` updates the Cleanup record and
+  Remaining limitations to record the owner-approved deletion of the 34
+  leftover paths on 2026-12-03 at 20:16 BRT.
   Its hash is supplied in the Build return, since a commit cannot contain
   its own hash.
 
@@ -1206,9 +1210,10 @@ and do not apply. Applied `skills/radiant-cycle/SKILL.md` v0.1.6 and
 - The global plugin path is unverified, under owner decision 1 (A).
 - Whether `tools` restricts a subagent is unverified; outcome 2 needs no
   tools enforcement probe or template.
-- The supplied cleanup record leaves all 31 `brain/` directories with
-  transcripts, plus the implicit file and two logs. Any
-  removal beyond agy's cleanup command belongs to the owner.
+- All 34 leftover paths beyond `agy conversations clean` (the 31 `brain/`
+  directories with transcripts, the implicit file and the two probe logs)
+  were later deleted with owner approval on 2026-12-03 at 20:16 BRT; see
+  the Cleanup record above.
 - Independent critique round 1 is recorded below. Owner acceptance, push
   and the Build PR remain with the orchestrator. The PR must carry assignee `faelplg`, exactly one type
   label (`docs`) and `Closes #82`. The living-page follow-up issue remains
