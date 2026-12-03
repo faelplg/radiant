@@ -4,7 +4,7 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #35`\
-**Status:** `VERIFY` - Build complete on 2026-12-03; final review and acceptance pending\
+**Status:** `DONE` - accepted by Rafael on 2026-12-03 at 09:59 BRT: "Aceito" ("Accepted."); PR #77, merge `638cd576e4e3d2ed8af2951ba8e2fcb8bb33f62e`\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change reaches `validators/check_dispatch.py`, the dispatch gate Demerzel calls through its pin, the routing format every user's `routing.json` follows, and `check_repository.py`, the CI gate of every Radiant change\
 **Capability:** `default`\
@@ -843,15 +843,15 @@ The task can only be declared `DONE` when:
 - [x] `git diff --name-only <entry>..HEAD` shows no `adapters/*/capabilities.json` change and no file outside the Allowed scope;
 - [x] `docs/integration.md` has the note for Demerzel, linking faelplg/demerzel#60 (issue #35);
 - [x] the owner's `routing.json` was confirmed present before activation, and the orchestrator's before and after runs on it exit with the same code and print the same bytes;
-- [ ] all applicable checks in section 11 pass;
+- [x] all applicable checks in section 11 pass;
 - [x] there was no change outside the Allowed scope;
 - [x] relevant limitations are recorded;
 - [x] the final evidence was read, not just presumed from the exit code.
 - [x] the model-ID scan finds no adapter model ID outside `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/`, the historical evidence in `docs/adrs/ADR-0001-delegation-roles.md` and the immutable `tests/fixtures/routing-schema1.json`, per owner decision 8 of 2026-12-03; both fixture byte comparisons still pass.
 
-The remaining unchecked item includes final independent critique and readback
-of the docs and final owner acceptance. Automated checks pass; that does not
-grant final acceptance.
+All acceptance criteria are checked. Final owner acceptance was granted by
+Rafael on 2026-12-03 at 09:59 BRT ("Aceito" / "Accepted.") following Build PR #77
+and merge `638cd576e4e3d2ed8af2951ba8e2fcb8bb33f62e`.
 
 # 13. HOLD conditions
 
@@ -903,19 +903,20 @@ The agent may not, without HOLD:
 
 ### Status
 
-`DONE` for the authorized Build; contract status `VERIFY` on 2026-12-03.
-The [template](../../templates/task-contract.md) includes `VERIFY`, not
-`REVIEW`. [TC-0004](TC-0004-practice-validator.md#16-completion-report) was
-marked `DONE` only after owner-reported independent critique and orchestrator
-acceptance. Here the unit .1 and .2 critiques were reported by the
-orchestrator, and the owner confirmed the fixture exemption on 2026-12-03
-(decision 8 of section 18), while final docs review and acceptance remain
-pending. No acceptance date is invented.
+`DONE`. The owner (Rafael) accepted TC-0005 on 2026-12-03 at 09:59 BRT in the
+words "Aceito" ("Accepted."), closing the contract after Build
+[PR #77](https://github.com/faelplg/radiant/pull/77) merged at
+`638cd576e4e3d2ed8af2951ba8e2fcb8bb33f62e` (closing issue #35).
 
-Part B resumed after the orchestrator's 2026-12-03 option 1 clarification
-resolved HOLD. The fixture stays byte-identical. No network, push, PR, issue
-creation, branch switch, consumer edit, pin bump or owner-routing read was
-performed. There is no active-contract pointer to clear in this repository.
+Earlier Build history: the Build returned `DONE` with contract status `VERIFY`
+on 2026-12-03 (the [template](../../templates/task-contract.md) includes
+`VERIFY`, not `REVIEW`). Unit .1 and .2 critiques were reported by the
+orchestrator, and the owner confirmed the fixture exemption on 2026-12-03
+(decision 8 of section 18). Part B resumed after the orchestrator's 2026-12-03
+option 1 clarification resolved HOLD. The fixture stays byte-identical. No
+network, push, PR, issue creation, branch switch, consumer edit, pin bump or
+owner-routing read was performed during the Build. No active-contract pointer
+exists in this repository, so none needs clearing.
 
 ### Changed
 
@@ -1055,10 +1056,18 @@ is orchestrator-supplied evidence rather than a Build rerun.
 
 The orchestrator reported unit .1 critique `PASS WITH FIXES`, its fixes
 complete before .2, and unit .2 critique `PASS` with the three nits addressed
-in `065df2c`. Final docs critique, readback and acceptance remain with the
-orchestrator and owner (the fixture exemption was confirmed on 2026-12-03 as
-decision 8 of section 18). This report is a Build return, not an independent
-review of its own output.
+in `065df2c`. At Build return, final docs critique, readback and acceptance
+remained with the orchestrator and owner (the fixture exemption was confirmed
+on 2026-12-03 as decision 8 of section 18).
+
+### Owner acceptance
+
+On 2026-12-03 at 09:59 BRT, the owner (Rafael) accepted TC-0005 in the words
+"Aceito" ("Accepted."). The Build PR is
+[PR #77](https://github.com/faelplg/radiant/pull/77), merge commit
+`638cd576e4e3d2ed8af2951ba8e2fcb8bb33f62e`, which closed issue #35. This
+closure commit records the acceptance and sets the contract status to `DONE`
+without inventing harness invocations or usage numbers.
 
 ### Engineering notes
 
@@ -1093,9 +1102,9 @@ review of its own output.
 - Schema 1 has no removal date. Any removal needs a later owner decision and
   its own issue after Demerzel and dotfiles migrate; creating/linking that
   issue is an orchestrator follow-up, not a removal approved by this Build.
-- Final acceptance remains pending. Tests and source probes establish the
-  recorded compatibility boundaries, not obedience in a new model session,
-  a fresh independent review of the docs or consumer runtime adoption.
+- Final owner acceptance is complete as recorded above. Tests and source
+  probes establish the recorded compatibility boundaries, not obedience in a
+  new model session or consumer runtime adoption.
 
 ### Learn Back candidate
 
@@ -1126,8 +1135,11 @@ absent rather than inferred from the adapter default.
 - Unit .3 docs, Part B: radiant-dev, standard, codex, `gpt-6.1-sol`, medium,
   DONE for Build; contract VERIFY; usage unavailable.
 - Orchestrator: Tecbot; dispatch, critique collection, owner-routing evidence
-  and HOLD clarification reported in the briefs; final acceptance pending;
-  runtime model, harness and usage not supplied.
+  and HOLD clarification reported in the briefs; final acceptance recorded on
+  2026-12-03 at 09:59 BRT; runtime model, harness and usage not supplied.
+- Closure acceptance: owner accepted on 2026-12-03 at 09:59 BRT ("Aceito" /
+  "Accepted."); PR #77 merged at `638cd576e4e3d2ed8af2951ba8e2fcb8bb33f62e`,
+  closing issue #35; contract set to `DONE`.
 
 # 17. Completion rule
 
