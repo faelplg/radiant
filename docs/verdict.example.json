@@ -1,0 +1,24 @@
+{
+  "format": "verdict",
+  "schema": 1,
+  "verdict": "FAIL",
+  "by": "radiant-verifier",
+  "subject": {
+    "contract": "TC-0025",
+    "unit": "TC-0025.1",
+    "revision": "5c63d28878a0bf9869258946377a79a3c3820c61",
+    "report_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "reasons": [
+    {
+      "id": "F1",
+      "severity": "error",
+      "location": {
+        "path": "src/sync/verify.py",
+        "line": 42
+      },
+      "message": "sync accepts content whose digest does not match",
+      "fix_target": "Task Contract"
+    }
+  ]
+}

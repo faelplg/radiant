@@ -80,3 +80,7 @@ The validator does not ignore broken links and does not rewrite any document.
 Record results and limits in the authorized report. If there is a material
 failure, fix it within scope and repeat the affected verification. Do not
 declare DONE just because tests pass.
+
+For structured results, verdicts, report validation and compatibility, see
+[output formats](output-formats.md) and the
+[TC-0006 verification plan](plans/TC-0006-structured-validator-output.md#11-verification-plan).

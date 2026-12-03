@@ -375,5 +375,32 @@ class GitRepositoryCheckTests(RepositoryFixture):
         self.assertIn("git ls-files", result.stderr)
 
 
+
+class RepositoryExactOutputTests(RepositoryFixture):
+    def test_pass_exact_pattern(self):
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertRegex(result.stdout, r'^PASS: [0-9]+ documents; [0-9]+ local links\.\n$')
+        self.assertEqual(result.stderr, '')
+
+    def test_content_errors_exact_bytes(self):
+        (self.root / 'docs/x.md').write_text('[missing](missing.md)\n')
+        path = self.root / 'docs/routing.example.json'
+        data = json.loads(path.read_text())
+        data['policy']['rules'][0]['resolve'] = 'nope'
+        path.write_text(json.dumps(data))
+        result = self.check()
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (1, '',
+            "FAIL:\ndocs/routing.example.json: rule 'build' resolve: reference to unknown resolution 'nope'\n"
+            'broken link: docs/x.md: missing.md\n'))
+
+    def test_aborted_exact_bytes(self):
+        path = self.root / 'docs/routing.example.json'
+        path.unlink()
+        result = self.check()
+        self.assertEqual((result.returncode, result.stdout, result.stderr),
+                         (1, '', f"FAIL: [Errno 2] No such file or directory: '{path.resolve()}'\n"))
+
+
 if __name__ == "__main__":
     unittest.main()

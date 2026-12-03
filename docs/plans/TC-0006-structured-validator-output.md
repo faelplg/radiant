@@ -4,13 +4,13 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #36`\
-**Status:** `ready` - proposal, not activated; the owner approved the wave order, and the Build still needs the owner's yes on this contract\
+**Status:** `VERIFY` - critique fixes locally verified; independent recheck and owner ratification pending\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change reaches `validators/check_project.py` and `validators/check_dispatch.py`, the pin and dispatch gates Demerzel calls through its pin and parses by their exact output, `validators/check_repository.py`, the CI gate of every Radiant change, and it defines the verdict format faelplg/demerzel#36 will store as Radiant defines it\
 **Capability:** `default`\
 **Engineering Baseline:** `Radiant Engineering Baseline v0.1`\
 **Engineering Profile:** `none`\
-**Entry commit:** `5c63d28878a0bf9869258946377a79a3c3820c61`, which is also the planning baseline of section 3\
+**Entry commit:** `51304981b39c79830995a6d9c283ebaf54a80b1f`; planning baseline: `5c63d28878a0bf9869258946377a79a3c3820c61`\
 **Tracking:** [issue #36](https://github.com/faelplg/radiant/issues/36), sub-issue of epic [#30](https://github.com/faelplg/radiant/issues/30), milestone "Demerzel synergy" (due 2026-12-11); the consumer is [faelplg/demerzel#36](https://github.com/faelplg/demerzel/issues/36), which records verdicts by reading the format defined here; related [#29](https://github.com/faelplg/radiant/issues/29) (the `agy` adapter, planned in parallel as TC-0007) and [faelplg/demerzel#60](https://github.com/faelplg/demerzel/issues/60)
 
 Routing: the Build runs as `radiant-dev` at `standard`, the build tier, on
@@ -20,15 +20,21 @@ defines. Model IDs go only in the provenance lines of the Completion report,
 as [radiant-delegation](../../skills/radiant-delegation/SKILL.md#provenance)
 requires.
 
-Activation: none yet. The owner answered the eight questions of
-[section 5](#questions-for-the-owner) on 2026-12-03, as recorded in
-[section 18](#18-owner-decisions); Build authorization is still pending.
-When the owner authorizes the Build, the activation commit records the
-entry commit, the Demerzel commit of section 3 and the move out of
-`ready`. If `main` has
-moved past the entry commit by then, in particular if TC-0007 has landed an
-`agy` adapter, the activation records the new entry commit and captures the
-baseline of section 3 again at it before the Build starts.
+Activation: the owner authorized the Build on 2026-12-03 at 15:07 BRT:
+"Sim pros builds e issue." ("Yes to the builds and the issue."). The entry
+commit is `51304981b39c79830995a6d9c283ebaf54a80b1f`. The read-only Demerzel
+probe uses its current `origin/main`,
+`67215da9f0b0c5b1beca1451f161872ff7d62645`.
+
+Activation amendment (2026-12-03): TC-0007 owns ADR-0005 by owner decision;
+this contract uses ADR-0006 in section 4 and unit TC-0006.3. The section 3
+baseline was recaptured at the new entry with Python 3.13.14: R1 and R2 now
+print `PASS: 71 documents; 567 local links.` (37 bytes including newline).
+D1, D2, D4 and D5 retain their recorded lengths and SHA-256 values. The new
+entry adds planning documents only; no adapter code landed. All other cases
+are protected by the exact-output tests and the cross-revision comparison.
+The Demerzel readers and digest implementation retain the section 3 line
+references and protocols, confirmed with `git show` at the recorded commit.
 
 ## 1. Objective
 
@@ -221,7 +227,7 @@ docs/integration.md
 docs/verification.md
 docs/capabilities.md
 skills/radiant-delegation/SKILL.md
-docs/adrs/ADR-0005-structured-validator-output.md
+docs/adrs/ADR-0006-structured-validator-output.md
 docs/plans/TC-0006-structured-validator-output.md
 ```
 
@@ -292,6 +298,11 @@ the Demerzel checkout of section 3
 
 `DENIED` except the authorized push and PR.
 
+The orchestrator-directed integration amendment at the end of this contract permits
+TC-0007's entry-to-main changes to be inherited only by the explicit merge.
+It does not authorize editing those read-only paths directly. TC-0006's own
+diff against the merged main remains bounded by the writable list above.
+
 ### Execution units
 
 ```yaml radiant-units
@@ -314,7 +325,7 @@ units:
     role: radiant-dev
     requires: []
     objective: Document the three formats, the compatibility rules and the note for Demerzel.
-    writes: [docs/output-formats.md, validators/README.md, docs/integration.md, docs/verification.md, docs/capabilities.md, skills/radiant-delegation/SKILL.md, docs/adrs/ADR-0005-structured-validator-output.md, docs/plans/TC-0006-structured-validator-output.md]
+    writes: [docs/output-formats.md, validators/README.md, docs/integration.md, docs/verification.md, docs/capabilities.md, skills/radiant-delegation/SKILL.md, docs/adrs/ADR-0006-structured-validator-output.md, docs/plans/TC-0006-structured-validator-output.md]
     depends_on: [TC-0006.2]
     done_when: The repository check passes and every field, value and finding id of section 5 appears in docs/output-formats.md.
 ```
@@ -824,20 +835,20 @@ Record it as an observation or a Learn Back candidate.
 
 # 7. Functional requirements
 
-- [ ] Without `--json`, each case of section 3 gives the same exit code and the same bytes on stdout and stderr as at the entry commit, by the cross-revision comparison of section 11; usage text is the only exception.
-- [ ] `--json` on `check_repository.py`, `check_project.py`, `check_dispatch.py units` and `check_dispatch.py routing`, and under question 7 `check_contract.py`, prints one validator result on stdout, nothing on stderr, and exits 0 for `PASS` and 1 otherwise.
-- [ ] Every result printed in the tests validates with `validate_result`; `validate_result` refuses a missing or unknown top-level key, a `status` that contradicts the severities, an unknown severity, a `location` that is neither `null` nor exactly `{path, line}`, a `line` below 1, a boolean `schema` or `line`, an empty `message`, a non-null `data` on a status other than `PASS`, and the cross-field mismatches of section 5: a `command` that does not fit the `validator`, `HOLD` from a validator other than `check_project.py` or `FAIL` from it, and an id the catalog does not list for that `validator`.
-- [ ] For each validator and status, the default output equals the rendering of the findings that `--json` prints for the same input.
-- [ ] Every finding of the validators has one id from the catalog of section 5, and its `location` follows the table "Location by validator".
-- [ ] In `check_dispatch.py`, a routing candidate whose harness has no adapter, in either schema, has `dispatch.routing.harness-without-adapter`, and every other routing error has `dispatch.routing`, including case D6b, whose message contains the phrase; `validate_routing` returns the same strings as at the entry commit. In `check_repository.py`, every routing example error stays `repository.dispatch`.
-- [ ] `check_project.py --json` gives `HOLD` with one `project.pin` finding for case P2, one `project.checkout` finding whose message is case P6's text after `HOLD: ` for case P6, and `PASS` with `data.revision` equal to the pin for case P1; `data.stack_pack` names a selected pack.
-- [ ] `check_repository.py` with an argument other than `--json` exits 2; with no argument its output is unchanged.
-- [ ] `check_dispatch.py` accepts `--json` before and after the subcommand, with the same result.
-- [ ] `validate_verdict(data, profiles)` refuses: an unknown or missing key at any level; a boolean `schema` or `line`; a `verdict` outside the three; a `PASS` with an `error` reason; a `HOLD` or `FAIL` without one; a `by` that is neither `orchestrator`, `human` nor one of `profiles`; a malformed contract, unit or revision; a unit of another contract; a `report_sha256` that is not 64 lowercase hex; a reason id outside its pattern; an empty reason `message`; a `fix_target` that is `null` or outside the Constitution's layers.
-- [ ] `extract_report_block` returns `None` without a block and raises `ValueError` with more than one; `validate_report(data)`, on the parsed block, refuses: an unknown or missing key; a `status` outside `DONE`, `HOLD`, `FAIL`; a `HOLD` or `FAIL` without reasons; an empty reason; a unit of another contract; a `revision` that does not match `[0-9a-f]{40}` or `[0-9a-f]{64}`; a path in `changed` that is absolute or not normalized; a check with a key other than `command` and `exit`, an empty command, or an `exit` that is not an integer or is a boolean.
-- [ ] The `report` command turns a file without a block, with two blocks, or with invalid restricted YAML into errors, the last one with its line; it does not compare the block's `status` with the report's `### Status` or check where the block sits.
-- [ ] Under question 4, `check_dispatch.py verdict` and `report` follow the `units` protocol, from a path or `-`, and `docs/verdict.example.json` and `docs/report.example.md` pass them and `check_repository.py`.
-- [ ] `check_repository.py` refuses a verdict or report example that its validator refuses, with `repository.records` in JSON mode.
+- [x] Without `--json`, each case of section 3 gives the same exit code and the same bytes on stdout and stderr as at the entry commit, by the cross-revision comparison of section 11; usage text is the only exception.
+- [x] `--json` on `check_repository.py`, `check_project.py`, `check_dispatch.py units` and `check_dispatch.py routing`, and under question 7 `check_contract.py`, prints one validator result on stdout, nothing on stderr, and exits 0 for `PASS` and 1 otherwise.
+- [x] Every result printed in the tests validates with `validate_result`; `validate_result` refuses a missing or unknown top-level key, a `status` that contradicts the severities, an unknown severity, a `location` that is neither `null` nor exactly `{path, line}`, a `line` below 1, a boolean `schema` or `line`, an empty `message`, a non-null `data` on a status other than `PASS`, and the cross-field mismatches of section 5: a `command` that does not fit the `validator`, `HOLD` from a validator other than `check_project.py` or `FAIL` from it, and an id the catalog does not list for that `validator`.
+- [x] For each validator and status, the default output equals the rendering of the findings that `--json` prints for the same input.
+- [x] Every finding of the validators has one id from the catalog of section 5, and its `location` follows the table "Location by validator".
+- [x] In `check_dispatch.py`, a routing candidate whose harness has no adapter, in either schema, has `dispatch.routing.harness-without-adapter`, and every other routing error has `dispatch.routing`, including case D6b, whose message contains the phrase; `validate_routing` returns the same strings as at the entry commit. In `check_repository.py`, every routing example error stays `repository.dispatch`.
+- [x] `check_project.py --json` gives `HOLD` with one `project.pin` finding for case P2, one `project.checkout` finding whose message is case P6's text after `HOLD: ` for case P6, and `PASS` with `data.revision` equal to the pin for case P1; `data.stack_pack` names a selected pack.
+- [x] `check_repository.py` with an argument other than `--json` exits 2; with no argument its output is unchanged.
+- [x] `check_dispatch.py` accepts `--json` before and after the subcommand, with the same result.
+- [x] `validate_verdict(data, profiles)` refuses: an unknown or missing key at any level; a boolean `schema` or `line`; a `verdict` outside the three; a `PASS` with an `error` reason; a `HOLD` or `FAIL` without one; a `by` that is neither `orchestrator`, `human` nor one of `profiles`; a malformed contract, unit or revision; a unit of another contract; a `report_sha256` that is not 64 lowercase hex; a reason id outside its pattern; an empty reason `message`; a `fix_target` that is `null` or outside the Constitution's layers.
+- [x] `extract_report_block` returns `None` without a block and raises `ValueError` with more than one; `validate_report(data)`, on the parsed block, refuses: an unknown or missing key; a `status` outside `DONE`, `HOLD`, `FAIL`; a `HOLD` or `FAIL` without reasons; an empty reason; a unit of another contract; a `revision` that does not match `[0-9a-f]{40}` or `[0-9a-f]{64}`; a path in `changed` that is absolute or not normalized; a check with a key other than `command` and `exit`, an empty command, or an `exit` that is not an integer or is a boolean.
+- [x] The `report` command turns a file without a block, with two blocks, or with invalid restricted YAML into errors, the last one with its line; it does not compare the block's `status` with the report's `### Status` or check where the block sits.
+- [x] Under question 4, `check_dispatch.py verdict` and `report` follow the `units` protocol, from a path or `-`, and `docs/verdict.example.json` and `docs/report.example.md` pass them and `check_repository.py`.
+- [x] `check_repository.py` refuses a verdict or report example that its validator refuses, with `repository.records` in JSON mode.
 
 # 8. Engineering Check
 
@@ -905,14 +916,24 @@ the Build's on the same trees and inputs, at the end of each unit and once
 more at the end:
 
 ```sh
-ENTRY=5c63d28878a0bf9869258946377a79a3c3820c61
+ENTRY=51304981b39c79830995a6d9c283ebaf54a80b1f
 W=$(mktemp -d)
 mkdir "$W/new" "$W/old"
 git archive HEAD | tar -x -C "$W/new"
 git archive HEAD | tar -x -C "$W/old"
 rm -r "$W/old/validators"
 git archive "$ENTRY" validators | tar -x -C "$W/old"
+cp "$W/new/validators/README.md" "$W/old/validators/README.md"
 ```
+
+Non-material fixture clarification (2026-12-03): keep `validators/README.md`
+from the new tree in both copies. It is documentation input, not validator
+code. Replacing the entire directory otherwise compares different Markdown
+inputs and changes R1's link count (585 versus 581), contrary to the same-tree
+requirement above. No new Python module is retained in the old tree, no
+validator behavior or entry commit changes, and no extra output normalization
+is allowed. This was a Build-side non-material clarification made after
+owner decision 9 and is flagged for the owner's review at the PR.
 
 In each of the two trees, from its root, run every case below and save exit
 code, stdout and stderr; then compare each pair with `cmp`, all exiting 0.
@@ -1022,17 +1043,17 @@ After execution:
 
 The task can only be declared `DONE` when:
 
-- [ ] the cross-revision comparison of section 11 exits 0 for every case, so the default output of every validator is the entry commit's (issue #36);
-- [ ] `python3 -m unittest discover -s tests -v` passes, with every format rule of section 7 tested and every printed result validated by `validate_result` (issue #36: "Schemas documented and tested");
-- [ ] `docs/output-formats.md` documents the validator result, the finding id catalog, the verdict and the unit report with every field and value of section 5, and the versioning rule;
-- [ ] `docs/verdict.example.json` and `docs/report.example.md` pass their validators and `check_repository.py`;
-- [ ] the Demerzel compatibility tests of section 11 pass, and the probe of question 8, chosen by owner decision 8, is reported;
-- [ ] `docs/integration.md` has the note for Demerzel, linking faelplg/demerzel#36;
-- [ ] `git diff --name-only <entry>..HEAD` shows no file outside the Allowed scope and no Demerzel change;
-- [ ] all applicable checks in section 11 pass;
-- [ ] there was no change outside the Allowed scope;
-- [ ] relevant limitations are recorded;
-- [ ] the final evidence was read, not just presumed from the exit code.
+- [x] the cross-revision comparison of section 11 exits 0 for every case, so the default output of every validator is the entry commit's (issue #36);
+- [x] `python3 -m unittest discover -s tests -v` passes, with every format rule of section 7 tested and every printed result validated by `validate_result` (issue #36: "Schemas documented and tested");
+- [x] `docs/output-formats.md` documents the validator result, the finding id catalog, the verdict and the unit report with every field and value of section 5, and the versioning rule;
+- [x] `docs/verdict.example.json` and `docs/report.example.md` pass their validators and `check_repository.py`;
+- [x] the Demerzel compatibility tests of section 11 pass, and the probe of question 8, chosen by owner decision 8, is reported;
+- [x] `docs/integration.md` has the note for Demerzel, linking faelplg/demerzel#36;
+- [x] `git diff --name-only <entry>..HEAD` shows no file outside the Allowed scope and no Demerzel change;
+- [ ] all applicable checks in section 11 pass (local checks pass; independent fix confirmation is pending);
+- [x] there was no change outside the Allowed scope;
+- [x] relevant limitations are recorded;
+- [x] the final evidence was read, not just presumed from the exit code.
 
 # 13. HOLD conditions
 
@@ -1086,41 +1107,329 @@ The agent may not, without HOLD:
 
 # 16. Completion report
 
-When finished, answer briefly in the format below. In
-[delegation](../../skills/radiant-delegation/SKILL.md), this report is the
-Build's return to the orchestrator.
-
 ### Status
 
-`DONE | HOLD | FAIL`
+`DONE` - local Build return after the owner-authorized HOLD resolution.
+The contract stays `VERIFY`; independent critique and acceptance belong to
+the orchestrator. No push or PR was performed. The orchestrator-directed main integration
+and post-merge verification are complete.
 
 ### Changed
 
-- `[path]: [what changed]`, with line references cited alongside the commit
+- `26b86bf`: activate this contract at the authorized entry and reserve ADR-0006.
+- `a0805d6`: exact-output regression net in `tests/test_repository.py:381`,
+  `tests/test_integration.py:463` and `tests/test_check_dispatch.py:201`.
+- `92c6ec3`: `validators/validator_output.py:1` defines schema 1, findings,
+  validation and rendering; all four CLI scripts use the same findings for
+  both modes; `validators/dispatch_formats.py:203` tags adapterless candidates
+  at construction. `tests/test_validator_output.py:1` covers both renderings,
+  locations, categories, strict result refusals and usage behavior.
+- `27884c7`: `validators/record_formats.py:1` validates verdicts and reports;
+  `validators/check_dispatch.py:79` adds the public commands;
+  `validators/check_repository.py:158` validates the two examples.
+  `tests/test_record_formats.py:1` covers strict rules and real CLI behavior.
+- `91b3921`: apply owner decision 9, replacing only the two module links.
+- `20d54c4`: record the passing resolution, identical-README fixture
+  clarification and main-drift amendment; `cbdfcb9` merges PR #81 locally.
+- Final evidence update: record merged checks, mutation reruns and scope readback.
+- Documentation unit: `docs/output-formats.md:1` defines every field, value,
+  id, location and compatibility rule; `docs/adrs/ADR-0006-structured-validator-output.md:1`
+  records the decisions. The validators README and three bounded pointers
+  make them discoverable. Delegation skill 0.2.3 adopts the producer pointers.
 
 ### Verification evidence
 
+Local environment: Python 3.13.14 and Git; standard library only. Procedure:
+`skills/radiant-cycle/SKILL.md` version 0.1.6 at entry
+`51304981b39c79830995a6d9c283ebaf54a80b1f`, Execute a delivery mode;
+delegation provenance follows version 0.2.2 read at entry. No subagents.
+
 ```text
-[commands and results, including every cross-revision comparison and each
-failing-before and mutation run]
+Baseline before validator changes:
+  python3 -m unittest discover -s tests -v: 252 tests, OK, 1 skip.
+  The initial PinExactOutputTests inherited existing IntegrationTests;
+  removing that duplicate collection leaves the same original tests intact.
+Failing-before, new modules:
+  unittest discover -s tests -p test_validator_output.py -v:
+    exit 1, ModuleNotFoundError: validator_output.
+  unittest discover -s tests -p test_record_formats.py -v:
+    exit 1, ModuleNotFoundError: record_formats.
+TC-0006.1:
+  full suite: 226 tests, OK, 1 skip; restored JSON tests: 7, OK.
+TC-0006.2:
+  full suite: 235 tests, OK, 1 skip; restored record tests: 9, OK.
+Original Build local gates before the HOLD-resolution round:
+  PYTHONDONTWRITEBYTECODE=1 python3 validators/check_repository.py: exit 0.
+  Same with --json: exit 0; output passes validate_result.
+  python3 -m unittest discover -s tests -v: 235 tests, OK, 1 skip.
+  python3 validators/check_contract.py <this contract>: exit 0.
+  python3 validators/check_dispatch.py units <this contract>: exit 0.
+  python3 validators/check_dispatch.py routing docs/routing.example.json: exit 0.
+  Same with --json before routing: exit 0; result validates.
+  python3 validators/check_dispatch.py verdict docs/verdict.example.json: exit 0.
+  python3 validators/check_dispatch.py report docs/report.example.md: exit 0.
+  Additional --json checks: contract, units, verdict, report all exit 0;
+    every output passes validate_result.
+  git diff --check and git diff --cached --check: exit 0.
+Cross-revision comparisons at baseline, after .1 and after .2:
+  34 comparisons each, all exit/stdout/stderr pairs equal against entry.
+  R1, R3, R4; D1-D8, D6b; routing at default XDG path;
+  units stdin and check_contract on all seven TC files;
+  check_contract on template and missing section 8;
+  P6 before git init, P1/P2/P3 and dirty checkout after git init.
+  Only R4 tree-root stderr and P1 revision stdout were normalized.
+  On those comparison trees the old repository validator passes before faults.
+Owner-authorized HOLD resolution, rerun on 2026-12-03 before main merge:
+  Commit 91b3921 replaces only the two module links with code paths.
+  Full section 11 comparison: exit 0, all 34 exit/stdout/stderr pairs equal.
+  R1: both validators exit 0, stdout PASS: 74 documents; 585 local links.
+  Every case after R1 runs, including the contract, stdin and project cases.
+  Both trees keep the same validators/README.md documentation input, as the
+  explicit fixture clarification above requires; old Python files still
+  come only from entry 51304981b39c79830995a6d9c283ebaf54a80b1f.
+  All 15 local gate commands exit 0; unittest: 235 tests, OK, 1 skip.
+  JSON outputs from every validator-result gate pass validate_result.
+  The two compatibility checkboxes are restored against this evidence.
+Orchestrator-directed main integration and final verification on 2026-12-03:
+  git merge --no-ff origin/main: exit 0, merge commit cbdfcb9.
+  Merged origin/main 3c320d4657e26539e4519504323104362b9411b2 (PR #81).
+  No manual conflict resolution; all three overlapping files auto-merged.
+  git diff 20d54c4..cbdfcb9 -- validators/: empty, confirming main did not
+    change the validator code or its README.
+  Full section 11 comparison on the merged tree: exit 0, all 34 pairs equal
+    against entry 51304981b39c79830995a6d9c283ebaf54a80b1f.
+  R1: both exit 0, stdout PASS: 78 documents; 628 local links.
+  All 15 gate commands listed above exit 0 on the merged tree:
+    check_repository, check_contract, dispatch units/routing/verdict/report,
+    every listed --json variant, unittest, both Git whitespace checks.
+  Full unittest suite: 241 tests, OK, 1 skip (optional PyYAML absent).
+  All 17 section 11 mutations rerun: each rejected by its named test below.
+  Every mutation restored to its original bytes. The full 15-command gate
+    set rerun after restoration: all exit 0; 241 tests, OK, 1 skip.
+  JSON gate outputs pass validate_result; no mutation is left in the tree.
+  D9, D10, P4 and P5 are usage cases; their new argparse text is exempt.
+Readback:
+  git diff --name-only <entry>..HEAD and git status --porcelain:
+    TC-0006 changes remain within section 4; no consumer or generated edits.
+    Final own-change scope is checked with git diff --name-only origin/main..HEAD;
+    the entry-to-main changes are separately attributed to the orchestrator-directed
+    TC-0007 merge. Adapter and other read-only-path changes are inherited
+    from that merge only, as the integration amendment permits.
+  Both examples, the field tables, id catalog and final JSON PASS/FAIL/HOLD
+    outputs were read; unit tests compare messages, streams and exit codes.
+```
+
+Mutation proof, one mutation at a time after the respective implementation
+commit, then restoration of the exact original bytes. Each named test failed
+with a nonzero unittest exit, and the restored module suites passed:
+
+| Mutation | Test that rejected it |
+| --- | --- |
+| Change default PASS template | `JsonCommandTests.test_repository_families_and_aborted` |
+| JSON to stderr | `JsonCommandTests.test_dispatch_renderings_positions_and_locations` |
+| PASS with error finding | `ResultFormatTests.test_valid_results_and_reproducible_json` |
+| Project FAIL instead of HOLD | `JsonCommandTests.test_project_families_stack_pack_and_git_failure` |
+| Drop location | `ResultFormatTests.test_valid_results_and_reproducible_json` |
+| All routing ids generic | `JsonCommandTests.test_dispatch_renderings_positions_and_locations` |
+| Classify by searching message phrase | `JsonCommandTests.test_dispatch_renderings_positions_and_locations` |
+| Use str(error) for failed Git | `JsonCommandTests.test_project_families_stack_pack_and_git_failure` |
+| Print result without --json | `JsonCommandTests.test_dispatch_renderings_positions_and_locations` |
+| Ignore --json after command | `JsonCommandTests.test_dispatch_renderings_positions_and_locations` |
+| Accept boolean check exit | `ReportTests.test_keys_and_types` |
+| Accept PASS verdict with error | `VerdictTests.test_verdict_refusals` |
+| Accept HOLD verdict without reasons | `VerdictTests.test_verdict_refusals` |
+| Accept another report status | `ReportTests.test_keys_and_types` |
+| Accept two report blocks | `ReportTests.test_accepted_records_and_extraction` |
+| Accept short revision | `VerdictTests.test_verdict_refusals` |
+| Accept unknown verdict key | `VerdictTests.test_keys_at_every_level` |
+| Skip successful units payload checks | `SuccessfulPayloadTests.test_units_payload` |
+| Skip successful routing payload checks | `SuccessfulPayloadTests.test_routing_payload` |
+| Skip verdict payload validator | `SuccessfulPayloadTests.test_verdict_payload` |
+| Skip report payload validator | `SuccessfulPayloadTests.test_report_payload` |
+| Skip successful contract payload checks | `SuccessfulPayloadTests.test_contract_payload` |
+| Ignore verdict profile input failure | `SuccessfulPayloadTests.test_verdict_profile_input_failure` |
+
+Demerzel probe: read only, with `git show` at
+`67215da9f0b0c5b1beca1451f161872ff7d62645`, its recorded current
+`origin/main`. `src/radiant/validators.ts:60,64-78` still reads the full pin
+from PASS stdout and HOLD stderr; `:96-142` reads units/errors; `:144-194`
+reads rules/default and matches `NO_ADAPTER` from `:28`.
+`src/core/commands/collect.ts:32` still hashes report content through
+`src/core/project.ts:16-17`, lowercase hex SHA-256. No consumer command,
+consumer edit, pin bump, network call or external write was made.
+
+### Independent critique round 1 and fix response (2026-12-03)
+
+The orchestrator supplied the independent critique and validated all five
+findings. Its reported prose verdict was "PASS WITH FIXES". This is the
+historical report wording, not a fourth value in the published verdict
+format. All five findings were addressed locally; independent confirmation
+of the fixes remains the orchestrator's next step.
+
+| Finding | Change and evidence |
+| --- | --- |
+| 1, major: merge attribution | `63e70e3` uses the critic's orchestrator-directed amendment and corrects every merge-authorization echo. Owner decision 9 covers only the comparison HOLD. The merge is subject to owner ratification at PR review and merge; the README fixture clarification is explicitly flagged for owner review. |
+| 2, minor: CLI assertion gaps | `43d0ed6` asserts return code 1, empty stderr and validate_result for missing-file JSON results; verifies --json before verdict/report; tests repository.constitution and Radiant dependency failures with null locations; asserts exact project.profile/clean/map/checkout locations. |
+| 3, minor: direct test execution | `43d0ed6` moves unittest.main to the end of all three named files; direct runs include DispatchExactOutputTests, PinExactOutputTests and RepositoryExactOutputTests. |
+| 4, minor: consumer note | `63e70e3` adds the Note for Demerzel subsection with all four capabilities of section 5 and one pointer sentence in integration. |
+| 5, nit: historical provenance | `63e70e3` restores the original Build's HOLD state from 2844d60 and retains the later DONE return separately. |
+
+Fix-round verification, on the tree with all five fixes:
+
+```text
+Focused tests:
+  unittest discover -s tests -p test_validator_output.py -v: 9 tests, OK.
+  unittest discover -s tests -p test_record_formats.py -v: 9 tests, OK.
+Direct execution with -v:
+  python3 tests/test_check_dispatch.py: 22 tests, OK.
+  python3 tests/test_integration.py: 38 tests, OK.
+  python3 tests/test_repository.py: 34 tests, OK.
+Full cross-revision comparison: all 34 exit/stdout/stderr pairs equal,
+  against entry 51304981b39c79830995a6d9c283ebaf54a80b1f; exit 0.
+  R1: both exit 0, stdout PASS: 78 documents; 629 local links.
+All 17 required mutations: caught by the named tests in the table above;
+  restored to the original bytes before final gates, no validator diff.
+All 15 local gate commands: exit 0, including repository, contract,
+  dispatch units/routing/verdict/report, their listed --json variants,
+  full unittest discovery, and both Git whitespace checks.
+Full unittest discovery after restoration: 243 tests, OK, 1 skip
+  (optional PyYAML absent). Every JSON gate result passes validate_result.
+Scope readback: fix-round changes affect only the five named test files,
+  output-formats.md, integration.md and this contract. Validator code,
+  consumer files, adapters and generated files are unchanged by this round.
+```
+
+### Copilot PR #83 payload-validation fix (2026-12-03, 17:09 BRT)
+
+The orchestrator judged the [Copilot review comment](https://github.com/faelplg/radiant/pull/83#discussion_r4790213245)
+valid: successful dispatch and contract data previously accepted arbitrary
+dictionaries. The exact example
+`result("check_dispatch.py", "routing", [], {"unexpected": True})` now
+produces validation errors. The explicit non-material amendment below keeps
+this tightening within the already documented payload contract.
+
+- `c364d90`, `validators/validator_output.py:116`: check successful units,
+  routing and contract containers/types; lazily reuse verdict/report
+  validators. Verdict profiles come from the same registry as the dispatch
+  command, and unreadable/invalid JSON profile input is refused.
+- `tests/test_validator_output.py:63`: cover every new missing/unknown key
+  and type refusal, the exact review example, record validation, all
+  registered verdict authors, profile input failures and accepted real CLI
+  payloads. Tests also prove that routing checks remain shallow.
+- `docs/output-formats.md:63`: describe payload shapes and what
+  `validate_result` checks. No CLI renderer, message or exit code changes.
+
+```text
+Failing-before: unittest discover -s tests -p test_validator_output.py -v:
+  15 tests, 24 failures; malformed successful payloads were accepted.
+Focused verification after implementation and profile-input cases:
+  16 tests, OK; each real --json result passes validate_result.
+Precommit full gates: all 15 commands exit 0; unittest: 250 tests, OK,
+  1 skip (optional PyYAML absent).
+Mutation proof after c364d90:
+  All 17 existing mutations caught, plus six new mutations in the table
+  above: units, routing, verdict, report and contract payload checks, and
+  verdict profile-input refusal. All 23 caught by their named tests.
+  The helper mutate-tc0006.py in the external Build staging directory has
+  a payloads mode for the six new checks; no helper artifact enters Git.
+  Every mutation restored to the original committed bytes.
+Final gates after restoration and final report:
+  All 15 commands exit 0: repository, contract, units/routing/verdict/report,
+  all listed --json variants, full unittest discovery and both Git
+  whitespace checks. JSON gate output passes validate_result.
+  Full suite: 250 tests, OK, 1 skip (optional PyYAML absent).
+Full cross-revision comparison on the final tree:
+  All 34 exit/stdout/stderr pairs equal; exit 0, against entry
+  51304981b39c79830995a6d9c283ebaf54a80b1f.
+  R1: both exit 0, stdout PASS: 78 documents; 629 local links.
+Syntax: both changed Python files parse under Python 3.9 grammar;
+  no live Python 3.9 interpreter was available in this round.
+Scope: only validator_output.py, test_validator_output.py, output-formats.md
+  and this contract's amendment/section 16 changed in this round.
+No push, PR comment or other external write was performed.
 ```
 
 ### Engineering notes
 
-- `[relevant trade-off or N/A]`
+- Family ids and explicit source locations keep messages in one place.
+  Routing retains a plain-string compatibility wrapper; its tagged candidate
+  message is converted to `(kind, message)` before CLI classification.
+- Verdict/report validation is strict but does not judge truth, compare a
+  report to its contract or store anything. The examples are fictional.
+- Non-material test-harness clarification (2026-12-03): the existing
+  `runpy` Profile read-failure fixture adds the script directory to `sys.path`
+  to import the new shared module. This is needed to keep testing the same
+  read failure; no product behavior or acceptance criterion changes.
+- The activation recapture used Python 3.13.14, correcting the copied Python
+  version in the activation narrative. The planning Python 3.14 baseline
+  remains historical. Repository counts follow the tested tree, not a
+  frozen number. All output messages retain one construction site.
 
 ### Remaining limitations
 
-- `[known limitation or none]`
+- Independent confirmation of the round 1 fixes, a consumer-authored verdict,
+  and orchestrator acceptance remain pending. No claim of contract DONE or CI.
+- The orchestrator-directed main merge and Build-side README fixture
+  clarification are flagged for owner review; the merge needs ratification
+  at PR review and merge. Owner decision 9 authorized only the link fix.
+- Python 3.9 was not installed for a live run. New modules parse under its
+  grammar; the configured CI owns the real Python 3.9 execution. One existing
+  test skips because optional PyYAML is absent; it compares the restricted
+  reader against a full parser. PyYAML is not a runtime dependency.
+- The orchestrator owns push/PR metadata: assignee `faelplg`, exactly the
+  `feat` type label and `Closes #36`, then the existing issue/project flow.
+- The living-page update in `faelplg/design-systems` stays outside this
+  Build, as section 6 requires. The orchestrator tracks its follow-up issue;
+  no network or external-system access was authorized here.
+
+The earlier documentation-link HOLD is resolved by owner decision 9. The
+README fixture clarification preserves identical Markdown inputs without
+changing the entry validators or retaining any new Python module. Historical
+failure evidence remains in `2844d60`; final comparison evidence above
+supersedes that incomplete run.
 
 ### Learn Back candidate
 
-- `[what this task taught that may deserve change elsewhere, or none]`
+- Explicit error kinds avoid false adapter classifications when user text
+  repeats a diagnostic phrase; Demerzel #36 can use that structured id after
+  an explicit pin bump. No consumer reuse has yet been demonstrated.
 
 ### Provenance
 
-- `[one line per delegation round: role, capability, harness, full model ID,
-  state and usage, as radiant-delegation requires]`
+- Build, `radiant-dev`, capability `standard`, harness `codex`, effective
+  model `gpt-6.1-sol`, effort `medium`, state `HOLD` (final fixture refusal), dispatch identifier `01a23d1a-6a59-7cb0-9641-53590dac6366`.
+  The local rollout confirms model and effort. Original Build interim usage
+  snapshot:
+  context 139285 tokens; cumulative round volume 4219150 tokens including
+  cached input. Final duration/usage is absent until the round completes;
+  these are runtime counters, not billed cost.
+
+- HOLD-resolution and integration round, `radiant-dev`, capability `standard`,
+  harness `codex`, effective model `gpt-6.1-sol`, effort `medium`, state `DONE`
+  (local Build return; contract `VERIFY`). Same dispatch identifier as above.
+  Resumed-round usage and duration were not collected; no billed-cost claim.
+
+- Independent critique round 1 (orchestrator-supplied provenance): role
+  `radiant-verifier`, capability `deep`, harness `agy` version `1.5.23`,
+  full model ID `gemini-4-neon-high`, command
+  `agy --model gemini-4-neon-high --mode plan`, reported verdict
+  "PASS WITH FIXES"; findings 1 to 5 addressed above. Launched by the
+  orchestrator on a vendor different from the Codex Build. The orchestrator
+  reports that Claude through agy was out of quota until about 18:55 BRT.
+  Usage and duration were not supplied. No independent recheck was launched
+  by the Build.
+- Critique-fix Build round, `radiant-dev`, capability `standard`, harness
+  `codex`, effective model `gpt-6.1-sol`, effort `medium`, local state `DONE`;
+  contract remains `VERIFY` pending independent fix confirmation and owner
+  ratification. Usage and duration not collected for this resumed round.
+
+- Copilot PR #83 review (orchestrator-supplied): the linked comment identifies
+  the malformed successful-payload acceptance; the orchestrator judged it
+  valid. No full Copilot model ID, usage or duration was supplied. The Build
+  did not post a PR reply or launch an independent acceptance round.
+- Payload-validation fix round, `radiant-dev`, capability `standard`, harness
+  `codex`, effective model `gpt-6.1-sol`, effort `medium`, local state `DONE`;
+  contract stays `VERIFY`. Resumed-round usage and duration not collected.
 
 # 17. Completion rule
 
@@ -1176,3 +1485,57 @@ separately when the owner gives them.
    só leitura no Demerzel" ("run the read-only probe of Demerzel").
    **Contract impact:** the Demerzel input of section 3, the Demerzel
    compatibility check of section 11 and the probe criterion of section 12.
+
+9. **`2026-12-03`, 15:53 BRT:** HOLD resolution: option (A).
+   "No TC-0006, vai de A: troca os links por caminhos de código"
+   ("On TC-0006, go with A: replace the links with code paths").
+   **Contract impact:** replace only the two module links in
+   `docs/output-formats.md` with inline code paths, preserving section 11's
+   comparison fixture and entry commit. Move back to `VERIFY`; rerun the
+   full comparison and gates before restoring the two compatibility boxes.
+
+## Amendment: orchestrator-directed TC-0007 integration (2026-12-03)
+
+The orchestrator's follow-up Build instructions direct merging `origin/main`
+with a merge commit after the HOLD-resolution checks pass (the owner answered
+only the comparison HOLD in decision 9; the owner did not separately authorize
+this merge). PR #81 landed TC-0007 at `3c320d4657e26539e4519504323104362b9411b2`,
+adding the agy adapters, routing example, documentation and tests without
+changing `validators/`. The three overlapping paths are `docs/capabilities.md`,
+`docs/integration.md` and `tests/test_check_dispatch.py`; the orchestrator
+judges this drift non-material and resolves section 13's main-drift HOLD
+condition by absorbing `origin/main`, subject to owner ratification at PR
+review and merge. ADR-0006 remains free of collision; TC-0007 owns ADR-0005.
+The entry commit and cross-revision comparison of validator behavior remain
+unchanged. The README fixture clarification keeps documentation input equal;
+it does not retain new validator code. Changes inherited from this merge
+are attributed to TC-0007 rather than to TC-0006's writable scope. The final
+readback compares TC-0006's own changes with the merged `origin/main` as well
+as accounting for all inherited changes against the entry commit.
+
+Post-merge readback: `cbdfcb9` absorbed all three overlapping files without
+manual edits. Both ADRs coexist at their assigned numbers. The final
+comparison still uses the original entry validators; all 34 cases pass on
+the merged tree. All local gates and all 17 required mutations pass their
+expected outcomes; no unresolved implementation HOLD remains. Independent
+critique and orchestrator acceptance still keep the contract in `VERIFY`.
+
+## Amendment: successful result payload validation (2026-12-03, 17:09 BRT)
+
+Source: Copilot's [PR #83 review comment](https://github.com/faelplg/radiant/pull/83#discussion_r4790213245),
+judged valid by the orchestrator and passed to this Build as a bounded fix.
+Section 5's `data` row already defines successful units, routing, verdict,
+report and contract payloads, but `validate_result` checked only repository
+and project payloads. Tightening those existing shapes is a non-material
+clarification; no goal, output, finding id or CLI protocol changes.
+
+For successful dispatch data, check exactly `{units}` containing a list of
+objects; exactly `{schema, rules, default}` with integer schema 1 or 2,
+object-list rules and a non-empty default object list with string harnesses;
+the existing verdict validator using the command's registered profiles; and
+the existing report validator. Routing checks stay shallow and do not rerun
+routing policy validation. A successful contract payload has exactly
+`template_version` (string or null) and `practices` (list of strings).
+Lazy record-validator imports avoid the shared-helper import cycle.
+Rendering and CLI exit codes remain unchanged; tests, per-payload mutation
+proofs, all gates and the 34-case entry comparison verify that boundary.

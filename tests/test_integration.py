@@ -130,6 +130,7 @@ def read(path, *args, **kwargs):
     return read_text(path, *args, **kwargs)
 sys.argv = sys.argv[1:3]
 with patch.object(Path, "read_text", read):
+    sys.path.insert(0, str(Path(sys.argv[0]).parent))
     runpy.run_path(sys.argv[0], run_name="__main__")
 """
         result = run(sys.executable, "-c", script,
@@ -454,6 +455,33 @@ class WriteExclusiveTests(unittest.TestCase):
                       directory=target)
             self.assertEqual([path.name for path in target.iterdir()], ["link"])
             self.assertEqual(list(outside.iterdir()), [])
+
+
+
+class PinExactOutputTests(unittest.TestCase):
+    setUp = IntegrationTests.setUp
+    write_map = IntegrationTests.write_map
+    gate = IntegrationTests.gate
+
+    def test_pin_pass_and_mismatch_exact_bytes(self):
+        for field in self.config:
+            if field != 'radiant_revision':
+                self.config[field] = None
+        self.write_map()
+        result = self.gate()
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (0,
+            f'PASS: Radiant {self.revision}; pin and paths checked. Task authorization is separate.\n', ''))
+        self.config['radiant_revision'] = '0' * 40
+        self.write_map()
+        result = self.gate()
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (1, '',
+            'HOLD: checkout revision differs from the pin; do not update the pin automatically\n'))
+
+    def test_failed_git_exact_bytes(self):
+        shutil.rmtree(self.root / '.git')
+        result = self.gate()
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (1, '',
+            'HOLD: fatal: not a git repository (or any of the parent directories): .git\n'))
 
 
 if __name__ == "__main__":
