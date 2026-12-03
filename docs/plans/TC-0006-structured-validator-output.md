@@ -4,13 +4,13 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #36`\
-**Status:** `ready` - proposal, not activated; the owner approved the wave order, and the Build still needs the owner's yes on this contract\
+**Status:** `ACTIVE` - Build authorized on 2026-12-03 at 15:07 BRT\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change reaches `validators/check_project.py` and `validators/check_dispatch.py`, the pin and dispatch gates Demerzel calls through its pin and parses by their exact output, `validators/check_repository.py`, the CI gate of every Radiant change, and it defines the verdict format faelplg/demerzel#36 will store as Radiant defines it\
 **Capability:** `default`\
 **Engineering Baseline:** `Radiant Engineering Baseline v0.1`\
 **Engineering Profile:** `none`\
-**Entry commit:** `5c63d28878a0bf9869258946377a79a3c3820c61`, which is also the planning baseline of section 3\
+**Entry commit:** `51304981b39c79830995a6d9c283ebaf54a80b1f`; planning baseline: `5c63d28878a0bf9869258946377a79a3c3820c61`\
 **Tracking:** [issue #36](https://github.com/faelplg/radiant/issues/36), sub-issue of epic [#30](https://github.com/faelplg/radiant/issues/30), milestone "Demerzel synergy" (due 2026-12-11); the consumer is [faelplg/demerzel#36](https://github.com/faelplg/demerzel/issues/36), which records verdicts by reading the format defined here; related [#29](https://github.com/faelplg/radiant/issues/29) (the `agy` adapter, planned in parallel as TC-0007) and [faelplg/demerzel#60](https://github.com/faelplg/demerzel/issues/60)
 
 Routing: the Build runs as `radiant-dev` at `standard`, the build tier, on
@@ -20,15 +20,21 @@ defines. Model IDs go only in the provenance lines of the Completion report,
 as [radiant-delegation](../../skills/radiant-delegation/SKILL.md#provenance)
 requires.
 
-Activation: none yet. The owner answered the eight questions of
-[section 5](#questions-for-the-owner) on 2026-12-03, as recorded in
-[section 18](#18-owner-decisions); Build authorization is still pending.
-When the owner authorizes the Build, the activation commit records the
-entry commit, the Demerzel commit of section 3 and the move out of
-`ready`. If `main` has
-moved past the entry commit by then, in particular if TC-0007 has landed an
-`agy` adapter, the activation records the new entry commit and captures the
-baseline of section 3 again at it before the Build starts.
+Activation: the owner authorized the Build on 2026-12-03 at 15:07 BRT:
+"Sim pros builds e issue." ("Yes to the builds and the issue."). The entry
+commit is `51304981b39c79830995a6d9c283ebaf54a80b1f`. The read-only Demerzel
+probe uses its current `origin/main`,
+`67215da9f0b0c5b1beca1451f161872ff7d62645`.
+
+Activation amendment (2026-12-03): TC-0007 owns ADR-0005 by owner decision;
+this contract uses ADR-0006 in section 4 and unit TC-0006.3. The section 3
+baseline was recaptured at the new entry with Python 3.14: R1 and R2 now
+print `PASS: 71 documents; 567 local links.` (34 bytes including newline).
+D1, D2, D4 and D5 retain their recorded lengths and SHA-256 values. The new
+entry adds planning documents only; no adapter code landed. All other cases
+are protected by the exact-output tests and the cross-revision comparison.
+The Demerzel readers and digest implementation retain the section 3 line
+references and protocols, confirmed with `git show` at the recorded commit.
 
 ## 1. Objective
 
@@ -221,7 +227,7 @@ docs/integration.md
 docs/verification.md
 docs/capabilities.md
 skills/radiant-delegation/SKILL.md
-docs/adrs/ADR-0005-structured-validator-output.md
+docs/adrs/ADR-0006-structured-validator-output.md
 docs/plans/TC-0006-structured-validator-output.md
 ```
 
@@ -314,7 +320,7 @@ units:
     role: radiant-dev
     requires: []
     objective: Document the three formats, the compatibility rules and the note for Demerzel.
-    writes: [docs/output-formats.md, validators/README.md, docs/integration.md, docs/verification.md, docs/capabilities.md, skills/radiant-delegation/SKILL.md, docs/adrs/ADR-0005-structured-validator-output.md, docs/plans/TC-0006-structured-validator-output.md]
+    writes: [docs/output-formats.md, validators/README.md, docs/integration.md, docs/verification.md, docs/capabilities.md, skills/radiant-delegation/SKILL.md, docs/adrs/ADR-0006-structured-validator-output.md, docs/plans/TC-0006-structured-validator-output.md]
     depends_on: [TC-0006.2]
     done_when: The repository check passes and every field, value and finding id of section 5 appears in docs/output-formats.md.
 ```
@@ -905,7 +911,7 @@ the Build's on the same trees and inputs, at the end of each unit and once
 more at the end:
 
 ```sh
-ENTRY=5c63d28878a0bf9869258946377a79a3c3820c61
+ENTRY=51304981b39c79830995a6d9c283ebaf54a80b1f
 W=$(mktemp -d)
 mkdir "$W/new" "$W/old"
 git archive HEAD | tar -x -C "$W/new"
