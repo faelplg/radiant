@@ -438,9 +438,9 @@ use the `radiant-verifier` profile at its default `deep`: TC-0008.1 because
 it checks the CLI against the conditions of #82 without fixing anything, and
 the orchestrator runs it in its own session, as rule 5 of the delegation
 skill allows, since it needs the owner's authenticated `agy`. Unlike TC-0007,
-the critique is listed as a unit so the dispatch operator configures its role
-and capability; it is still launched and collected only by the orchestrator,
-never by the Build (section 11).
+the critique is listed as a unit only to declare its role and capability for
+the orchestrator, who launches and collects it; never the Build or a
+dispatch operator (section 11).
 
 TC-0008.1 and TC-0008.3 are never dispatched by an operator or backend, and
 whoever runs them gets no write permission: their `writes` entry names only
@@ -750,7 +750,10 @@ files, in file order (`agy`, `agy-claude`, `agy-orchestrator`), read from the
 files; `<parent ID>` is a row of `agy models` that is none of the `<ID n>`,
 so that no subagent under test can show the parent's model by inheriting it.
 
-Setup. Every probe agent file has the frontmatter of section 3 (`name`,
+Setup. At the entry commit the three maps hold seven distinct IDs, so `n`
+runs from 1 to 7; if the files hold another count at activation, the list of
+names in the subagent prompt below follows it. Every probe agent file has
+the frontmatter of section 3 (`name`,
 `description`, `subagent: true`, `mainAgent`, `model`, `tools: [read_file]`)
 and the body `# <name>` then `Reply with exactly: PROBE-<name>`:
 
@@ -782,14 +785,17 @@ agy models
 agy plugin validate "$STATE/plugin" --json
 cd "$STATE/ws" && agy -p "Reply with exactly: OK" --agent radiant-tc0008-tier --model <parent ID> --mode plan --output-format stream-json --print-timeout 180s --log-file "$STATE/agent-tier.log"
 cd "$STATE/ws" && agy -p "Reply with exactly: OK" --agent radiant-tc0008-fullid --model <parent ID> --mode plan --output-format json --print-timeout 180s --log-file "$STATE/agent-fullid.log"
-cd "$STATE/empty" && agy -p "Use invoke_subagent to run every subagent whose name starts with radiant-tc0008-s-, each with the task: reply with exactly your name. Then reply with each name and its answer or error, one per line." --add-dir "$STATE/adddir" --model <parent ID> --mode plan --output-format stream-json --print-timeout 180s --log-file "$STATE/subagents.log"
+cd "$STATE/empty" && agy -p "Use invoke_subagent to run each of these subagents by name, even if it is not listed as available: radiant-tc0008-s-flash_lite, radiant-tc0008-s-flash, radiant-tc0008-s-pro, radiant-tc0008-s-inherit, radiant-tc0008-s-1, radiant-tc0008-s-2, radiant-tc0008-s-3, radiant-tc0008-s-4, radiant-tc0008-s-5, radiant-tc0008-s-6, radiant-tc0008-s-7, each with the task: reply with exactly your name. Then reply with each name and its answer or error, one per line." --add-dir "$STATE/adddir" --model <parent ID> --mode plan --output-format stream-json --print-timeout 180s --log-file "$STATE/subagents.log"
 find ~/.gemini/antigravity-cli -mindepth 1 -maxdepth 2 | sort > "$STATE/state-after.txt"
 find ~/.gemini/config -mindepth 1 -maxdepth 3 | sort > "$STATE/config-after.txt"
 diff "$STATE/config-before.txt" "$STATE/config-after.txt"
 comm -13 "$STATE/state-before.txt" "$STATE/state-after.txt"
 ```
 
-The record holds, per subagent, its name, its conversation ID from the
+The parent prompt names every subagent explicitly, because the loader
+skips the full-ID agents silently and the parent would not otherwise see
+their names; each skipped one is expected to come back as a not-found
+error. The record holds, per subagent, its name, its conversation ID from the
 `subagent` step of the stream and the `"model"` fields of its transcript
 (`~/.gemini/antigravity-cli/brain/<id>/.system_generated/logs/transcript.jsonl`),
 or the error its parent reported. Tier resolution under a Claude or
