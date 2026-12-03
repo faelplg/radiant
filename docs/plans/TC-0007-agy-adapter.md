@@ -4,13 +4,13 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #29`\
-**Status:** `READY` - proposal, not activated: the owner approved the wave order, but the Build needs the owner's yes on this contract\
+**Status:** `ACTIVE` - Build authorized on 2026-12-03 at 15:07 BRT\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change introduces a structural pattern (more than one adapter for one harness CLI), adds harness names that every user's `routing.json` will name, changes the global bootstrap block every harness installs and changes a route of the validated example; no validator, resolver or renderer code changes under the recommended answers\
 **Capability:** `default`\
 **Engineering Baseline:** `Radiant Engineering Baseline v0.1`\
 **Engineering Profile:** `none`\
-**Entry commit:** `TBD at activation`; the planning baseline is `5c63d28878a0bf9869258946377a79a3c3820c61`\
+**Entry commit:** `51304981b39c79830995a6d9c283ebaf54a80b1f`; the planning baseline is `5c63d28878a0bf9869258946377a79a3c3820c61`\
 **Tracking:** [issue #29](https://github.com/faelplg/radiant/issues/29) (milestone Demerzel synergy, due 2026-12-11) and its [2026-11-26 comment](https://github.com/faelplg/radiant/issues/29), which supersedes the model assignments of the issue body; related [TC-0005](TC-0005-single-source-harness-facts.md) and [#35](https://github.com/faelplg/radiant/issues/35) (done), [#63](https://github.com/faelplg/radiant/issues/63) and PR [#75](https://github.com/faelplg/radiant/pull/75) (the owner routing of 2026-11-24), [#64](https://github.com/faelplg/radiant/issues/64) (vendor rules, out of scope), [faelplg/demerzel#60](https://github.com/faelplg/demerzel/issues/60) and [faelplg/demerzel#61](https://github.com/faelplg/demerzel/issues/61) (consumer follow-ups)
 
 Routing: the Build runs as `radiant-dev` at `standard`, the build tier, on
@@ -24,21 +24,12 @@ contents of section 5 and in the probe provenance lines of section 3, as
 and TC-0005 allow; elsewhere this contract writes `<adapter>:<capability>`,
 for example `agy:deep`, for the model an adapter maps that capability to.
 
-Activation: not activated. The owner answered the six questions of
-[section 5](#5-required-outputs) on 2026-12-03, as recorded in
-[section 18](#18-owner-decisions); every answer is option (A), so no section
-is amended for a different choice. Build authorization is still pending.
-When the owner authorizes the Build, the activation records that
-authorization with its date, replaces `TBD at activation` with the Build's
-entry commit on `main` and moves the contract out of `READY`, as
-[delivery flow](../delivery-flow.md#3-owner-go-and-activation) requires.
-Every `<entry>` comparison of sections 11 and 12 uses that commit, so
-changes that land on `main` between planning and activation, such as the
-parallel TC-0006 for #36, are not counted as this Build's. If such a change
-touches a path this contract writes or reads as a fact source (the adapters,
-`docs/routing.example.json`, `docs/routing.md`, the tests of section 4 or
-`validators/`), the orchestrator rechecks the affected sections before
-activation.
+Activation: the owner authorized the Build on 2026-12-03 at 15:07 BRT:
+"Sim pros builds e issue." ("Yes to the builds and the issue."). All six
+owner decisions and the confirmations of 2A and 5A in section 18 stand.
+The entry commit is the merged main after PRs #79 and #80. Compared with
+the planning baseline, only TC-0006 and this contract changed; no adapter,
+example, test or validator fact source changed before activation.
 
 ## 1. Objective
 
