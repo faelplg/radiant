@@ -4,7 +4,7 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #82`\
-**Status:** `ACTIVE` - Build authorized on 2026-12-03 at 19:20 BRT\
+**Status:** `VERIFY` - Build DONE; independent critique and owner acceptance pending\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - outcome 1 of section 5 adds the first agent template and subagent object for a shared-CLI adapter, files users load into every `agy` session, and its probe may write the owner's global `agy` configuration under question 1 (B); outcome 2, the one the planning probes point to, changes documentation only\
 **Capability:** `default`\
@@ -652,15 +652,15 @@ Record it as an observation or a Learn Back candidate.
 
 Both outcomes:
 
-- [ ] Section 16 holds the TC-0008.1 record: `agy --version`, the `model` values accepted and refused by `agy plugin validate`, the `--agent` and subagent runs with each subagent's transcript model, and the selected outcome with the rule of section 5 that selects it.
-- [ ] `render_bootstrap.py --adapter codex` and `--adapter claude-code` render the same bytes as at the entry commit, and `render_bootstrap.py` alone prints the same global block.
-- [ ] No file outside `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/`, `docs/adrs/ADR-0001-delegation-roles.md` and `tests/fixtures/routing-schema1.json` names a model ID of any adapter.
+- [x] Section 16 holds the TC-0008.1 record: `agy --version`, the `model` values accepted and refused by `agy plugin validate`, the `--agent` and subagent runs with each subagent's transcript model, and the selected outcome with the rule of section 5 that selects it.
+- [x] `render_bootstrap.py --adapter codex` and `--adapter claude-code` render the same bytes as at the entry commit, and `render_bootstrap.py` alone prints the same global block.
+- [x] No file outside `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/`, `docs/adrs/ADR-0001-delegation-roles.md` and `tests/fixtures/routing-schema1.json` names a model ID of any adapter.
 
 Outcome 2:
 
-- [ ] Each `agy*` adapter keeps `subagents` `null`, and `render_bootstrap.py --adapter agy*` exits 2 with `invalid choice` and creates nothing, as the unchanged `tests/test_adapter_facts.py:57-81` assert.
-- [ ] `adapters/agy/README.md` "Subagents" states the verified path, the accepted `model` values with `inherit` apart from the three tiers, the skipped full-ID agent and rule 5, with the version and date of TC-0008.1 and the two links of section 5, and no longer says rendering awaits a separate issue.
-- [ ] ADR-0005 "Amendments" holds one dated entry pointing to TC-0008.
+- [x] Each `agy*` adapter keeps `subagents` `null`, and `render_bootstrap.py --adapter agy*` exits 2 with `invalid choice` and creates nothing, as the unchanged `tests/test_adapter_facts.py:57-81` assert.
+- [x] `adapters/agy/README.md` "Subagents" states the verified path, the accepted `model` values with `inherit` apart from the three tiers, the skipped full-ID agent and rule 5, with the version and date of TC-0008.1 and the two links of section 5, and no longer says rendering awaits a separate issue.
+- [x] ADR-0005 "Amendments" holds one dated entry pointing to TC-0008.
 
 Outcome 1:
 
@@ -966,16 +966,16 @@ After execution:
 
 The task can only be declared `DONE` when:
 
-- [ ] the TC-0008.1 probe evidence, with `agy` version and date, is recorded in section 16 (issue #82);
-- [ ] in outcome 1, `render_bootstrap.py --adapter agy` renders the six Radiant profiles with the model of each capability, and the orchestrator's real check shows each running on it; in outcome 2, it keeps refusing with exit 2, and the reason is recorded in `adapters/agy/README.md` and ADR-0005 (issue #82);
-- [ ] `python3 -m unittest discover -s tests -v` and `python3 validators/check_repository.py` pass (issue #82);
-- [ ] the `codex` and `claude-code` renders and the global block are byte for byte the entry commit's (issue #82);
-- [ ] the model-ID scan of section 11 finds nothing outside its exclusions;
-- [ ] no write to the owner's `agy` configuration happened beyond what question 1 authorized, shown by the configuration snapshots of section 11 (type, mode, link target and sha256 of `~/.gemini/GEMINI.md`, every path under `~/.gemini/config/` and `~/.gemini/antigravity-cli/settings.json`);
+- [x] the TC-0008.1 probe evidence, with `agy` version and date, is recorded in section 16 (issue #82);
+- [x] in outcome 1, `render_bootstrap.py --adapter agy` renders the six Radiant profiles with the model of each capability, and the orchestrator's real check shows each running on it; in outcome 2, it keeps refusing with exit 2, and the reason is recorded in `adapters/agy/README.md` and ADR-0005 (issue #82);
+- [x] `python3 -m unittest discover -s tests -v` and `python3 validators/check_repository.py` pass (issue #82);
+- [x] the `codex` and `claude-code` renders and the global block are byte for byte the entry commit's (issue #82);
+- [x] the model-ID scan of section 11 finds nothing outside its exclusions;
+- [x] no write to the owner's `agy` configuration happened beyond what question 1 authorized, shown by the configuration snapshots of section 11 (type, mode, link target and sha256 of `~/.gemini/GEMINI.md`, every path under `~/.gemini/config/` and `~/.gemini/antigravity-cli/settings.json`);
 - [ ] all applicable checks in section 11 pass;
-- [ ] there was no change outside the Allowed scope of the recorded outcome;
-- [ ] relevant limitations are recorded;
-- [ ] the final evidence was read, not just presumed from the exit code.
+- [x] there was no change outside the Allowed scope of the recorded outcome;
+- [x] relevant limitations are recorded;
+- [x] the final evidence was read, not just presumed from the exit code.
 
 # 13. HOLD conditions
 
@@ -1081,6 +1081,139 @@ Raw evidence, kept outside the repository: /tmp/tecbot-wave1/tc0008-run/ (probe-
 
 - `agy conversations clean --dry-run` then `--yes` with exactly the 14 section 3 IDs plus the 7 IDs of runs 1 and 2 and the tier run (21 IDs, `--dry-run` matched 11 main conversations and 10 subagents, 11.4 MB; `--yes`: "Deleted 21 conversation(s), reclaimed 11.4 MB"), then the same with the 10 IDs of the optional runs (2 main, 8 subagents, 6.0 MB; "Deleted 10 conversation(s)"). Total 31 conversations deleted by exact ID. Never `--older-than`, `--min-size` or `--keep-recent`.
 - What remained, for those 31 IDs: no `conversations/<id>.*` file and no `presence/<id>.lock` remain; the 31 `brain/<id>/` directories (with their transcripts) remain, because `agy conversations clean` does not remove them; the `implicit/` file, the two `log/` files and `updater/update.lock` also remain. Nothing was removed by `rm`. Removing the `brain/` directories, which would need a plain delete outside the `agy` command, is left to the owner.
+
+### Status
+
+`DONE` for the TC-0008.2 Build, outcome 2. Contract status is `VERIFY`:
+TC-0008.3 independent critique and the owner's acceptance remain pending.
+The section 12 all-checks criterion remains unchecked because section 11
+also requires that independent critique. Outcome 1 requirements do not apply.
+
+### Changed
+
+- `95a76f1`: `docs/plans/TC-0008-agy-subagents.md:7`, `:13` and `:30`
+  activate the contract, record the real entry commit and preserve the
+  provenance of the authorization relay.
+- `15c2cdc`: `docs/plans/TC-0008-agy-subagents.md:1034` records TC-0008.1
+  from the orchestrator's supplied facts, including models, footprint,
+  cleanup and the section 5 rule selecting outcome 2.
+- `eccb844`: `adapters/agy/README.md:60` explains the verified path and why
+  Radiant renders no subagents; `docs/adrs/ADR-0005-adapters-sharing-a-harness-cli.md:83`
+  records the dated amendment. All other sections remain byte-identical.
+- This fourth commit (`docs(plans): record TC-0008 completion report (Refs #82)`):
+  this contract's header, supported section 7 and 12 checkboxes and this
+  Completion report. Its hash is supplied in the Build return, since a
+  commit cannot contain its own hash.
+
+### Verification evidence
+
+Commands ran offline in this worktree. `<checks>` below is a new temporary
+scratch directory outside the repository; `<entry>` is the orchestrator's
+saved `renders/` directory beside the supplied probe facts. Python's
+`subprocess.run` invoked the render, comparison and scan commands and
+asserted their exits and output; no agy command ran in the Build.
+
+```text
+PYTHONDONTWRITEBYTECODE=1 python3 validators/check_repository.py
+  exit 0: PASS, 79 documents; 649 local links (also rerun with this report)
+python3 -m unittest discover -s tests -v
+  exit 0: Ran 250 tests; OK (skipped=1: optional PyYAML comparison unavailable); no test changes
+python3 validators/check_contract.py docs/plans/TC-0008-agy-subagents.md
+  exit 0: template 0.4; test-strategy, tdd, solid-ocp, adr
+python3 validators/check_dispatch.py units docs/plans/TC-0008-agy-subagents.md
+  exit 0: TC-0008.1, TC-0008.2, TC-0008.3 parsed with their dependencies
+python3 adapters/render_bootstrap.py --adapter agy --agents-dir <checks>/agy/agents
+python3 adapters/render_bootstrap.py --adapter agy-claude --agents-dir <checks>/agy-claude/agents
+python3 adapters/render_bootstrap.py --adapter agy-orchestrator --agents-dir <checks>/agy-orchestrator/agents
+  each exit 2, invalid choice; each scratch parent directory remains empty
+python3 adapters/render_bootstrap.py --adapter codex --agents-dir <checks>/codex/agents
+python3 adapters/render_bootstrap.py --adapter claude-code --agents-dir <checks>/claude-code/agents
+  each exit 0
+ diff -r <entry>/entry-codex/agents <checks>/codex/agents
+ diff -r <entry>/entry-claude/agents <checks>/claude-code/agents
+  each exit 0, no output: identical bytes
+python3 adapters/render_bootstrap.py
+  exit 0; stdout saved as <checks>/bare.out
+cmp <entry>/entry-bare.out <checks>/bare.out
+  exit 0, no output: identical bytes
+ git --no-pager diff --check
+ git --no-pager diff --cached --check
+  each exit 0, no output
+ git --no-pager diff --name-only 7097ed5..HEAD
+  adapters/agy/README.md
+  docs/adrs/ADR-0005-adapters-sharing-a-harness-cli.md
+  docs/plans/TC-0008-agy-subagents.md
+ git --no-pager status --porcelain
+  exit 0, empty before this report; checked again after the fourth commit
+```
+
+Model-ID scan: Python read every `adapters/*/capabilities.json`, deduplicated
+all 12 IDs (including all seven from the three agy maps), and executed
+`rg -n -F` with one `-e <ID>` per ID and these exact scope arguments:
+
+```text
+--glob !adapters/*/capabilities.json
+--glob !docs/plans/**
+--glob !docs/history/**
+--glob !docs/adrs/ADR-0001-delegation-roles.md
+--glob !tests/fixtures/routing-schema1.json
+.
+```
+
+Exit 1 with empty stdout and stderr: no hits, including in the README and
+ADR-0005. No IDs were copied into either document.
+
+Readback reopened all three changed files. A Python byte/text comparison
+confirmed that the probe record is the supplied `probe-facts.md` verbatim
+except for heading levels, that section 3 stays identical to the entry
+commit, that README content outside Subagents stays identical (including
+Undo), and that ADR content before Amendments stays identical. The README
+and amendment claims were compared with that supplied record: workspace and
+added-directory discovery, accepted tiers and inherit, skipped full IDs,
+unlisted tier models and failed condition (b) all agree. This is Build
+self-readback, not the independent critique. The configuration and cleanup
+results above are supplied orchestrator evidence, not Build observations.
+
+### Engineering notes
+
+Outcome 2 changes documentation only, with no dependency, code, test,
+validator, adapter fact or generated-file changes. EB-01 through EB-08 are
+supported by the scoped diff, source comparison, refusal checks, byte
+comparisons and gates. TDD and mutation proof are conditional on outcome 1
+and do not apply. Applied `skills/radiant-cycle/SKILL.md` v0.1.6 and
+`skills/radiant-delegation/SKILL.md` v0.2.3 from entry revision
+`7097ed577d993ac3f1605d10de4000d46d35e532`.
+
+### Remaining limitations
+
+- The global plugin path is unverified, under owner decision 1 (A).
+- Whether `tools` restricts a subagent is unverified; outcome 2 needs no
+  tools enforcement probe or template.
+- The supplied cleanup record leaves all 31 `brain/` directories with
+  transcripts, plus the implicit file, two logs and updater lock. Any
+  removal beyond agy's cleanup command belongs to the owner.
+- Independent critique, owner acceptance, push and the Build PR belong to
+  the orchestrator. The PR must carry assignee `faelplg`, exactly one type
+  label (`docs`) and `Closes #82`. The living-page follow-up issue remains
+  for the orchestrator under section 6; no re-probe issue is requested.
+
+### Learn Back candidate
+
+The parent event alone does not establish a subagent's effective model.
+TC-0008.1's transcript fields distinguish tier resolution from the adapter's
+full-ID mapping. The finding is recorded here and in the scoped adapter
+README and ADR amendment; no additional shared-process change is proposed.
+
+### Provenance
+
+- Build TC-0008.2: role `radiant-dev`; capability `standard`; harness
+  `codex`; full model ID `gpt-6.1-sol`, confirmed from this session's local
+  `turn_context.model`; state `DONE`. Dispatch identifier: not supplied.
+  Usage metric: absent from the Build return; the active round has not yet
+  emitted its final token and duration counters.
+- TC-0008.1: supplied orchestrator probe record above; not rerun by Build.
+- TC-0008.3 independent critique: pending. The orchestrator records role,
+  capability, harness, full model ID, command and verdict after that round.
 
 # 17. Completion rule
 
