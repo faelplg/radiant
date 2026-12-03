@@ -23,14 +23,26 @@ class RoutingFixture(unittest.TestCase):
         self.adapters = load_adapters(SOURCE, load_requirements(
             SOURCE / "skills/radiant-delegation/requirements.json"))
 
-    def assertTable(self, view):
-        # Every row of contract section 11, without copying model IDs.
-        rows = [("build", "codex", None, "medium", None),
-                ("bug-fix", "codex", None, "high", None),
-                ("frontend", "claude-code", "deep", "medium", None),
-                ("plans-and-contracts", "claude-code", "deep", "high", None),
-                ("independent-critique", "claude-code", "deep", "high", "human"),
-                (None, "codex", None, "medium", None)]
+    baseline_rows = [("build", "codex", None, "medium", None),
+                     ("bug-fix", "codex", None, "high", None),
+                     ("frontend", "claude-code", "deep", "medium", None),
+                     ("plans-and-contracts", "claude-code", "deep", "high", None),
+                     ("independent-critique", "claude-code", "deep", "high", "human"),
+                     (None, "codex", None, "medium", None)]
+    example_rows = [("build", "codex", None, "medium", None),
+                    ("bug-fix", "codex", None, "high", None),
+                    ("frontend", "claude-code", "deep", "medium", None),
+                    ("plans-and-contracts", "claude-code", "deep", "high", None),
+                    ("independent-critique", "agy-claude", "deep", None, "human"),
+                    ("docs-only", "agy", None, None, None),
+                    ("large-refactor", "agy-orchestrator", "deep", None, None),
+                    ("second-opinion", "agy", "deep", None, None),
+                    (None, "codex", None, "medium", None)]
+
+    def assertTable(self, view, rows):
+        # Each table owns its expected rows; models come only from the adapters.
+        self.assertEqual([rule["id"] for rule in view["rules"]],
+                         [row[0] for row in rows if row[0] is not None])
         for rule, harness, own_capability, effort, approval in rows:
             for floor in CAPABILITIES:
                 capability = own_capability or floor
@@ -49,12 +61,12 @@ class RoutingFixture(unittest.TestCase):
 
 class GoldenTableTests(RoutingFixture):
     def test_schema1_golden_table(self):
-        self.assertTable(json.loads(BASELINE.read_text(encoding="utf-8")))
+        self.assertTable(json.loads(BASELINE.read_text(encoding="utf-8")), self.baseline_rows)
 
     def test_schema2_golden_table(self):
         data = json.loads(EXAMPLE.read_text())
         self.assertEqual(data["schema"], 2)
-        self.assertTable(fold(data))
+        self.assertTable(fold(data), self.example_rows)
 
     def command_view(self, path):
         result = subprocess.run([sys.executable, str(SOURCE / "validators/check_dispatch.py"),
@@ -63,18 +75,20 @@ class GoldenTableTests(RoutingFixture):
         return json.loads(result.stdout)
 
     def test_schema1_command_golden_table(self):
-        self.assertTable(self.command_view(BASELINE))
+        self.assertTable(self.command_view(BASELINE), self.baseline_rows)
 
     def test_schema2_command_golden_table(self):
         view = self.command_view(EXAMPLE)
         self.assertEqual(view["schema"], 2)
-        self.assertTable(view)
+        self.assertTable(view, self.example_rows)
 
     def test_fold_matches_baseline_except_schema_and_why(self):
         baseline = json.loads(BASELINE.read_text())
         actual = fold(json.loads(EXAMPLE.read_text()))
+        preserved = {rule["id"] for rule in baseline["rules"]} - {"independent-critique"}
         for view in (baseline, actual):
             del view["schema"]
+            view["rules"] = [rule for rule in view["rules"] if rule["id"] in preserved]
             for rule in view["rules"]:
                 rule.pop("why", None)
         self.assertEqual(actual, baseline)
