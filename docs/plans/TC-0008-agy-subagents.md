@@ -4,7 +4,7 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #82`\
-**Status:** `VERIFY` - Build DONE; independent critique and owner acceptance pending\
+**Status:** `VERIFY` - Build DONE; independent critique recorded; owner acceptance pending\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - outcome 1 of section 5 adds the first agent template and subagent object for a shared-CLI adapter, files users load into every `agy` session, and its probe may write the owner's global `agy` configuration under question 1 (B); outcome 2, the one the planning probes point to, changes documentation only\
 **Capability:** `default`\
@@ -972,7 +972,7 @@ The task can only be declared `DONE` when:
 - [x] the `codex` and `claude-code` renders and the global block are byte for byte the entry commit's (issue #82);
 - [x] the model-ID scan of section 11 finds nothing outside its exclusions;
 - [x] no write to the owner's `agy` configuration happened beyond what question 1 authorized, shown by the configuration snapshots of section 11 (type, mode, link target and sha256 of `~/.gemini/GEMINI.md`, every path under `~/.gemini/config/` and `~/.gemini/antigravity-cli/settings.json`);
-- [ ] all applicable checks in section 11 pass;
+- [x] all applicable checks in section 11 pass;
 - [x] there was no change outside the Allowed scope of the recorded outcome;
 - [x] relevant limitations are recorded;
 - [x] the final evidence was read, not just presumed from the exit code.
@@ -1070,7 +1070,8 @@ Raw evidence, kept outside the repository: /tmp/tecbot-wave1/tc0008-run/ (probe-
 #### Footprint
 
 - Configuration snapshot (type, mode, link target, sha256 of `~/.gemini/GEMINI.md`, every path under `~/.gemini/config/`, `~/.gemini/antigravity-cli/settings.json`): 95 lines before; `diff` of before against after the three runs, after run 2, after the optional runs and after cleanup: all empty. The footprint check passes. No `agy plugin install/uninstall/enable/disable` ran.
-- State listing (`find ~/.gemini/antigravity-cli -mindepth 1 -maxdepth 2`): 458 paths before. `comm -13` after the runs: new `brain/` directories for 17 conversations (7 from runs 1, 2 and the tier run; 10 from the optional runs), new `conversations/*.db|.pb`, `presence/*.lock`, `implicit/0ef22a3b-42fa-405a-a055-73b4f6046325.pb`, `log/cli-20261203_192219.log`, `log/cli-20261203_192913.log` and `updater/update.lock`.
+- State listing (`find ~/.gemini/antigravity-cli -mindepth 1 -maxdepth 2`): 458 paths before. The runs created `brain/` directories for 17 conversations (7 from runs 1, 2 and the tier run; 10 from the optional runs), transient `conversations/*.db|.pb` and `presence/*.lock` files, `implicit/0ef22a3b-42fa-405a-a055-73b4f6046325.pb`, `log/cli-20261203_192219.log` and `log/cli-20261203_192913.log`. After cleanup, the true set difference of the before and final listings contains 20 new paths: the 17 `brain/` directories, the implicit file and the two log files. New paths are found by a set difference of the two listings, because `comm` needs listings sorted under one collation. The earlier `comm -13` used different collations and spuriously included `updater/update.lock`, which already existed before the probes.
+- Later configuration change, outside TC-0008: at 19:41:57 BRT (22:41:57 UTC) on 2026-12-03, another agy session on the machine added one `trustedWorkspaces` entry to `~/.gemini/antigravity-cli/settings.json` for an unrelated worktree (`.../radiant/.claude/worktrees/adr-0003-routing-ownership`). Its size changed from 3070 to 3168 bytes and its sha256 from `3cf66053d28eccbfda0f749440facd3a5b529bdddec79a139b39cb566228c5f5` to `bdf09a942c49efc2b1eb2e3344c10a06bfa2c76b2aad574757ff447ee1d66d2a`. The TC-0008.1 configuration snapshot diffs, taken at 19:22-19:31 BRT and again after cleanup, were empty. The critique session used session-only `--settings` trust and did not write that file.
 - Conversation IDs created by the activation probes (17):
   6328afd9-17f9-4a4e-81ab-b01f726e32cf, 36f8df8a-1811-4a64-ad8b-a5e488b1411c, 9934bb06-499b-4e0f-8ffe-d2e18b72568b,
   1692140e-6224-436e-9cd7-f8a9d7232407, dc921b84-749b-4660-88a1-4d8db76ebce4, 1c82cd45-1d2c-4a47-9c2c-4fb8c2ba410e, 090d5607-b737-4fe7-8218-3c7ace0406ab,
@@ -1080,14 +1081,14 @@ Raw evidence, kept outside the repository: /tmp/tecbot-wave1/tc0008-run/ (probe-
 #### Cleanup (owner decision 7 (A))
 
 - `agy conversations clean --dry-run` then `--yes` with exactly the 14 section 3 IDs plus the 7 IDs of runs 1 and 2 and the tier run (21 IDs, `--dry-run` matched 11 main conversations and 10 subagents, 11.4 MB; `--yes`: "Deleted 21 conversation(s), reclaimed 11.4 MB"), then the same with the 10 IDs of the optional runs (2 main, 8 subagents, 6.0 MB; "Deleted 10 conversation(s)"). Total 31 conversations deleted by exact ID. Never `--older-than`, `--min-size` or `--keep-recent`.
-- What remained, for those 31 IDs: no `conversations/<id>.*` file and no `presence/<id>.lock` remain; the 31 `brain/<id>/` directories (with their transcripts) remain, because `agy conversations clean` does not remove them; the `implicit/` file, the two `log/` files and `updater/update.lock` also remain. Nothing was removed by `rm`. Removing the `brain/` directories, which would need a plain delete outside the `agy` command, is left to the owner.
+- What remained, for those 31 IDs: no `conversations/<id>.*` file and no `presence/<id>.lock` remain; the 31 `brain/<id>/` directories (with their transcripts) remain, because `agy conversations clean` does not remove them; the `implicit/` file, the two `log/` files also remain. Nothing was removed by `rm`. Removing the `brain/` directories, which would need a plain delete outside the `agy` command, is left to the owner.
 
 ### Status
 
 `DONE` for the TC-0008.2 Build, outcome 2. Contract status is `VERIFY`:
-TC-0008.3 independent critique and the owner's acceptance remain pending.
-The section 12 all-checks criterion remains unchecked because section 11
-also requires that independent critique. Outcome 1 requirements do not apply.
+TC-0008.3 round 1 is complete; its one minor finding is corrected in this
+fix round and verified by the orchestrator. The owner's acceptance remains
+pending. Outcome 1 requirements do not apply.
 
 ### Changed
 
@@ -1164,8 +1165,9 @@ Exit 1 with empty stdout and stderr: no hits, including in the README and
 ADR-0005. No IDs were copied into either document.
 
 Readback reopened all three changed files. A Python byte/text comparison
-confirmed that the probe record is the supplied `probe-facts.md` verbatim
-except for heading levels, that section 3 stays identical to the entry
+confirmed at the initial Build that the probe record matched the supplied
+`probe-facts.md` except for heading levels (the state-listing correction and
+later configuration change are recorded in this fix round), that section 3 stays identical to the entry
 commit, that README content outside Subagents stays identical (including
 Undo), and that ADR content before Amendments stays identical. The README
 and amendment claims were compared with that supplied record: workspace and
@@ -1190,10 +1192,10 @@ and do not apply. Applied `skills/radiant-cycle/SKILL.md` v0.1.6 and
 - Whether `tools` restricts a subagent is unverified; outcome 2 needs no
   tools enforcement probe or template.
 - The supplied cleanup record leaves all 31 `brain/` directories with
-  transcripts, plus the implicit file, two logs and updater lock. Any
+  transcripts, plus the implicit file and two logs. Any
   removal beyond agy's cleanup command belongs to the owner.
-- Independent critique, owner acceptance, push and the Build PR belong to
-  the orchestrator. The PR must carry assignee `faelplg`, exactly one type
+- Independent critique round 1 is recorded below. Owner acceptance, push
+  and the Build PR remain with the orchestrator. The PR must carry assignee `faelplg`, exactly one type
   label (`docs`) and `Closes #82`. The living-page follow-up issue remains
   for the orchestrator under section 6; no re-probe issue is requested.
 
@@ -1212,8 +1214,43 @@ README and ADR amendment; no additional shared-process change is proposed.
   Usage metric: absent from the Build return; the active round has not yet
   emitted its final token and duration counters.
 - TC-0008.1: supplied orchestrator probe record above; not rerun by Build.
-- TC-0008.3 independent critique: pending. The orchestrator records role,
-  capability, harness, full model ID, command and verdict after that round.
+- TC-0008.3 independent critique, round 1: done on 2026-12-03 around
+  19:40-19:50 BRT; role `radiant-verifier`; capability `deep`; harness `agy`;
+  full model ID `gemini-4-neon-high`, confirmed in its transcript. Command:
+  `agy --model gemini-4-neon-high --mode plan --settings <session-only trust file>`.
+  Launched by the orchestrator in the Build worktree, read-only; brief at
+  `/tmp/tecbot-wave1/tc0008-run/crit-brief.md`. Verdict: `PASS WITH FIXES`,
+  with one minor finding (the updater lock), fixed in this commit. Every
+  other check of the brief passed: outcome re-derived as 2, 15+ record facts
+  matched raw evidence, README and ADR claims confirmed, scope, activation,
+  gates, byte comparison, repository rules, HOLD and FAIL. No second round
+  ran because the one finding was minor and verified by the orchestrator.
+  This is the orchestrator's supplied critique record, not a Build verdict.
+
+
+### Fix round 1
+
+The orchestrator verified the independent critique's minor state-listing
+finding by a set difference of the before and final listings. This commit
+corrects that record and the cleanup limitations, records the unrelated
+later settings change and records TC-0008.3 round 1. Cleanup counts and the
+selected outcome remain unchanged. Only this contract changes.
+
+Verification commands for this fix round:
+
+```text
+PYTHONDONTWRITEBYTECODE=1 python3 validators/check_repository.py
+python3 validators/check_contract.py docs/plans/TC-0008-agy-subagents.md
+python3 validators/check_dispatch.py units docs/plans/TC-0008-agy-subagents.md
+ git --no-pager diff --check
+ git --no-pager diff --cached --check
+ git --no-pager diff --name-only 7097ed5..HEAD
+ git --no-pager status --porcelain
+```
+
+All validators and whitespace checks exit 0. The entry-to-HEAD diff retains
+only the three outcome 2 paths. Final status is checked after committing;
+the Build return records the commit hash and clean-worktree result.
 
 # 17. Completion rule
 
