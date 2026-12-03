@@ -72,8 +72,10 @@ def validate_provides(data, requirements, adapter=None):
                         errors.append("subagents.template must be a file within the adapter")
             if "extension" in subagents:
                 extension = subagents["extension"]
-                if not isinstance(extension, str) or not extension.startswith("."):
-                    errors.append("subagents.extension must start with '.'")
+                if (not isinstance(extension, str)
+                        or not re.fullmatch(r"(?:\.[A-Za-z0-9][A-Za-z0-9_-]*)+", extension)):
+                    errors.append("subagents.extension must contain suffix segments starting with '.' "
+                                  "and an alphanumeric character, followed by alphanumerics, '_' or '-'")
             if "read_access" in subagents and not isinstance(subagents["read_access"], str):
                 errors.append("subagents.read_access must be text")
     return errors

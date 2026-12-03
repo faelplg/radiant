@@ -109,6 +109,21 @@ class ProvidesTests(unittest.TestCase):
                 self.assertInvalid(dict(self.valid, subagents={
                     "template": template, "extension": ".fixture", "read_access": "read"}), "template")
 
+    def test_subagent_extension_rejects_paths_and_dot_segments(self):
+        for extension in (".//../../outside", "../x", ".foo/bar", r".\..\x",
+                          ".", "..", ".foo..bar", ".foo\\bar", ".md."):
+            with self.subTest(extension=extension):
+                self.assertInvalid(dict(self.valid, subagents={
+                    "template": "profile.txt", "extension": extension,
+                    "read_access": "read"}), "subagents.extension")
+
+    def test_subagent_extension_accepts_simple_and_compound_suffixes(self):
+        for extension in (".md", ".toml", ".prompt.md"):
+            with self.subTest(extension=extension):
+                self.assertEqual(self.errors(dict(self.valid, subagents={
+                    "template": "profile.txt", "extension": extension,
+                    "read_access": "read"})), [])
+
 
 VALID = {"units": [
     {"id": "TC-0025.1", "role": "radiant-dev", "requires": [],

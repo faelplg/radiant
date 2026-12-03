@@ -2,6 +2,7 @@
 
 import json
 from pathlib import Path
+import runpy
 import shutil
 import subprocess
 import sys
@@ -329,6 +330,27 @@ with patch.object(Path, "read_text", read):
         self.assertNotEqual(result.returncode, 0)
         self.assertFalse((self.project / "agents").exists())
 
+    def test_agents_dir_refuses_escape_even_if_rendering_returns_unsafe_names(self):
+        target = self.project / "agents"
+        script = """
+import runpy
+import sys
+namespace = runpy.run_path(sys.argv[1])
+main = namespace["main"]
+main.__globals__["render_agents"] = lambda *args: {
+    "safe.txt": "safe", "../outside.txt": "escape"}
+sys.argv = [sys.argv[1], "--adapter", "codex", "--agents-dir", sys.argv[2]]
+main()
+"""
+        result = run(sys.executable, "-c", script,
+                     str(self.root / "adapters/render_bootstrap.py"), str(target))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        self.assertIn("outside agents directory", result.stderr)
+        self.assertNotIn("Traceback", result.stderr)
+        self.assertEqual(result.stdout, "")
+        self.assertFalse(target.exists())
+        self.assertFalse((self.project / "outside.txt").exists())
+
     def test_agents_render_one_file_per_profile(self):
         agents = json.loads((self.root / "skills/radiant-delegation/agents.json").read_text())["agents"]
         skill = str(self.root / "skills/radiant-delegation/SKILL.md")
@@ -395,6 +417,44 @@ with patch.object(Path, "read_text", read):
             self.render("--adapter", "claude-code", "--agents-dir", str(target)).returncode, 0)
         self.assertFalse((self.project / "elsewhere.md").exists())
         self.assertEqual([p.name for p in target.iterdir()], ["radiant-grill.md"])
+
+
+class WriteExclusiveTests(unittest.TestCase):
+    def test_write_exclusive_refuses_destination_equal_to_agents_directory(self):
+        write = runpy.run_path(str(SOURCE / "adapters/render_bootstrap.py"))["write_exclusive"]
+        with tempfile.TemporaryDirectory(prefix="radiant-write-test-") as folder:
+            root = Path(folder)
+            target = root / "agents"
+            with self.assertRaisesRegex(ValueError, "agents directory"):
+                write({target / "safe.txt": "safe", target: "invalid"}, directory=target)
+            self.assertEqual(list(root.iterdir()), [])
+
+    def test_write_exclusive_checks_all_resolved_targets_before_writing(self):
+        write = runpy.run_path(str(SOURCE / "adapters/render_bootstrap.py"))["write_exclusive"]
+        with tempfile.TemporaryDirectory(prefix="radiant-write-test-") as folder:
+            root = Path(folder)
+            for escape in (root / "agents/../outside.txt", root / "agents-sibling/outside.txt"):
+                with self.subTest(escape=escape):
+                    target = root / "agents"
+                    with self.assertRaisesRegex(ValueError, "outside agents directory"):
+                        write({target / "safe.txt": "safe", escape: "escape"}, directory=target)
+                    self.assertFalse(target.exists())
+                    self.assertEqual(list(root.iterdir()), [])
+
+    def test_write_exclusive_refuses_escape_through_symlinked_parent(self):
+        write = runpy.run_path(str(SOURCE / "adapters/render_bootstrap.py"))["write_exclusive"]
+        with tempfile.TemporaryDirectory(prefix="radiant-write-test-") as folder:
+            root = Path(folder)
+            target, outside = root / "agents", root / "outside"
+            target.mkdir()
+            outside.mkdir()
+            (target / "link").symlink_to(outside, target_is_directory=True)
+            with self.assertRaisesRegex(ValueError, "outside agents directory"):
+                write({target / "safe.txt": "safe", target / "link/escape.txt": "escape"},
+                      directory=target)
+            self.assertEqual([path.name for path in target.iterdir()], ["link"])
+            self.assertEqual(list(outside.iterdir()), [])
+
 
 if __name__ == "__main__":
     unittest.main()

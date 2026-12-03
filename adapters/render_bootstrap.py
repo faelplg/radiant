@@ -61,8 +61,14 @@ def render_agents(root: Path, adapter: str) -> dict:
     return files
 
 
-def write_exclusive(files: dict) -> None:
-    """Refuse before writing anything if any destination exists or is a link."""
+def write_exclusive(files: dict, directory: Path = None) -> None:
+    """Refuse all writes if a destination escapes the directory, exists or is a link."""
+    if directory is not None:
+        boundary = directory.resolve()
+        for path in files:
+            resolved = path.resolve()
+            if resolved == boundary or not resolved.is_relative_to(boundary):
+                raise ValueError(f"{path} is outside agents directory {directory}")
     taken = [path for path in files if path.exists() or path.is_symlink()]
     if taken:
         raise FileExistsError(", ".join(str(path) for path in taken))
@@ -93,13 +99,14 @@ def main():
             if args.agents_dir.is_symlink():
                 raise FileExistsError(f"{args.agents_dir} is a link")
             agents = render_agents(root, args.adapter)
-            write_exclusive({args.agents_dir / name: text for name, text in agents.items()})
+            write_exclusive({args.agents_dir / name: text for name, text in agents.items()},
+                            directory=args.agents_dir)
             print("\n".join(str(args.agents_dir / name) for name in sorted(agents)))
         elif args.output is not None:
             write_exclusive({args.output: render_global(root)})
         else:
             print(render_global(root), end="")
-    except OSError as error:
+    except (OSError, ValueError) as error:
         parser.exit(1, f"Could not create the destination without overwriting: {error}\n")
 
 

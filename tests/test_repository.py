@@ -288,6 +288,19 @@ print(json.dumps(resolve(view, "fixture", "light", [], adapters)))
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn("invalid choice", result.stderr)
 
+    def test_malicious_extension_is_refused_before_rendering(self):
+        self.facts["subagents"]["extension"] = ".//../../outside"
+        self.save_facts()
+        target = self.root / "rendered"
+        for result in (self.check(), self.render("--agents-dir", str(target))):
+            with self.subTest(command=result.args):
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("adapters/fixture-harness/provides.json", result.stderr)
+                self.assertIn("subagents.extension", result.stderr)
+                self.assertEqual(result.stdout, "")
+        self.assertFalse(target.exists())
+        self.assertFalse((self.root / "outside").exists())
+
     def test_global_block_integration_supports_null_subagents(self):
         from test_integration import IntegrationTests
         self.facts["subagents"] = None
