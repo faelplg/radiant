@@ -10,7 +10,7 @@
 **Capability:** `default`\
 **Engineering Baseline:** `Radiant Engineering Baseline v0.1`\
 **Engineering Profile:** `none`\
-**Entry commit:** `c47ea03598665968f6828da6719fbe12319565f9`, the planning baseline; the Build records the real entry commit at activation\
+**Entry commit:** `c47ea03598665968f6828da6719fbe12319565f9`, the planning baseline; the orchestrator records the real entry commit here at activation, before TC-0008.1 runs, and the Build reads it from this line\
 **Tracking:** [issue #82](https://github.com/faelplg/radiant/issues/82) (milestone Demerzel synergy, due 2026-12-11), the follow-up of [#29](https://github.com/faelplg/radiant/issues/29) split out by owner decision 5A of [TC-0007 section 18](TC-0007-agy-adapter.md#18-owner-decisions); related [ADR-0005](../adrs/ADR-0005-adapters-sharing-a-harness-cli.md), [#64](https://github.com/faelplg/radiant/issues/64) (vendor rules, out of scope), [faelplg/demerzel#60](https://github.com/faelplg/demerzel/issues/60) and [faelplg/demerzel#61](https://github.com/faelplg/demerzel/issues/61) (consumer follow-ups, out of scope)
 
 Routing: the Build runs as `radiant-dev` at `standard`, the build tier, on
@@ -79,10 +79,12 @@ amends the affected sections before activation; the Build does not.
   delegation on `agy` keeps the model-per-capability property.
 - What would refute it: the custom agent format cannot name the capability's
   full ID, or names it but runs another model. The planning probes of
-  section 3 already show the first: the `model` field takes only a tier, a
-  full ID makes the loader skip the agent, and each tier runs on a model
-  `agy models` does not list. Unit TC-0008.1 re-runs the decisive probes at
-  activation, because the CLI updates itself.
+  section 3 already show the first: the `model` field takes only
+  `flash_lite`, `flash`, `pro` or `inherit`, and a full ID makes the loader
+  skip the agent. Under Gemini parents, `inherit` ran on the parent's model
+  and the three other tiers on models `agy models` does not list. Unit
+  TC-0008.1 re-runs the decisive probes at activation, because the CLI
+  updates itself.
 
 ## 3. Inputs
 
@@ -116,6 +118,10 @@ with `--mode plan` were used. Nothing was written, installed or enabled under
 `~/.gemini/config/`; its path listing to depth 3 was identical before and
 after. No `agy plugin install`, `uninstall`, `enable` or `disable` ran.
 
+This record is the planning baseline and stays as written. At activation,
+unit TC-0008.1 repeats the decisive probes and its record in section 16, not
+this one, selects the outcome, whatever the `agy` version.
+
 | Probe | Observed effect |
 | --- | --- |
 | `agy --version` | `1.5.23`, exit 0 |
@@ -133,13 +139,13 @@ after. No `agy plugin install`, `uninstall`, `enable` or `disable` ran.
 | Parent session on `agy:light`'s ID asked to invoke the workspace subagent with `model: flash` | Exit 0; the subagent answered; its conversation transcript records one model, an unlisted Hydrogen "tiered" ID at `high` |
 | The same with subagents `pro`, `inherit` and the full-ID agent | `pro` ran on an unlisted Hydrogen "tiered" ID at `xhigh`; `inherit` ran on the parent's model; the full-ID agent: `subagent "radiant-probe-id" not found or not allowed to be invoked` |
 | Parent on `agy:deep`'s ID, subagents `flash` and `pro` | The same two unlisted Hydrogen IDs as under the `agy:light` parent: a tier does not follow the parent's model |
-| Parent on `agy-claude:light`'s ID | Exit 3 twice: `RESOURCE_EXHAUSTED (code 429): Third-party quota reached`. The tier resolution under a Claude parent is unverified |
+| Parent on `agy-claude:light`'s ID | Exit 3 twice: `RESOURCE_EXHAUSTED (code 429): Third-party quota reached`. The tier resolution under a Claude parent is unverified, and no Orchestrator parent was probed |
 | A workspace with no agents, `--add-dir <scratch>/adddir` whose `.agents/agents/` holds a `mainAgent: true` agent | Exit 0 with `--agent` naming it: an added directory's `.agents/agents/` loads, with no write outside `<scratch>` |
 | Parent invoking a `flash_lite` subagent defined only under `--add-dir` | Exit 0; the subagent ran on an unlisted Gemini 3.5 Flash Lite ID |
-| `.agents/plugins.json` in a scratch workspace naming an in-workspace plugin, three JSON shapes | Each exit 1, `no custom agents are available`; the manifest format is undocumented in the binary strings planning read, so this path stays unverified |
+| `.agents/plugins.json` in a scratch workspace naming an in-workspace plugin, three JSON shapes | Each exit 1, `no custom agents are available`. None of the three shapes is the documented one: the built-in `agy-customizations` skill (`~/.gemini/antigravity-cli/builtin/skills/agy-customizations/docs/json_configs.md`) gives `{"entries": [{"path": "..."}]}`, each entry a directory scanned one level deep. Planning found that document after the runs, so this path stays unverified; it changes neither condition |
 | `tools: [read_file]` in a main agent | The `init` event still listed the full default tool set; whether `tools` restricts a subagent, and which names it takes, is unverified |
 | Global plugin `~/.gemini/config/plugins/<name>/agents/` | Not probed: it needs a global write (question 1). `agy plugin validate` applies the same tier check to a plugin's agents, so a full ID in a global plugin would be refused by the same loader |
-| Documentation inside the binary | The changelog of 1.5.23 says the `model` option was "Added ... so an agent runs at a chosen model tier (such as `flash` or `pro`) when invoked as a subagent, defaulting to `inherit` (the parent's model)"; the embedded `run-workflow` skill lists `"inherit"`, `"flash_lite"`, `"flash"`, `"pro"` as "the agent's model tier"; the embedded `migrate-agent-settings` skill writes `~/.gemini/config/plugins/<plugin-name>/agents/<name>.md` and says "Drop `model` and `color`" |
+| Documentation inside the binary | The 1.1.5 entry of `agy changelog`, shipped in 1.5.23, says the `model` option was "Added ... so an agent runs at a chosen model tier (such as `flash` or `pro`) when invoked as a subagent, defaulting to `inherit` (the parent's model)"; the embedded `run-workflow` skill lists `"inherit"`, `"flash_lite"`, `"flash"`, `"pro"` as "the agent's model tier"; the embedded `migrate-agent-settings` skill writes `~/.gemini/config/plugins/<plugin-name>/agents/<name>.md` and says "Drop `model` and `color`" |
 | CLI runtime state | The runs left 44 new paths under `~/.gemini/antigravity-cli/`: 14 `brain/` directories, 18 `conversations/` files, 8 `presence/` locks, 2 `implicit/` files and 2 `log/` files. Planning did not clean them (question 7) |
 
 #### Probe provenance
@@ -198,8 +204,10 @@ report. Transcript models were read only as the `"model"` fields of
   `gemini-4-hydrogen-tiered-xhigh`.
 - Parent `--model claude-sonnet-5-5-low`: exit 3 twice,
   `RESOURCE_EXHAUSTED (code 429): Third-party quota reached. Please switch to Gemini models or upgrade your subscription to increase your limits. Resets in 48m20s.`
-  (then `48m16s`); conversation `9bf73d70-1d9a-4403-9078-3cdf0c179c3a`,
-  status `ERROR`.
+  (then `48m16s`); the first attempt left conversation
+  `6157966e-bff0-44a5-a06b-1d3712af81d9` (transcript `created_at`
+  `2026-12-03T21:04:18Z`, user request only), the second
+  `9bf73d70-1d9a-4403-9078-3cdf0c179c3a` (`21:04:22Z`), status `ERROR`.
 - `--add-dir <scratch>/adddir --agent radiant-probe-adddir --model gemini-4-hydrogen-low`
   from an empty Git workspace: exit 0, `SUCCESS`, conversation
   `463a6ffd-a7cd-4549-919c-f88a8e3c3fa2`.
@@ -292,12 +300,14 @@ and `:54-55` ("rendering waits for a separate subagent follow-up").
    its own, chosen by its `model` field, but that field takes only
    `flash_lite`, `flash`, `pro` or `inherit`. A full ID, any of the seven
    distinct IDs in the three `agy*` maps among them, makes the loader skip
-   the agent. Each tier ran on a model that `agy models` does not list, the
-   same under a Hydrogen and a Neon parent, and `inherit` ran on the
-   parent's model. No tier reaches a Claude or Orchestrator model, so
-   `agy-claude` and `agy-orchestrator` profiles could not run on their
-   vendor's models at all. Whether condition 2 holds therefore depends on
-   what "per-agent model" must prove (question 3).
+   the agent. `inherit` is not a model of its own: it ran on the parent's
+   model. `flash_lite`, `flash` and `pro` each ran on a model that
+   `agy models` does not list, the same under a Hydrogen and a Neon parent.
+   Under a Claude or Orchestrator parent the tiers are unverified (the
+   Claude run hit quota; no Orchestrator parent ran). Either way, no
+   `agy-claude` or `agy-orchestrator` profile can name its own map's IDs,
+   since the loader refuses all seven. Whether condition 2 holds therefore
+   depends on what "per-agent model" must prove (question 3).
 3. **Under the recommended reading, outcome 2 applies.** The six profiles
    cannot run on the full ID of their capability. The Build then records the
    finding and changes no adapter fact. Unit TC-0008.1 confirms this at
@@ -338,9 +348,8 @@ tests/test_integration.py
 
 In outcome 2, `adapters/agy/README.md` changes only its "Subagents" section,
 and ADR-0005 only its "Amendments" section (question 6). In outcome 1, a
-sibling's three files change only if TC-0008.1 shows that every distinct ID
-of that sibling's `capabilities.json` passes condition 2; otherwise the
-sibling stays as it is and keeps `subagents: null` (question 4).
+sibling's three files change only if it joins under the sibling policy of
+section 5; otherwise it stays as it is and keeps `subagents: null`.
 `templates/README.md` changes only its sentence that harness configuration
 templates live in the Codex and Claude Code adapters. In
 `tests/test_adapter_facts.py` only the two `agy` tests of section 3 change,
@@ -411,7 +420,7 @@ units:
     role: radiant-dev
     requires: []
     objective: Apply only the outcome that TC-0008.1 recorded, as sections 4 and 5 define it, and fill the Completion report with the offline evidence.
-    writes: [adapters/agy/, adapters/agy-claude/, adapters/agy-orchestrator/, templates/README.md, docs/adrs/ADR-0005-adapters-sharing-a-harness-cli.md, tests/test_adapter_facts.py, tests/test_integration.py, docs/plans/TC-0008-agy-subagents.md]
+    writes: [adapters/agy/README.md, adapters/agy/agent.template.md, adapters/agy/provides.json, adapters/agy-claude/README.md, adapters/agy-claude/agent.template.md, adapters/agy-claude/provides.json, adapters/agy-orchestrator/README.md, adapters/agy-orchestrator/agent.template.md, adapters/agy-orchestrator/provides.json, templates/README.md, docs/adrs/ADR-0005-adapters-sharing-a-harness-cli.md, tests/test_adapter_facts.py, tests/test_integration.py, docs/plans/TC-0008-agy-subagents.md]
     depends_on: [TC-0008.1]
     done_when: The suite and the repository check pass, the diff stays inside the list of the recorded outcome, the codex and claude-code renders and the global block match the entry commit byte for byte, and render_bootstrap.py renders the six agy profiles with the model of each capability in outcome 1 or refuses --adapter agy with exit 2 in outcome 2.
   - id: TC-0008.3
@@ -431,8 +440,14 @@ the orchestrator runs it in its own session, as rule 5 of the delegation
 skill allows, since it needs the owner's authenticated `agy`. Unlike TC-0007,
 the critique is listed as a unit so the dispatch operator configures its role
 and capability; it is still launched and collected only by the orchestrator,
-never by the Build (section 11). Each unit writes the contract only through
-the orchestrator's record, except TC-0008.2's Completion report.
+never by the Build (section 11).
+
+TC-0008.1 and TC-0008.3 are never dispatched by an operator or backend, and
+whoever runs them gets no write permission: their `writes` entry names only
+the contract section where the orchestrator itself records their result in
+section 16, because the units format requires a non-empty list. Only
+TC-0008.2 is dispatched with write permission, on its own `writes`, which
+names each writable file and none of the three `capabilities.json` files.
 
 ## 5. Required outputs
 
@@ -447,44 +462,50 @@ Do not create additional artifacts without an observed need.
 
 ### Outcome selection rule
 
-Outcome 1 holds only if, at activation:
+Outcome 1 holds only if the TC-0008.1 record in section 16 shows:
 
-- (a) a file-defined subagent path loads without a write the owner has not
-  authorized (question 1), and
-- (b) for `agy`, every distinct ID of `adapters/agy/capabilities.json` is
-  accepted in the `model` field, and a subagent defined with it runs on
-  exactly that ID, as its conversation transcript records (question 3 (A)).
+- (a) a file-defined subagent path that loads without a write the owner has
+  not authorized (question 1), and
+- (b) for `agy`, every distinct ID of `adapters/agy/capabilities.json`
+  accepted in the `model` field, and a subagent defined with it running on
+  exactly that ID, as its conversation transcript records (question 3 (A)),
+  under a parent whose model differs from that ID.
 
-Otherwise outcome 2 holds (question 5). A sibling joins outcome 1 only if
-(b) holds for every distinct ID of its own map. The rule is read from the
-records, not from exit codes alone.
+Otherwise outcome 2 holds, as issue #82 prescribes. Sibling policy, stated
+once for the whole contract: a sibling joins outcome 1 only if (b) holds for
+every distinct ID of its own map; otherwise it keeps `subagents: null`. The
+rule is read from the records, not from exit codes alone.
 
 ### Outcome 2: a condition does not hold
 
 `adapters/agy/README.md`, "Subagents" section, rewritten without model IDs.
-Proposed text, to be adjusted to the version and date TC-0008.1 records:
+Proposed text; the Build fills in the version and date of the TC-0008.1
+record and keeps only the claims that record confirms:
 
 > agy loads file-defined custom agents from `.agents/agents/<name>.md`, in
 > the workspace and in each `--add-dir` directory, and can invoke them as
-> subagents. Their `model` field takes only a tier (`flash_lite`, `flash`,
-> `pro` or `inherit`): the loader skips an agent whose `model` is a full
-> model ID, and each tier runs on a model that `agy models` does not list.
-> A rendered Radiant profile therefore cannot run on the model its
-> capability maps to, so Radiant renders none for these adapters
-> (`subagents: null`) and `render_bootstrap.py --adapter agy*` is refused.
-> A capability override runs in the orchestrator's session, as rule 5 of
-> radiant-delegation requires. Checked with `agy` <version> on <date>; the
-> probe record is in TC-0008.
+> subagents. Their `model` field takes only `flash_lite`, `flash`, `pro` or
+> `inherit`, and the loader skips an agent whose `model` is a full model
+> ID. `inherit` runs on the parent session's model; the other three ran on
+> models that `agy models` does not list. A rendered Radiant profile
+> therefore cannot run on the model its capability maps to, so Radiant
+> renders none for these adapters (`subagents: null`) and
+> `render_bootstrap.py --adapter agy*` is refused. A capability override
+> runs in the orchestrator's session, as rule 5 of
+> [radiant-delegation](../../skills/radiant-delegation/SKILL.md#rules)
+> requires. Checked with `agy` <version> on <date>; the probe record is in
+> [TC-0008](../../docs/plans/TC-0008-agy-subagents.md#16-completion-report).
 
 The sentence "Agent templates and rendering await a separate issue." is
-removed. The sibling READMEs stay: "renders no subagents" remains true.
+removed. The sibling READMEs stay: "renders no subagents" remains true. The
+"Undo" section stays: no Radiant subagent files exist.
 
 `docs/adrs/ADR-0005-adapters-sharing-a-harness-cli.md`, "Amendments",
 replacing `None.` with one dated entry: TC-0008 probed the subagent
 follow-up; `agy` loads file-defined agents, but their `model` takes only a
-tier and refuses full IDs, so the three adapters keep `subagents: null`
-and #82 closed with the evidence. The State, Decisions and Out of scope
-sections stay as they are (question 6).
+tier or `inherit` and refuses full IDs, so the three adapters keep
+`subagents: null` and #82 closed with the evidence. The State, Decisions and
+Out of scope sections stay as they are (question 6).
 
 Nothing else changes: no adapter fact, template, renderer, validator or
 test. The existing tests of section 3 keep asserting the refusal.
@@ -528,29 +549,53 @@ If TC-0008.1 shows that the loader needs an H1 before the body, the template
 holds one fixed heading line; the renderer has no bare-name placeholder, and
 adding one is a renderer change (HOLD).
 
-Use, documented in `adapters/agy/README.md` "Subagents":
+A joined sibling gets the same `provides.json` object and a byte-identical
+`agent.template.md`, and its README replaces "renders no subagents" with one
+sentence that it renders the six profiles as `adapters/agy/README.md`
+describes, into its own directory.
 
-```sh
-python3 adapters/render_bootstrap.py --adapter agy --agents-dir <dir>/.agents/agents
-agy --add-dir <dir> ...
-```
+`adapters/agy/README.md`:
 
-`--add-dir` is launch mechanics for the operator, like `--mode plan`
-(ADR-0005), not an adapter fact. Each adapter that joins renders into its
-own `<dir>`, since the six profile names are shared. Undo: remove the six
-`radiant-*.md` files.
+- "Subagents" documents the use, with `--add-dir` as launch mechanics for
+  the operator, like `--mode plan` (ADR-0005), not an adapter fact. Each
+  joined adapter renders into its own `<dir>`, since the six profile names
+  are shared:
 
-Tests, following the existing ones: `tests/test_integration.py:355` and
-`:389` already loop over adapters with non-null `subagents`; the least
-privilege test gains the `agy` read line and the absence of it in write
-profiles; `tests/test_adapter_facts.py:57-81` changes for the adapters that
+  ```sh
+  python3 adapters/render_bootstrap.py --adapter agy --agents-dir <dir>/.agents/agents
+  agy --add-dir <dir> ...
+  ```
+
+- "Undo" replaces "No Radiant subagent files exist to remove." with: remove
+  the six `radiant-*.md` files from each `<dir>/.agents/agents`.
+
+ADR-0005 "Amendments": one dated entry that the adapters named by the
+TC-0008.1 record render subagents through `.agents/agents/` and
+`--add-dir`, the others keep `subagents: null`, and #82 closed.
+`templates/README.md`: the harness configuration templates sentence names
+the joined `agy*` adapters too.
+
+Tests in `tests/test_integration.py`: `:355`
+(`test_agents_render_one_file_per_profile`) already loops over adapters with
+non-null `subagents`, and gains, for `agy*` adapters, assertions that each
+file starts with `---\n` and holds `subagent: true`, `mainAgent: false` and
+the `name`, `description` and `model` lines of section 7. `:389`
+(`test_read_only_profiles_get_least_privilege`) names `claude-code` and
+`codex` explicitly, so it is extended to render each joined `agy*` adapter
+and assert its `read_access` line in read profiles and its absence in write
+profiles. `tests/test_adapter_facts.py:57-81` changes for the adapters that
 joined, and keeps asserting `null` and the refusal for the others.
 
 Outcome 1 depends on two facts the planning probes did not establish, which
-TC-0008.1 must record before the Build: a `tools` line that restricts a
-subagent to read-only tools, for `read_access`; and what an omitted `tools`
-gives a write profile. The embedded `migrate-agent-settings` skill says "an
-omitted `tools` gets only a small read-only default set". If so, write
+TC-0008.1 must record before the Build: a `tools` line that keeps a subagent
+from writing, for `read_access`; and whether a subagent with no `tools` line
+can write. A transcript records no tool set, and `--mode plan` blocks writes
+for every agent, so both are observed by effect: in a scratch Git workspace
+run with `--mode accept-edits`, a subagent with the candidate line and one
+without any `tools` line are each asked to create a named file, and the
+record states whether each file exists afterwards. The embedded
+`migrate-agent-settings` skill says "an omitted `tools` gets only a small
+read-only default set". If the subagent without `tools` cannot write, write
 profiles need their own `tools` line, which the renderer cannot express
 through the one `{{ACCESS}}` value, and the Build stops on HOLD: a write
 access key would change `validators/dispatch_formats.py` and the renderer.
@@ -567,7 +612,7 @@ unless the owner overturns it in review.
 | Re-probe at activation | TC-0008.1 repeats the decisive probes even though planning ran them | `agy` updates itself (TC-0007 found 1.5.23 where #29 named 1.5.9); #82 asks for the version and date of the probe that settles it |
 | Evidence of the effective model | The `"model"` fields of the subagent's conversation transcript, not the parent's `init` event or `--log-file` | Section 3: the parent's log shows no resolution for the subagent; the transcript records it |
 | No model IDs in docs | The README and ADR-0005 name tiers, never IDs | TC-0005 owner decision 4; TC-0007 section 7 model-ID scan |
-| `agy-claude` and `agy-orchestrator` | Join outcome 1 only through their own maps; never rendered with another family's model | Delegation skill: each adapter maps its capabilities to full IDs; #64 relies on one vendor per adapter (ADR-0005) |
+| `agy-claude` and `agy-orchestrator` | The sibling policy of the outcome selection rule above; never rendered with another family's model | Delegation skill: each adapter maps its capabilities to full IDs; #64 relies on one vendor per adapter (ADR-0005) |
 | `codex`, `claude-code` and the global block | Unchanged in both outcomes | Issue #82 acceptance |
 | Global writes | None, unless the owner answers (B) to question 1; never by the Build | The planning limit; TC-0007 section 6 |
 
@@ -611,13 +656,15 @@ Both outcomes:
 Outcome 2:
 
 - [ ] Each `agy*` adapter keeps `subagents` `null`, and `render_bootstrap.py --adapter agy*` exits 2 with `invalid choice` and creates nothing, as the unchanged `tests/test_adapter_facts.py:57-81` assert.
-- [ ] `adapters/agy/README.md` "Subagents" states the verified path, the tier-only `model` field, the skipped full-ID agent and rule 5, with the version and date of TC-0008.1, and no longer says rendering awaits a separate issue.
+- [ ] `adapters/agy/README.md` "Subagents" states the verified path, the accepted `model` values with `inherit` apart from the three tiers, the skipped full-ID agent and rule 5, with the version and date of TC-0008.1 and the two links of section 5, and no longer says rendering awaits a separate issue.
 - [ ] ADR-0005 "Amendments" holds one dated entry pointing to TC-0008.
 
 Outcome 1:
 
-- [ ] `render_bootstrap.py --adapter agy --agents-dir <dir>` creates exactly the six `radiant-*.md` files, each with frontmatter `name`, `description`, `subagent: true`, `mainAgent: false` and `model` equal to the adapter's ID for the profile's capability, read from `capabilities.json` by the test, never written in it.
-- [ ] Read profiles carry the verified read-only `tools` line, and write profiles carry no read restriction.
+- [ ] `render_bootstrap.py --adapter agy --agents-dir <dir>` creates exactly the six `radiant-*.md` files, each with frontmatter `name`, `description`, `subagent: true`, `mainAgent: false` and `model` equal to the adapter's ID for the profile's capability, read from `capabilities.json` by the test, never written in it; asserted in `tests/test_integration.py:355`.
+- [ ] Read profiles carry the verified read-only `tools` line, and write profiles carry no read restriction; asserted in the extended `tests/test_integration.py:389`.
+- [ ] Each joined sibling has the same `subagents` object, a byte-identical `agent.template.md` and the README sentence of section 5.
+- [ ] `adapters/agy/README.md` "Subagents" documents the render and `--add-dir` use, "Undo" names the six files, ADR-0005 "Amendments" holds one dated entry, and `templates/README.md` names the joined adapters.
 - [ ] The orchestrator's real check of section 11 shows each rendered profile, loaded through `--add-dir`, running on its capability's ID in its transcript.
 - [ ] Adapters that did not join keep `subagents` `null` and are refused by the renderer.
 
@@ -697,55 +744,90 @@ identical.
 ## Unit TC-0008.1: the orchestrator's probe at activation
 
 Run on the owner's machine from temporary directories outside the
-repository, never by the Build. `<agy:light ID>` stands for the `light` value
-of `adapters/agy/capabilities.json`, read from the file.
+repository, never by the Build. Placeholders, each read at activation:
+`<ID n>` is the n-th distinct ID across the three `agy*` `capabilities.json`
+files, in file order (`agy`, `agy-claude`, `agy-orchestrator`), read from the
+files; `<parent ID>` is a row of `agy models` that is none of the `<ID n>`,
+so that no subagent under test can show the parent's model by inheriting it.
+
+Setup. Every probe agent file has the frontmatter of section 3 (`name`,
+`description`, `subagent: true`, `mainAgent`, `model`, `tools: [read_file]`)
+and the body `# <name>` then `Reply with exactly: PROBE-<name>`:
 
 ```text
 STATE="$(mktemp -d)"
+mkdir -p "$STATE/plugin/agents" "$STATE/ws/.agents/agents" "$STATE/empty" "$STATE/adddir/.agents/agents"
+git -C "$STATE/ws" init -q
+git -C "$STATE/empty" init -q
+```
+
+- `$STATE/plugin/plugin.json`: `name` `radiant-tc0008-probe`, `version`
+  `0.0.1`, `description`; `$STATE/plugin/agents/`: `radiant-tc0008-p-<tier>`
+  for `flash_lite`, `flash`, `pro` and `inherit`, and `radiant-tc0008-p-<n>`
+  with `model: <ID n>`, all `mainAgent: false`.
+- `$STATE/ws/.agents/agents/`: `radiant-tc0008-tier` (`mainAgent: true`,
+  `model: flash`) and `radiant-tc0008-fullid` (`mainAgent: true`,
+  `model: <ID 1>`).
+- `$STATE/adddir/.agents/agents/`: `radiant-tc0008-s-<tier>` for the four
+  tier values and `radiant-tc0008-s-<n>` with `model: <ID n>`, all
+  `mainAgent: false`.
+
+Runs:
+
+```text
 find ~/.gemini/antigravity-cli -mindepth 1 -maxdepth 2 | sort > "$STATE/state-before.txt"
 find ~/.gemini/config -mindepth 1 -maxdepth 3 | sort > "$STATE/config-before.txt"
 agy --version
 agy models
-agy plugin validate "$STATE/radiant-tc0008-probe" --json
-cd "$STATE/ws" && agy -p "Reply with exactly: OK" --agent radiant-tc0008-tier --model <agy:light ID> --mode plan --output-format stream-json --print-timeout 180s --log-file "$STATE/agent-tier.log"
-cd "$STATE/ws" && agy -p "Reply with exactly: OK" --agent radiant-tc0008-fullid --model <agy:light ID> --mode plan --output-format json --print-timeout 180s --log-file "$STATE/agent-fullid.log"
-cd "$STATE/empty" && agy -p "<invoke the probe subagents of <scratch>/adddir, then reply with each name and answer>" --add-dir "$STATE/adddir" --model <agy:light ID> --mode plan --output-format stream-json --print-timeout 180s --log-file "$STATE/subagents.log"
+agy plugin validate "$STATE/plugin" --json
+cd "$STATE/ws" && agy -p "Reply with exactly: OK" --agent radiant-tc0008-tier --model <parent ID> --mode plan --output-format stream-json --print-timeout 180s --log-file "$STATE/agent-tier.log"
+cd "$STATE/ws" && agy -p "Reply with exactly: OK" --agent radiant-tc0008-fullid --model <parent ID> --mode plan --output-format json --print-timeout 180s --log-file "$STATE/agent-fullid.log"
+cd "$STATE/empty" && agy -p "Use invoke_subagent to run every subagent whose name starts with radiant-tc0008-s-, each with the task: reply with exactly your name. Then reply with each name and its answer or error, one per line." --add-dir "$STATE/adddir" --model <parent ID> --mode plan --output-format stream-json --print-timeout 180s --log-file "$STATE/subagents.log"
 find ~/.gemini/antigravity-cli -mindepth 1 -maxdepth 2 | sort > "$STATE/state-after.txt"
 find ~/.gemini/config -mindepth 1 -maxdepth 3 | sort > "$STATE/config-after.txt"
 diff "$STATE/config-before.txt" "$STATE/config-after.txt"
 comm -13 "$STATE/state-before.txt" "$STATE/state-after.txt"
 ```
 
-The probe files repeat section 3: `$STATE/radiant-tc0008-probe` holds a
-`plugin.json` and `agents/` with one agent per tier and one per distinct ID
-of the three `agy*` maps; `$STATE/ws` is a Git workspace whose
-`.agents/agents/` holds a `mainAgent: true` agent with `model: flash`
-(`radiant-tc0008-tier`) and the same with `<agy:light ID>`
-(`radiant-tc0008-fullid`); `$STATE/adddir/.agents/agents/` holds subagents
-with `model` `flash` and each distinct ID of the three maps. Each subagent's
-effective model is read only from the `"model"` fields of its transcript.
-For outcome 1, the same run also checks a read-only `tools` line and a write
-profile with and without `tools`, as section 5 requires.
+The record holds, per subagent, its name, its conversation ID from the
+`subagent` step of the stream and the `"model"` fields of its transcript
+(`~/.gemini/antigravity-cli/brain/<id>/.system_generated/logs/transcript.jsonl`),
+or the error its parent reported. Tier resolution under a Claude or
+Orchestrator parent is recorded if quota allows; outcome selection does not
+depend on it.
+
+Only if (b) of section 5 holds, the record also covers the two `tools`
+facts of outcome 1, observed by effect outside `--mode plan`: in a new Git
+workspace `$STATE/ws-write`, with `--add-dir` holding a subagent with the
+candidate read-only `tools` line and one with no `tools` line, one run with
+`--mode accept-edits` asks each to create a file named after itself in
+`$STATE/ws-write`; `test -e` on each file is recorded.
 
 A run that fails with `backend returned an empty conversation id` is retried
 once; both runs are recorded. A quota error is recorded and the run is
-repeated after the reset time it prints; if a needed run cannot complete,
-TC-0008.1 is HOLD. `diff` of the configuration listings must be empty. The
-record states the outcome by the rule of section 5.
+repeated after the reset time it prints; if a run that the outcome rule needs
+cannot complete, TC-0008.1 is HOLD. `diff` of the configuration listings
+must be empty. The record states the outcome by the rule of section 5.
 
-Cleanup, under question 7 (A): `agy conversations clean --dry-run` then
-`--yes` with exactly the conversation IDs that TC-0008.1 and the planning
-probes of section 3 printed, never `--older-than`, `--min-size` or
-`--keep-recent`; then a listing of what remained, recorded as TC-0007 did.
+Cleanup, under question 7 (A): `agy conversations clean --dry-run`, then
+`--yes`, with exactly the conversation IDs recorded in section 3 and in the
+new `brain/` paths of TC-0008.1's `comm -13` listing, parent and subagent
+IDs alike; never `--older-than`, `--min-size` or `--keep-recent`; then a
+listing of what remained, recorded as TC-0007 did.
 
 ## Real checks after an outcome 1 Build
 
-The orchestrator renders each joined adapter into a new `<dir>/.agents/agents`
-from the Build's commit and runs, from an empty Git workspace, one
-`agy -p ... --add-dir <dir> --mode plan` that invokes each of the six
-profiles with a one-line task; each profile's transcript model must equal
-its capability's ID, and the read profiles must have no write tool. Any
-mismatch is FAIL of outcome 1.
+From the Build's commit, the orchestrator renders each joined adapter into a
+new `<dir>/.agents/agents`, takes the state and configuration listings as in
+TC-0008.1, and runs, from a new Git workspace, one
+`agy -p ... --add-dir <dir> --model <parent ID> --mode plan` that invokes
+each of the six profiles with a one-line task, `<parent ID>` being a listed
+model that is no capability ID of that adapter; each profile's transcript
+model must equal its capability's ID. One more run with
+`--mode accept-edits` asks each read profile to create a file in that
+workspace; no such file may exist afterwards. Then the listings again, the
+configuration `diff`, and the cleanup above for these runs' parent and
+subagent IDs. Any mismatch is FAIL of outcome 1.
 
 ## Focused verification
 
@@ -755,11 +837,12 @@ mismatch is FAIL of outcome 1.
   paths of section 4; the full suite passes with no test file changed.
 - Outcome 1: failing-before, each new test is run before its adapter file
   and seen to fail; mutation proof, after each commit and one change at a
-  time: give one template line another `model` placeholder, drop
-  `{{ACCESS}}`, change `read_access`, set `subagents` back to `null`, change
-  one ID in `capabilities.json` in a temporary copy; commit before mutating;
-  see the named test fail; restore with `git checkout -- <file>`; see the
-  suite pass; gate each step on the exit code.
+  time: give the template's `model` line another placeholder, drop
+  `{{ACCESS}}`, change `read_access`, drop `subagent: true` from the
+  template, set `subagents` back to `null`; commit before mutating; see the
+  named test fail; restore with `git checkout -- <file>`; see the suite
+  pass; gate each step on the exit code. `capabilities.json` is read-only
+  and the tests read it, so it is not mutated.
 - Model-ID scan: `rg` over the tree, outside the exclusions of section 7,
   finds no model ID of any adapter; `adapters/agy/README.md` and ADR-0005
   are inside the scan.
@@ -817,10 +900,11 @@ Stop and ask for a decision when:
 - a question of section 18 has no recorded answer, or the Build would need
   to depart from an answer;
 - TC-0008.1 cannot complete a run that the outcome rule needs, for example
-  because of quota, or its records leave the outcome ambiguous;
-- the `agy` version at activation differs from 1.5.23 and a probe disagrees
-  with section 3; the orchestrator amends section 3 and the outcome before
-  the Build;
+  because of quota, or produces a result that neither outcome covers, for
+  example a transcript with no `"model"` field. A version other than 1.5.23
+  or a result different from section 3 is not by itself HOLD: section 3
+  stays as the planning baseline and the section 16 record selects the
+  outcome;
 - outcome 1 needs a key in `provides.json`, a validator change, a renderer
   change or a write-access line the renderer cannot express (section 5);
 - a probe or a check would write the owner's `agy` configuration without
@@ -887,30 +971,36 @@ its date and the owner's own words, only from the owner's own message.
    - (A) No global probe. TC-0008.1 relies on the workspace and `--add-dir`
      runs and on `agy plugin validate`; the global plugin path is recorded
      as unverified. Consequence: no write under `~/.gemini/config/`; the
-     tier-only `model` field is shown both by behavior (workspace agents)
-     and by the loader check (plugin agents), so a global plugin would not
-     change condition 2; outcome 1, if it ever holds, ships the `--add-dir`
-     shape of question 4 (A).
+     refusal of full IDs in `model` is shown both by behavior (workspace
+     agents) and by the loader check (plugin agents), so a global plugin
+     would not change condition 2; outcome 1, if it ever holds, ships the
+     `--add-dir` shape of question 4 (A).
    - (B) The orchestrator runs a gated global probe after the owner's
-     explicit yes, as one step of TC-0008.1:
+     explicit yes, as one step of TC-0008.1, with a separate plugin
+     `$STATE/global-plugin` named `radiant-tc0008-global` that holds only
+     two agents, `model: flash` and `model: inherit`, since a full-ID agent
+     fails validation and would only be skipped:
      `ls -la ~/.gemini/config/config.json` (if it is a link into the Nix
      store, home-manager owns it: stop on HOLD);
+     `shasum -a 256 ~/.gemini/config/config.json` (or "absent"),
      `agy plugin list --json` and a `find ~/.gemini/config -maxdepth 3`
-     listing, saved; `test ! -e ~/.gemini/config/plugins/radiant-tc0008-probe`;
-     `agy plugin validate "$STATE/radiant-tc0008-probe" --json`;
-     `agy plugin install "$STATE/radiant-tc0008-probe"` (if it refuses a
-     local path, stop: copying files into the folder by hand is not part of
-     this option); `agy plugin list --json`; one `agy -p` run that invokes
-     the plugin's tier and full-ID agents, read from their transcripts;
-     `agy plugin uninstall radiant-tc0008-probe`; the two listings again,
-     which must equal the saved ones. Consequence: it may touch
-     `~/.gemini/config/plugins/radiant-tc0008-probe/` and the plugin
+     listing, saved; `test ! -e ~/.gemini/config/plugins/radiant-tc0008-global`;
+     `agy plugin validate "$STATE/global-plugin" --json`, which must exit 0
+     before anything is installed; `agy plugin install "$STATE/global-plugin"`
+     (if it refuses a local path or the plugin, stop and record the
+     refusal: copying files into the folder by hand is not part of this
+     option); `agy plugin list --json`; one `agy -p` run that invokes the
+     two agents, read from their transcripts;
+     `agy plugin uninstall radiant-tc0008-global`; the hash, the plugin
+     list and the listing again, each equal to its saved value, or the
+     difference recorded and reported to the owner. Consequence: it may touch
+     `~/.gemini/config/plugins/radiant-tc0008-global/` and the plugin
      enablement the CLI seeds into `~/.gemini/config/config.json`; it is
      undone only through `agy`'s own commands; it proves the global path,
      not condition 2.
    - (C) The owner runs (B) directly and gives the orchestrator the output.
-     Consequence: no agent writes the owner's configuration; the record depends on
-     a pasted transcript.
+     Consequence: no agent writes the owner's configuration; the record
+     depends on a pasted transcript.
    - Recommendation: (A). The `--add-dir` path avoids every global write,
      and the global path cannot change the result of condition 2.
 2. **One contract with both outcomes, or a probe-only contract first.**
@@ -945,21 +1035,24 @@ its date and the owner's own words, only from the owner's own message.
      so a new `provides.json` key, a validator and renderer change and an
      ADR, beyond #82's scope; the effective models are unlisted IDs that
      `capabilities.json` does not name; `agy-claude` and `agy-orchestrator`
-     profiles would run on Gemini models, so the harness name would no longer
-     tell the vendor (#64).
+     profiles would run on whatever a tier resolves to, a Gemini model under
+     the Gemini parents probed and unverified under Claude or Orchestrator
+     parents, never their own map's IDs, so the harness name would no longer
+     reliably tell the vendor (#64).
    - (C) Different from the parent's only: any per-agent model is enough,
      including a tier, with no fixed mapping. Consequence: weaker than (B)
      with the same costs; provenance cannot be predicted from the adapter.
    - Recommendation: (A). Radiant's model-per-capability property and its
      provenance rest on full IDs; a tier would hide the model that runs.
-4. **The shape of the rendered output for `agy`, and whether the siblings
-   get the object.** Relevant only if outcome 1 holds.
+4. **The shape of the rendered output for `agy`.** Relevant only if
+   outcome 1 holds. Which siblings join follows the sibling policy of
+   section 5 under every option.
    - (A) Flat `.agents/agents/` files: `subagents` is `{template:
      "agent.template.md", extension: ".md", read_access: <verified tools
      line>}`; the user renders with `--agents-dir <dir>/.agents/agents`
      into a directory the user chooses, and the operator launches
-     `agy --add-dir <dir>`; each sibling gets the object only if its own
-     map passes condition 2, rendered into its own `<dir>`. Consequence: no
+     `agy --add-dir <dir>`; each joined adapter renders into its own
+     `<dir>`. Consequence: no
      renderer or validator change and no global write; one more launch flag
      for the operator and for faelplg/demerzel#60; the six names are shared,
      so one directory per adapter.
@@ -976,20 +1069,20 @@ its date and the owner's own words, only from the owner's own message.
      copies.
    - Recommendation: (A). It uses the path the probes verified and the
      renderer as it is.
-5. **What the Build does if only one of the two conditions holds**, which
-   is the planning result: the path loads, the model is tier-only.
-   - (A) Outcome 2: keep `subagents: null` for the three adapters, record
-     the finding, and close #82 with the evidence through the Build PR.
-     Consequence: #82 closes within the milestone; a later `agy` that
-     accepts full IDs is caught only if someone re-probes, using section 11.
-   - (B) Outcome 2, and the orchestrator also opens a follow-up issue to
-     re-probe the `model` field on a later `agy` release. Consequence: the
-     upstream limitation stays tracked on `lab.fael.tech`; an issue with no
-     date or trigger of its own.
-   - (C) Keep #82 open on HOLD until `agy` accepts full IDs. Consequence:
-     #82 misses the 2026-12-11 milestone with no date for the change.
-   - Recommendation: (A). #82 already names this case as a valid close, and
-     the probe recipe stays in this contract for whoever needs it.
+5. **Whether the orchestrator opens a follow-up re-probe issue when #82
+   closes under outcome 2.** Issue #82 already settles the Build when a
+   condition does not hold, which is the planning result: record the
+   finding, keep `subagents: null` and close #82 with the evidence. The open
+   choice is only whether the limitation stays tracked.
+   - (A) No follow-up issue. Consequence: nothing stays open; a later `agy`
+     that accepts full IDs is caught only if someone re-probes, with the
+     recipe of section 11.
+   - (B) The orchestrator opens a follow-up issue to re-probe the `model`
+     field on a later `agy` release, assigned and labeled by the global
+     rules and added to `lab.fael.tech`. Consequence: the upstream
+     limitation stays tracked; the issue has no date or trigger of its own.
+   - Recommendation: (A). The recipe stays in this contract, and an issue
+     without a trigger would sit open.
 6. **What outcome 2 records outside this contract.** Two statements become
    stale when #82 closes: `adapters/agy/README.md:67` ("Agent templates and
    rendering await a separate issue") and ADR-0005 `:55` ("rendering waits
@@ -1005,9 +1098,10 @@ its date and the owner's own words, only from the owner's own message.
    - Recommendation: (A).
 7. **Cleanup of the planning probe conversations.** The planning runs left
    14 conversations under `~/.gemini/antigravity-cli/` (section 3).
-   - (A) The orchestrator cleans them with TC-0008.1's own, through
+   - (A) The orchestrator cleans them together with TC-0008.1's, through
      `agy conversations clean --dry-run` and then `--yes` on exactly the
-     listed IDs, and records what remained. Consequence: a write to the
+     IDs recorded in section 3 and in TC-0008.1's listings, parent and
+     subagent IDs alike, and records what remained. Consequence: a write to the
      CLI's runtime state, not its configuration, as TC-0007 did; brain
      directories may remain, as TC-0007 saw.
    - (B) Leave them, as TC-0007's planning did. Consequence: about a dozen
