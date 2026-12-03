@@ -39,6 +39,10 @@ the bootstrap and subagent generator, the pin gate and the repository validator
 through their real commands in temporary directories, including divergence,
 a dirty checkout, invalid paths and refusal to overwrite.
 
+For adapter-fact rules, schema compatibility, golden resolution checks and
+migration, see the [routing guide](routing.md) and
+[TC-0005 verification plan](plans/TC-0005-single-source-harness-facts.md#11-verification-plan).
+
 ## Structural review separate from the Build
 
 Check the final files against these criteria, after the checks:

@@ -12,7 +12,12 @@ Requirements: Python 3.9+ and Git. No external packages.
   only, prefixing errors with each contract path. Practice citations stay
   optional. Read-only.
 - `radiant_yaml.py` reads the restricted YAML of `radiant-units` blocks, and
-  `dispatch_formats.py` validates units, `provides` and routing rules.
+  `dispatch_formats.py` validates units, adapter declarations and both routing
+  schemas. `adapter_facts.py` is the shared adapter discovery and fact reader
+  used by the dispatch and repository gates and the subagent renderer.
+- `routing_resolution.py` supplies the reference `fold` and `resolve` library
+  functions described in [routing](../docs/routing.md#how-they-are-applied).
+  It adds no command or backend launch mechanism.
 - `python3 <radiant-root>/validators/check_project.py <project-root>`: checks
   `.radiant.json`, the pin, a clean checkout, local paths and any
   [stack pack declaration](../docs/integration.md#project-map) in the
@@ -27,9 +32,15 @@ Requirements: Python 3.9+ and Git. No external packages.
   validate a contract's `radiant-units` block, read from the path or from
   standard input, and the user's routing rules, at the
   [routing](../docs/routing.md#where-they-live) path when omitted. Read-only.
-  Success prints the parsed value as JSON and exits 0, so a dispatch operator
-  uses this reader instead of another one; invalid content prints
-  `{"errors": [...]}` and exits 1; a usage error exits 2.
+  Success exits 0 and prints JSON: parsed units, unchanged parsed schema 1
+  routing, or a derived view for schema 2. That view has
+  `{"schema": 2, "rules": [...], "default": [...]}` with `use` candidates and
+  optional approval/why fields, so existing consumers can read it. It is not
+  the original policy/resolution document. Validation precedes folding;
+  schema 2 refuses an effort outside the adapter's list, while schema 1
+  preserves its existing checks and output bytes. Invalid content prints
+  `{"errors": [...]}` and exits 1; a usage error exits 2. The
+  [routing guide](../docs/routing.md#schema-2) defines the fields and migration.
 
 - `python3 <radiant-root>/validators/check_contract.py <contract|-> [--profile <path>]`:
   validates one contract from a path or standard input. The explicit Profile
