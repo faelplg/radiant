@@ -4,7 +4,7 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #29`\
-**Status:** `READY` - proposal, not activated: the owner approved the wave order, but the Build needs the owner's yes on this contract and the answers to the questions of section 5\
+**Status:** `READY` - proposal, not activated: the owner approved the wave order, but the Build needs the owner's yes on this contract\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change introduces a structural pattern (more than one adapter for one harness CLI), adds harness names that every user's `routing.json` will name, changes the global bootstrap block every harness installs and changes a route of the validated example; no validator, resolver or renderer code changes under the recommended answers\
 **Capability:** `default`\
@@ -24,13 +24,13 @@ contents of section 5 and in the probe provenance lines of section 3, as
 and TC-0005 allow; elsewhere this contract writes `<adapter>:<capability>`,
 for example `agy:deep`, for the model an adapter maps that capability to.
 
-Activation: not activated. Activation requires the owner's authorization of
-the Build, recorded here with its date, and an answer to each question for
-the owner in section 5, recorded in section 18. If an answer differs from a
-recommendation, the orchestrator amends the affected sections before
-activation; the Build does not reinterpret this contract to fit an answer.
-When activating, the orchestrator replaces `TBD at activation` with the
-Build's entry commit on `main`, as
+Activation: not activated. The owner answered the six questions of
+[section 5](#5-required-outputs) on 2026-12-03, as recorded in
+[section 18](#18-owner-decisions); every answer is option (A), so no section
+is amended for a different choice. Build authorization is still pending.
+When the owner authorizes the Build, the activation records that
+authorization with its date, replaces `TBD at activation` with the Build's
+entry commit on `main` and moves the contract out of `READY`, as
 [delivery flow](../delivery-flow.md#3-owner-go-and-activation) requires.
 Every `<entry>` comparison of sections 11 and 12 uses that commit, so
 changes that land on `main` between planning and activation, such as the
@@ -98,7 +98,7 @@ The agent may assume as input:
   `validators/check_repository.py` and their tests, as the shapes and test
   style to follow;
 - the probe record and baseline below, as the only source of `agy` facts;
-- the owner's answers to the questions of section 5, once recorded in
+- the owner's answers to the questions of section 5, recorded in
   section 18.
 
 The owner's `routing.json` is not an input: it lives in faelplg/dotfiles and
@@ -384,8 +384,8 @@ vendor different from the Build's.
    (`render_bootstrap.py`) where the adapter needs it". Under question 5 (A)
    the template and subagent rendering move to a named follow-up issue,
    "feat(adapters): render Radiant subagents for agy", which the
-   orchestrator opens, not the Build (section 16). The narrowing needs the
-   owner's yes, recorded in section 18, before activation. Under question 5
+   orchestrator opens, not the Build (section 16). The owner gave the yes
+   this narrowing needs on 2026-12-03, recorded in section 18. Under question 5
    (B) this output would gain `adapters/agy/agent.template.md`, a non-null
    `subagents` object in `adapters/agy/provides.json`, a renderer change in
    `adapters/render_bootstrap.py` for the plugin layout, and tests in
@@ -463,7 +463,7 @@ Basis of each value:
 | `agy-claude:standard`, `agy-claude:light` | Not named by the owner routing; `agy` lists no Haiku model, so the Sonnet family fills both; listed by `agy models`. Question 4 |
 | `agy-orchestrator:*` | 2026-11-26 comment: large multi-file refactors; listed by `agy models`; ran in the probes. One model at every tier, as `codex` already maps `deep` and `standard` to one ID; a unit at any floor that is routed to large refactors gets it |
 | `cli` | `herdr agent start --kind` accepts `agy`, and the binary is `agy` |
-| `efforts: []` | Every ID above fixes its effort; `--effort` with another level, or any `--effort` for the Orchestrator, exits 1. TC-0005: "an empty list means no effort control", so schema 2 refuses an `agy*` candidate with an `effort` (TC-0005 owner decision 2), and schema 1 resolution omits it with its reason. This reads #29's acceptance "full `agy` model id and effort" as an ID that names its effort; question 2 asks the owner to confirm it |
+| `efforts: []` | Every ID above fixes its effort; `--effort` with another level, or any `--effort` for the Orchestrator, exits 1. TC-0005: "an empty list means no effort control", so schema 2 refuses an `agy*` candidate with an `effort` (TC-0005 owner decision 2), and schema 1 resolution omits it with its reason. This reads #29's acceptance "full `agy` model id and effort" as an ID that names its effort; the owner confirmed it under question 2, recorded in section 18 |
 | `provides: []` | The `browser_*` tools exist but their effect was not probed; standing decisions below |
 | `subagents: null` | No file-defined subagent path was verified; question 5 |
 
@@ -604,10 +604,10 @@ the owner overturns it in review.
 ### Questions for the owner
 
 Each question is a plain choice; option (A) is the recommended one,
-with the reason. All are open. Answers are recorded in
-[section 18](#18-owner-decisions), with their date and the owner's own
-words, only from the owner's own message; the questions and options stay
-here as the record of what was asked.
+with the reason. The owner answered all six on 2026-12-03, choosing (A)
+each time; [section 18](#18-owner-decisions) is the record of the answers,
+in the owner's own words. The questions and options stay here as the
+record of what was asked.
 
 1. **How `agy` serves more than one model per capability.**
    - (A) Three sibling adapters that share `cli: agy`, one per model family:
@@ -759,7 +759,7 @@ Record it as an observation or a Learn Back candidate.
 - [ ] Every model ID in an `agy*` `capabilities.json` is the section 5 value and a row of the section 3 `agy models` output, shown by readback and by the orchestrator's real `agy` checks of section 11, not by a test that copies IDs.
 - [ ] `check_dispatch.py routing` accepts a schema 1 file whose rule names `agy` then `codex`, and prints it back byte for byte.
 - [ ] `check_dispatch.py routing` accepts a schema 2 file whose resolution names each `agy*` adapter, and refuses one whose `agy*` candidate has an `effort`, with the text `not listed in adapter efforts`, the rule or entry and the harness named.
-- [ ] `resolve` of a rule naming `agy` returns `agy`, the resolved capability and the full model ID from `adapters/agy/capabilities.json`, with effort `None`, the reading of #29's acceptance that question 2 (A) asks the owner to confirm; for a schema 1 `agy` candidate with an effort, it returns the effort omitted with its reason.
+- [ ] `resolve` of a rule naming `agy` returns `agy`, the resolved capability and the full model ID from `adapters/agy/capabilities.json`, with effort `None`, the reading of #29's acceptance that the owner confirmed under question 2 (A), recorded in section 18; for a schema 1 `agy` candidate with an effort, it returns the effort omitted with its reason.
 - [ ] A harness name with no adapter keeps the refusal bytes and phrase that TC-0005's two tests asserted for `agy`.
 - [ ] `render_bootstrap.py --adapter agy` (and each sibling) is refused as an invalid choice, asserted in `tests/test_adapter_facts.py`, and the `codex` and `claude-code` renders are byte for byte the entry commit's.
 - [ ] The global block names `adapters/agy/README.md`, `adapters/agy-claude/README.md` and `adapters/agy-orchestrator/README.md`, and differs from the entry commit's only in its adapter list.
@@ -1113,4 +1113,53 @@ each assigned to `faelplg`, labelled with its type and added to the project:
 
 # 18. Owner decisions
 
-None.
+Source of entries 1 to 6: the owner's message in chat of 2026-12-03 at
+14:53 BRT, answering the six questions of section 5. Each entry is the
+recommended option (A) of the question with the same number, quoted in the
+owner's Portuguese with a faithful English translation. These answers do not
+authorize the Build; Build authorization and activation are recorded
+separately when the owner gives them.
+
+1. **`2026-12-03`:** How `agy` serves more than one model per capability:
+   option (A). "três adapters com a mesma CLI" ("three adapters with the
+   same CLI") **Contract impact:** the three `adapters/agy*/` directories
+   of section 4 and unit TC-0007.1, the adapter data shape of section 5 with
+   `cli: agy` in each `provides.json`, three entries in the global block's
+   adapter list, and the `agy-claude` and `agy-orchestrator` rows of the
+   example golden table of section 11; no validator, resolver, renderer or
+   schema change.
+2. **`2026-12-03`:** How effort is expressed for `agy`, and how #29's
+   acceptance reads: option (A). "id completo fixa o esforço" ("the full id
+   fixes the effort") **Contract impact:** each `agy*` `capabilities.json`
+   holds full listed IDs and each `provides.json` has `efforts: []`
+   (section 5); schema 2 refuses an effort on an `agy*` candidate. This
+   answer confirms the (A) reading of #29's acceptance line that question 2
+   asked the owner to confirm: a rule naming `agy` resolves to a full listed
+   model ID whose name fixes the effort, the resolved `effort` is `None`,
+   and no `--effort` is passed; the `resolve` item of section 7 and the
+   first criterion of section 12 test that reading.
+3. **`2026-12-03`:** The names of the adapters: option (A).
+   "agy, agy-claude, agy-orchestrator" (the three adapter names, as
+   written) **Contract impact:** the adapter paths of section 4 and unit TC-0007.1,
+   the harness names of the example rules of section 5 and of the golden
+   table of section 11; the issue's acceptance rule `{"harness": "agy"}`
+   names the Gemini 4 adapter.
+4. **`2026-12-03`:** The capability map values that the owner routing does
+   not name: option (A). "valores como propostos" ("values as proposed")
+   **Contract impact:** the three `capabilities.json` contents of the data
+   shape in section 5 stand as written, including `agy:light`,
+   `agy-claude:standard`, `agy-claude:light` and the Orchestrator at every
+   tier.
+5. **`2026-12-03`:** Subagents for `agy`, and the scope of #29: option (A).
+   "sem subagentes agora, issue depois" ("no subagents for now, a follow-up
+   issue later") **Contract impact:** this answer is the owner's explicit
+   yes to narrowing #29's stated scope: no agent template in
+   `adapters/agy/` and `subagents: null` now (output 1 of section 5), so
+   `adapters/render_bootstrap.py` stays read-only and refuses
+   `--adapter agy*` (sections 7 and 11); the template and subagent rendering
+   move to the follow-up issue "feat(adapters): render Radiant subagents
+   for agy", which the orchestrator opens, not the Build (section 16).
+6. **`2026-12-03`:** ADR: option (A). "escreve o ADR-0005" ("write
+   ADR-0005") **Contract impact:** the ADR-0005 path and the ADR-0004 header
+   line of section 4 and unit TC-0007.3, output 4 of section 5, and the
+   `adr` practice of section 8, evidenced by ADR-0005.
