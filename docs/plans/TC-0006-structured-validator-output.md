@@ -298,7 +298,7 @@ the Demerzel checkout of section 3
 
 `DENIED` except the authorized push and PR.
 
-The authorized integration amendment at the end of this contract permits
+The orchestrator-directed integration amendment at the end of this contract permits
 TC-0007's entry-to-main changes to be inherited only by the explicit merge.
 It does not authorize editing those read-only paths directly. TC-0006's own
 diff against the merged main remains bounded by the writable list above.
@@ -932,7 +932,8 @@ code. Replacing the entire directory otherwise compares different Markdown
 inputs and changes R1's link count (585 versus 581), contrary to the same-tree
 requirement above. No new Python module is retained in the old tree, no
 validator behavior or entry commit changes, and no extra output normalization
-is allowed.
+is allowed. This was a Build-side non-material clarification made after
+owner decision 9 and is flagged for the owner's review at the PR.
 
 In each of the two trees, from its root, run every case below and save exit
 code, stdout and stderr; then compare each pair with `cmp`, all exiting 0.
@@ -1110,7 +1111,7 @@ The agent may not, without HOLD:
 
 `DONE` - local Build return after the owner-authorized HOLD resolution.
 The contract stays `VERIFY`; independent critique and acceptance belong to
-the orchestrator. No push or PR was performed. The authorized main integration
+the orchestrator. No push or PR was performed. The orchestrator-directed main integration
 and post-merge verification are complete.
 
 ### Changed
@@ -1189,7 +1190,7 @@ Owner-authorized HOLD resolution, rerun on 2026-12-03 before main merge:
   All 15 local gate commands exit 0; unittest: 235 tests, OK, 1 skip.
   JSON outputs from every validator-result gate pass validate_result.
   The two compatibility checkboxes are restored against this evidence.
-Authorized main integration and final verification on 2026-12-03:
+Orchestrator-directed main integration and final verification on 2026-12-03:
   git merge --no-ff origin/main: exit 0, merge commit cbdfcb9.
   Merged origin/main 3c320d4657e26539e4519504323104362b9411b2 (PR #81).
   No manual conflict resolution; all three overlapping files auto-merged.
@@ -1211,7 +1212,7 @@ Readback:
   git diff --name-only <entry>..HEAD and git status --porcelain:
     TC-0006 changes remain within section 4; no consumer or generated edits.
     Final own-change scope is checked with git diff --name-only origin/main..HEAD;
-    the entry-to-main changes are separately attributed to the authorized
+    the entry-to-main changes are separately attributed to the orchestrator-directed
     TC-0007 merge. Adapter and other read-only-path changes are inherited
     from that merge only, as the integration amendment permits.
   Both examples, the field tables, id catalog and final JSON PASS/FAIL/HOLD
@@ -1296,7 +1297,7 @@ supersedes that incomplete run.
 ### Provenance
 
 - Build, `radiant-dev`, capability `standard`, harness `codex`, effective
-  model `gpt-6.1-sol`, effort `medium`, state `DONE` (local Build return; independent acceptance pending), dispatch identifier `01a23d1a-6a59-7cb0-9641-53590dac6366`.
+  model `gpt-6.1-sol`, effort `medium`, state `HOLD` (final fixture refusal), dispatch identifier `01a23d1a-6a59-7cb0-9641-53590dac6366`.
   The local rollout confirms model and effort. Original Build interim usage
   snapshot:
   context 139285 tokens; cumulative round volume 4219150 tokens including
@@ -1371,16 +1372,18 @@ separately when the owner gives them.
    comparison fixture and entry commit. Move back to `VERIFY`; rerun the
    full comparison and gates before restoring the two compatibility boxes.
 
-## Amendment: authorized TC-0007 integration (2026-12-03)
+## Amendment: orchestrator-directed TC-0007 integration (2026-12-03)
 
-The owner's follow-up Build instructions authorize merging `origin/main`
-with a merge commit after the HOLD-resolution checks pass. PR #81 landed
-TC-0007 at `3c320d4657e26539e4519504323104362b9411b2`, adding the agy adapters,
-routing example, documentation and tests without changing `validators/`.
-The three overlapping paths are `docs/capabilities.md`, `docs/integration.md`
-and `tests/test_check_dispatch.py`; the orchestrator judges this drift
-non-material and authorizes absorption despite section 13's main-drift HOLD
-condition. ADR-0006 remains free of collision; TC-0007 owns ADR-0005.
+The orchestrator's follow-up Build instructions direct merging `origin/main`
+with a merge commit after the HOLD-resolution checks pass (the owner answered
+only the comparison HOLD in decision 9; the owner did not separately authorize
+this merge). PR #81 landed TC-0007 at `3c320d4657e26539e4519504323104362b9411b2`,
+adding the agy adapters, routing example, documentation and tests without
+changing `validators/`. The three overlapping paths are `docs/capabilities.md`,
+`docs/integration.md` and `tests/test_check_dispatch.py`; the orchestrator
+judges this drift non-material and resolves section 13's main-drift HOLD
+condition by absorbing `origin/main`, subject to owner ratification at PR
+review and merge. ADR-0006 remains free of collision; TC-0007 owns ADR-0005.
 The entry commit and cross-revision comparison of validator behavior remain
 unchanged. The README fixture clarification keeps documentation input equal;
 it does not retain new validator code. Changes inherited from this merge

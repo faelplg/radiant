@@ -271,3 +271,6 @@ the verdicts and unit reports [Demerzel #36](https://github.com/faelplg/demerzel
 will store as Radiant defines them: `PASS`, `HOLD`, `FAIL` replace its proposed
 `accepted|rejected`; digests and recording times stay with Demerzel. Its
 existing default-output readers remain compatible after an explicit pin bump.
+
+The [structured-output note for Demerzel](output-formats.md#note-for-demerzel)
+lists the four pinned-validator capabilities available to that follow-up.

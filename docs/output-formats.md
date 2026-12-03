@@ -237,3 +237,21 @@ verdicts as Radiant defines them and may validate them through the pinned
 commands. Its proposed `accepted|rejected` becomes `PASS|HOLD|FAIL`; report
 digests and recording timestamps remain Demerzel's responsibility. Radiant
 does not add storage, backend hooks or record commands.
+
+### Note for Demerzel
+
+After an explicit pin bump, [Demerzel #36](https://github.com/faelplg/demerzel/issues/36)
+can use the pinned validators for these four capabilities:
+
+- `check_project.py --json` exposes `data.revision`, so `checkProject` can
+  read the checked pin without matching the default PASS line.
+- `check_dispatch.py --json routing` exposes
+  `dispatch.routing.harness-without-adapter`, so `checkRouting` can stop
+  matching the `NO_ADAPTER` message phrase.
+- `demerzel record` can validate a verdict through
+  `check_dispatch.py verdict -`, using `PASS`, `HOLD` and `FAIL`, and check
+  `subject.report_sha256` against the collected report digest.
+- `collect` can read the report status through `check_dispatch.py report -`.
+
+Demerzel owns recording and digest comparison; Radiant defines and validates
+these formats without storing records or changing consumer pins.
