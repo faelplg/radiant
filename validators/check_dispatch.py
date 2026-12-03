@@ -43,10 +43,11 @@ def check_units(source):
 
 def check_routing(source):
     data = json.loads(read_text(source))
-    adapters = discover_adapters(ROOT)
     if isinstance(data, dict) and data.get("schema") == 2:
         requirements = load_requirements(ROOT / "skills/radiant-delegation/requirements.json")
         adapters = load_adapters(ROOT, requirements)
+    else:
+        adapters = discover_adapters(ROOT)
     errors = validate_routing(data, adapters)
     return (fold(data) if not errors and data["schema"] == 2 else data), errors
 

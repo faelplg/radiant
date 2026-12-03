@@ -352,6 +352,19 @@ class RoutingSchema2Tests(unittest.TestCase):
         self.data["resolution"]["implementation"][0]["effort"] = "not-accepted"
         self.assertError(self.data, "build", "codex", "not-accepted")
 
+    def test_empty_schema2_effort_has_only_the_nonempty_text_error(self):
+        for effort in ("", " ", "\n"):
+            with self.subTest(effort=effort):
+                self.data["resolution"]["implementation"][0]["effort"] = effort
+                self.assertEqual(validate_routing(self.data, self.adapters),
+                                 ["resolution 'implementation': effort must be non-empty text"])
+
+    def test_unreferenced_profile_effort_error_has_no_empty_owner_parentheses(self):
+        self.data["resolution"]["unused"] = [{"harness": "codex", "effort": "not-accepted"}]
+        self.assertEqual(validate_routing(self.data, self.adapters), [
+            "resolution 'unused': unreferenced entry",
+            "resolution 'unused': harness 'codex' effort 'not-accepted' not listed in adapter efforts"])
+
     def test_schema1_still_accepts_an_unlisted_nonempty_effort(self):
         data = {"schema": 1, "rules": [], "default": [{"harness": "codex", "effort": "not-accepted"}]}
         self.assertEqual(validate_routing(data, self.adapters), [])

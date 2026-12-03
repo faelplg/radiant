@@ -136,6 +136,12 @@ class ResolutionTests(RoutingFixture):
         self.assertEqual(len(actual["reasons"]), 1)
         self.assertIn("missing", actual["reasons"][0])
 
+    def test_omitted_effort_is_none_without_an_omission_reason(self):
+        actual = resolve(self.view([{"harness": "codex"}]), None, "standard", [], self.adapters)
+        self.assertIn("effort", actual)
+        self.assertIsNone(actual["effort"])
+        self.assertNotIn("omitted_reason", actual)
+
     def test_schema1_unaccepted_effort_is_omitted_with_reason(self):
         view = self.view([{"harness": "codex", "effort": "not-accepted"}])
         actual = resolve(view, None, "standard", [], self.adapters)

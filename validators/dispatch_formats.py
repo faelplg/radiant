@@ -333,11 +333,13 @@ def validate_schema2_routing(data, adapters):
             if not isinstance(candidate, dict):
                 continue
             harness, effort = candidate.get("harness"), candidate.get("effort")
-            if isinstance(harness, str) and harness in adapters and isinstance(effort, str):
+            if (isinstance(harness, str) and harness in adapters
+                    and isinstance(effort, str) and effort.strip()):
                 facts = adapters[harness] if isinstance(adapters, dict) else {}
                 if effort not in facts.get("efforts", []):
                     owners = ", ".join(references[name])
-                    errors.append(f"{where} ({owners}): harness {harness!r} effort {effort!r} "
+                    label = f"{where} ({owners})" if owners else where
+                    errors.append(f"{label}: harness {harness!r} effort {effort!r} "
                                   "not listed in adapter efforts")
     return errors
 
