@@ -42,7 +42,7 @@ activation.
 
 ## 1. Objective
 
-> **Radiant ships `agy` adapter files whose facts come from probes of the installed `agy` CLI; a routing rule naming `agy` validates and resolves to a full `agy` model ID; the routes of the 2026-11-24 owner routing that use `agy` (docs-only work, large refactors, large reads and second opinions, and critique of a Codex Build by Claude through `agy`) have rules in `docs/routing.example.json` and rows in its golden table; and the schema 1 golden table, the 15 example rows of `build`, `bug-fix`, `frontend`, `plans-and-contracts` and the default, and every rendered subagent stay as they are at the entry commit.**
+> **Radiant ships `agy` adapter files whose facts come from probes of the installed `agy` CLI; a routing rule naming `agy` validates and resolves to a full `agy` model ID, with the effort expressed as the owner confirms under question 2 of section 5; the routes of the 2026-11-24 owner routing that use `agy` (docs-only work, large refactors, large reads and second opinions, and critique of a Codex Build by Claude through `agy`) have rules in `docs/routing.example.json` and rows in its golden table; and the schema 1 golden table, the 15 example rows of `build`, `bug-fix`, `frontend`, `plans-and-contracts` and the default, and every rendered subagent stay as they are at the entry commit.**
 
 ## 2. Why this task exists
 
@@ -128,6 +128,7 @@ quotas for "Gemini Models" and "Claude and GPT models".
 | `--model <Orchestrator ID> --effort high` | Exit 1: `--effort is not supported for model "<ID>"` |
 | `--model <unknown ID>` | Exit 1: `model <ID> is not recognized as a known model or custom model in settings`, followed by the available models |
 | `--mode plan`, asked to create a file | Exit 0; no file in the working directory; the CLI wrote an `implementation_plan.md` in its own state directory under `~/.gemini/antigravity-cli/brain/` and asked for review |
+| CLI runtime state | Every run, in any mode, keeps its own session state under `~/.gemini/antigravity-cli/` (for example `conversations/`, `brain/`, `history.jsonl` and `cli.log`); `--log-file` moves only the log. `agy --help` shows no flag or variable that moves the rest. `agy conversations clean [flags] [id...]` deletes saved conversations, with `--dry-run` and `--yes`. The planning probes left their own conversations there; planning did not clean them |
 | `--mode accept-edits`, same request | Exit 0; the file was created |
 | No `--mode`, same request | Exit 0; the file was created, although the `init` event reports `permission_mode` `request-review` |
 | `--mode bogus` | Exit 0; warning `unrecognized --mode value "bogus" (valid: accept-edits, auto, plan)`; the log shows the session ran in `auto` |
@@ -323,7 +324,7 @@ docs/adrs/ADR-0003-demerzel-independent-core.md
 docs/history/
 docs/plans/ (every file except this contract)
 the owner's routing.json and dotfiles
-the owner's agy configuration under ~/.gemini/
+the owner's agy configuration: ~/.gemini/GEMINI.md, ~/.gemini/config/ (plugins, skills, MCP servers) and ~/.gemini/antigravity-cli/settings.json
 Demerzel and every other consumer
 ```
 
@@ -378,7 +379,18 @@ vendor different from the Build's.
 
 1. Adapter directories for `agy`, following the answers to questions 1 to
    5, each with `README.md`, `capabilities.json` and `provides.json` and no
-   agent template.
+   agent template. This narrows the stated scope of #29, which lists "an
+   agent template" in `adapters/agy/` and "Bootstrap support
+   (`render_bootstrap.py`) where the adapter needs it". Under question 5 (A)
+   the template and subagent rendering move to a named follow-up issue,
+   "feat(adapters): render Radiant subagents for agy", which the
+   orchestrator opens, not the Build (section 16). The narrowing needs the
+   owner's yes, recorded in section 18, before activation. Under question 5
+   (B) this output would gain `adapters/agy/agent.template.md`, a non-null
+   `subagents` object in `adapters/agy/provides.json`, a renderer change in
+   `adapters/render_bootstrap.py` for the plugin layout, and tests in
+   `tests/test_integration.py`; sections 4, 6 and 15 forbid those paths
+   today, so (B) reopens the contract before activation.
 2. `docs/routing.example.json` with the `agy` rules below, still schema 2.
 3. `tests/test_routing_resolution.py` asserting the two golden tables of
    section 11; `tests/test_adapter_facts.py` and
@@ -451,7 +463,7 @@ Basis of each value:
 | `agy-claude:standard`, `agy-claude:light` | Not named by the owner routing; `agy` lists no Haiku model, so the Sonnet family fills both; listed by `agy models`. Question 4 |
 | `agy-orchestrator:*` | 2026-11-26 comment: large multi-file refactors; listed by `agy models`; ran in the probes. One model at every tier, as `codex` already maps `deep` and `standard` to one ID; a unit at any floor that is routed to large refactors gets it |
 | `cli` | `herdr agent start --kind` accepts `agy`, and the binary is `agy` |
-| `efforts: []` | Every ID above fixes its effort; `--effort` with another level, or any `--effort` for the Orchestrator, exits 1. TC-0005: "an empty list means no effort control", so schema 2 refuses an `agy*` candidate with an `effort` (TC-0005 owner decision 2), and schema 1 resolution omits it with its reason |
+| `efforts: []` | Every ID above fixes its effort; `--effort` with another level, or any `--effort` for the Orchestrator, exits 1. TC-0005: "an empty list means no effort control", so schema 2 refuses an `agy*` candidate with an `effort` (TC-0005 owner decision 2), and schema 1 resolution omits it with its reason. This reads #29's acceptance "full `agy` model id and effort" as an ID that names its effort; question 2 asks the owner to confirm it |
 | `provides: []` | The `browser_*` tools exist but their effect was not probed; standing decisions below |
 | `subagents: null` | No file-defined subagent path was verified; question 5 |
 
@@ -618,23 +630,37 @@ here as the record of what was asked.
      `agy` stay unserved, which is the first reason #29 gives.
    - Recommendation: (A). It meets every `agy` route of the owner routing
      with the property TC-0005 built, and adds no code path.
-2. **How effort is expressed for `agy`.**
+2. **How effort is expressed for `agy`, and how #29's acceptance reads.**
+   Issue #29's acceptance says: "A routing rule with
+   `{ "harness": "agy", ... }` resolves to a full `agy` model id and
+   effort."
    - (A) `capabilities.json` holds the full listed IDs, which fix the
      effort, and `provides.json` has `efforts: []`. Consequence: the launched
      ID is the effective model, which `agy models` lists and the `init`
      event reports; no hidden family default; schema 2 refuses an effort on
-     an `agy*` candidate; the issue's "full `agy` model id and effort" is
-     met by an ID that names its effort, with `effort` `None`; a route that
-     wants another effort on the same tier needs another adapter.
+     an `agy*` candidate; a route that wants another effort on the same tier
+     needs another adapter. This option reinterprets the acceptance line:
+     the resolved `effort` is `None` for every `agy*` route, so under (A)
+     it reads "resolves to a full `agy` model ID whose listed name fixes the
+     effort; the resolved `effort` is `None`, and no `--effort` is passed".
+     The owner must confirm that reading, recorded in section 18, before
+     activation.
    - (B) `capabilities.json` holds unlisted family IDs, and `efforts` lists
      what each family offers (`low` to `xhigh` for Gemini 4, `low` to `high`
      for Claude, `[]` for the Orchestrator). Consequence: effort is set per
      rule; the launched ID is not the effective one, so provenance needs
      the `--log-file` line; an omitted effort picks a family default that
-     differs by family.
+     differs by family. Under (B) the acceptance reads "resolves to an `agy`
+     family model ID and an effort from the adapter's `efforts`; the full
+     listed ID is the family ID plus that effort, which the CLI forms at
+     launch". That meets "and effort" literally, but the resolved model is
+     not the full listed ID, and the Orchestrator adapter still resolves
+     with no effort.
    - Recommendation: (A). Provenance stays exact, as the Claude Code README
      requires ("Aliases are not used, so the evidence identifies the
      effective model"), and no owner route needs two efforts on one tier.
+     The reinterpretation is stated rather than silent, and section 12
+     tests the reading the owner confirms.
 3. **The names of the adapters, under 1 (A).**
    - (A) `agy`, `agy-claude`, `agy-orchestrator`. Consequence: the issue's
      acceptance rule `{"harness": "agy"}` names the Gemini 4 adapter; the
@@ -660,19 +686,32 @@ here as the record of what was asked.
      heavier models and use more of the agy quota.
    - Recommendation: (A), as a proposal the owner can correct per value; a
      value can change later with one file edit.
-5. **Subagents for `agy`.**
-   - (A) `subagents: null` now, and a follow-up issue verifies a
-     file-defined subagent path and a per-agent model before Radiant renders
-     any. Consequence: no renderer change; `--adapter agy` is refused; a
-     capability override on `agy` runs in the orchestrator's session.
-   - (B) Render the six profiles now as a plugin under
-     `~/.gemini/config/plugins/`. Consequence: a renderer change for
-     `plugin.json` and an `agents/` folder, against an unverified format
-     whose documentation drops `model`, so a profile's capability may not
-     hold; this contract would need HOLD to reopen its scope.
+5. **Subagents for `agy`, and the scope of #29.** Issue #29's scope lists
+   "an agent template" in `adapters/agy/` and bootstrap support "where the
+   adapter needs it".
+   - (A) `subagents: null` now, with no agent template, and the template
+     and subagent rendering move to a named follow-up issue,
+     "feat(adapters): render Radiant subagents for agy", opened by the
+     orchestrator, not the Build, which first verifies a file-defined
+     subagent path and a per-agent model. Consequence: this option narrows
+     #29's stated scope, so it needs the owner's explicit yes, recorded in
+     section 18, before activation; no renderer change; `--adapter agy` is
+     refused; a capability override on `agy` runs in the orchestrator's
+     session.
+   - (B) Ship a template and render the six profiles now, as a plugin whose
+     destination the user passes to `--agents-dir`, for example under
+     `~/.gemini/config/plugins/`. Consequence: the Required outputs gain
+     `adapters/agy/agent.template.md`, a non-null `subagents` object in
+     `adapters/agy/provides.json`, a `render_bootstrap.py` change for
+     `plugin.json` and the `agents/` folder, and tests in
+     `tests/test_integration.py` (section 5, output 1); all of that targets
+     an unverified format whose documentation drops `model`, so a profile's
+     capability may not hold; sections 4, 6 and 15 forbid those paths, so
+     this contract is reopened before activation.
    - Recommendation: (A). Section 3 found no working file-defined path, and
      rendering a model that the CLI may ignore would break the delegation
-     skill's model-per-profile rule.
+     skill's model-per-profile rule. The narrowing is stated rather than
+     silent: the follow-up issue carries the rest of #29's scope.
 6. **ADR.**
    - (A) A new ADR-0005 records that an adapter is one model family on one
      harness CLI, that adapters may share a `cli`, and that an ID that fixes
@@ -696,7 +735,12 @@ This task must **not**:
 - change any validator, `adapters/render_bootstrap.py`, either routing
   schema, the `codex` or `claude-code` adapter files, any agent template or
   the frozen schema 1 fixture;
-- render `agy` subagents or write to `~/.gemini/` (question 5);
+- render `agy` subagents (question 5), or write to the owner's `agy`
+  configuration: `~/.gemini/GEMINI.md`, `~/.gemini/config/` (plugins,
+  skills, MCP servers) and `~/.gemini/antigravity-cli/settings.json`. The
+  runtime state that `agy` itself writes under `~/.gemini/antigravity-cli/`
+  on every run is not configuration; the orchestrator's real checks of
+  section 11 list it before and after and record it;
 - add a key to `provides.json` or `capabilities.json` for launch flags or
   for more than one model per capability (question 1);
 - declare `browser` or another requirement for `agy`;
@@ -715,7 +759,7 @@ Record it as an observation or a Learn Back candidate.
 - [ ] Every model ID in an `agy*` `capabilities.json` is the section 5 value and a row of the section 3 `agy models` output, shown by readback and by the orchestrator's real `agy` checks of section 11, not by a test that copies IDs.
 - [ ] `check_dispatch.py routing` accepts a schema 1 file whose rule names `agy` then `codex`, and prints it back byte for byte.
 - [ ] `check_dispatch.py routing` accepts a schema 2 file whose resolution names each `agy*` adapter, and refuses one whose `agy*` candidate has an `effort`, with the text `not listed in adapter efforts`, the rule or entry and the harness named.
-- [ ] `resolve` of a rule naming `agy` returns `agy`, the resolved capability and the full model ID from `adapters/agy/capabilities.json`, with effort `None`; for a schema 1 `agy` candidate with an effort, it returns the effort omitted with its reason.
+- [ ] `resolve` of a rule naming `agy` returns `agy`, the resolved capability and the full model ID from `adapters/agy/capabilities.json`, with effort `None`, the reading of #29's acceptance that question 2 (A) asks the owner to confirm; for a schema 1 `agy` candidate with an effort, it returns the effort omitted with its reason.
 - [ ] A harness name with no adapter keeps the refusal bytes and phrase that TC-0005's two tests asserted for `agy`.
 - [ ] `render_bootstrap.py --adapter agy` (and each sibling) is refused as an invalid choice, asserted in `tests/test_adapter_facts.py`, and the `codex` and `claude-code` renders are byte for byte the entry commit's.
 - [ ] The global block names `adapters/agy/README.md`, `adapters/agy-claude/README.md` and `adapters/agy-orchestrator/README.md`, and differs from the entry commit's only in its adapter list.
@@ -730,7 +774,7 @@ Record it as an observation or a Learn Back candidate.
 | EB-01 Deliberate complexity       | `REQUIRED`       | Data files and docs only; no new key, command, schema field or code path | `git diff --name-only` against section 4; review |
 | EB-02 Correctness and contracts   | `REQUIRED`       | Every `agy` fact comes from a probe; the existing golden rows hold; Demerzel's readers keep their inputs | Golden tests; real-CLI checks of section 11 |
 | EB-03 Verification and tests      | `REQUIRED`       | Test-first for each unit, failing-before evidence, mutation proof of every new assertion | Commands in section 11 |
-| EB-04 Security and privacy        | `REQUIRED`       | No write to the owner's `~/.gemini/` or `routing.json`; read-only roles documented with `--mode plan`; probes run outside the repository | Readback; `git status --porcelain` |
+| EB-04 Security and privacy        | `REQUIRED`       | Nobody writes the owner's `agy` configuration (`~/.gemini/GEMINI.md`, `~/.gemini/config/`, `~/.gemini/antigravity-cli/settings.json`) or `routing.json`; the Build never runs `agy`; the runtime state the CLI writes under `~/.gemini/antigravity-cli/` during the orchestrator's checks is listed before and after, its new paths recorded, and only the checks' own conversations cleaned; read-only roles documented with `--mode plan`; probes run outside the repository | Readback; `git status --porcelain`; the state listings in section 16 |
 | EB-05 Maintainability             | `REQUIRED`       | A model rename touches one `capabilities.json`; no adapter name enters code | `rg` of section 11 |
 | EB-06 Dependencies                | `REQUIRED`       | Standard library only; `agy` is a harness, not a Radiant dependency | Diff review |
 | EB-07 Diagnosis                   | `REQUIRED`       | An effort on an `agy*` candidate is refused naming rule, harness and effort | Assertion on message text |
@@ -852,19 +896,45 @@ or newer, and records each command, exit code and the relevant output line
 in the place the Build leaves for them in section 16:
 
 ```text
+STATE="$(mktemp -d)"
+find ~/.gemini/antigravity-cli -mindepth 1 -maxdepth 2 | sort > "$STATE/before.txt"
 agy --version
 agy models
-agy -p "Reply with exactly: OK" --model <ID> --mode plan --output-format json --print-timeout 180s
+agy -p "Reply with exactly: OK" --model <ID> --mode plan --output-format json --print-timeout 180s --log-file "$STATE/<ID>.log"
+find ~/.gemini/antigravity-cli -mindepth 1 -maxdepth 2 | sort > "$STATE/after.txt"
+comm -13 "$STATE/before.txt" "$STATE/after.txt"
+agy conversations clean --dry-run <conversation_id>...
+agy conversations clean --yes <conversation_id>...
+find ~/.gemini/antigravity-cli -mindepth 1 -maxdepth 2 | sort > "$STATE/cleaned.txt"
+comm -13 "$STATE/before.txt" "$STATE/cleaned.txt"
 ```
 
 The timeout is 180 seconds for every ID, because the Orchestrator probe of
 section 3 needed more than 120.
 
-The third command runs once per distinct ID of the three `agy*`
-`capabilities.json` files, outside the repository. Each ID must be a row of
-`agy models`, and each run must end with `"status":"SUCCESS"`; a run that
-fails with `backend returned an empty conversation id` is retried once, and
-both runs are recorded. A missing ID or a second failure is HOLD.
+The `agy -p` command runs once per distinct ID of the three `agy*`
+`capabilities.json` files, from a temporary directory outside the
+repository. Each ID must be a row of `agy models`, and each run must end
+with `"status":"SUCCESS"`; a run that fails with
+`backend returned an empty conversation id` is retried once, and both runs
+are recorded. A missing ID or a second failure is HOLD.
+
+`agy` writes its own runtime state under `~/.gemini/antigravity-cli/` on
+every run, and `agy --help` (1.5.23) shows no flag or environment variable
+that moves it; `--log-file` moves only the log, so the commands send it to
+the temporary directory. That state is not the owner's configuration, which
+no step writes. The `find` listings hold paths only, never file contents.
+The orchestrator records in section 16 the new paths of
+`comm -13 before after`, and notes that existing files such as
+`history.jsonl` may also have grown, which a path listing does not show.
+
+Cleanup uses only the CLI's own command, on exactly the `conversation_id`
+values that the check runs printed, first with `--dry-run`, then with
+`--yes`; it never uses `--older-than`, `--min-size` or `--keep-recent`,
+which could match the owner's other conversations. The second comparison,
+`comm -13 before cleaned`, records whatever the command left; those paths
+stay in place and are listed in section 16, because deleting files by hand
+under the owner's `~/.gemini/` is outside this contract.
 
 ## Focused verification
 
@@ -941,14 +1011,14 @@ After execution:
 
 The task can only be declared `DONE` when:
 
-- [ ] a routing rule with `{"harness": "agy"}` validates and resolves to the full model ID of `adapters/agy/capabilities.json` for the resolved capability; under question 2 (A) that ID names the effort, and the resolved `effort` is `None` (issue #29);
+- [ ] a routing rule with `{"harness": "agy"}` validates and resolves as issue #29's acceptance reads under the answer to question 2 of section 5, confirmed by the owner in section 18: under (A), to the full listed model ID of `adapters/agy/capabilities.json` for the resolved capability, whose name fixes the effort, with resolved `effort` `None`; under (B), to the family ID of that file and an effort from the adapter's `efforts` (issue #29);
 - [ ] `python3 -m unittest discover -s tests -v` passes, with the `agy` facts, dispatch and golden tests of section 7 (issue #29);
 - [ ] `python3 validators/check_repository.py` passes and `check_dispatch.py routing docs/routing.example.json` exits 0 (issue #29);
 - [ ] both golden tables of section 11 hold: the schema 1 table on the unchanged fixture, and the example table with every `agy` row;
 - [ ] `docs/routing.md` and the example show an `agy` rule, including critique of a Codex Build by Claude through `agy` (issue #29);
 - [ ] `cmp` shows the `codex` and `claude-code` renders and the schema 1 routing output unchanged, and the global block changed only in its adapter list;
 - [ ] `git diff --name-only <entry>..HEAD` shows no file in `validators/`, `adapters/render_bootstrap.py`, `adapters/codex/`, `adapters/claude-code/` or `tests/fixtures/`;
-- [ ] the orchestrator's real `agy` checks of section 11 pass and are recorded with their output;
+- [ ] the orchestrator's real `agy` checks of section 11 pass and are recorded with their output, with the new runtime paths under `~/.gemini/antigravity-cli/`, the cleanup result and the paths it left;
 - [ ] the model-ID scan of section 11 finds nothing outside its exclusions;
 - [ ] the Completion report lists the follow-up issues of section 16 for the orchestrator to open: the owner's dotfiles routing, the living pages, and, under the recommended answers, `agy` subagents and the `browser` probe;
 - [ ] all applicable checks in section 11 pass;
@@ -1017,7 +1087,10 @@ commit, verification evidence with failing-before runs and the mutation
 table, engineering notes, remaining limitations, Learn Back candidate and
 provenance. The Build does not run `agy`: it leaves a marked subsection,
 "Real `agy` checks", empty for the orchestrator, who runs the checks of
-section 11 after the Build and records them there before the critique.
+section 11 after the Build and records them there before the critique:
+each command and exit code, the new paths under
+`~/.gemini/antigravity-cli/` from the before and after listings, the
+`agy conversations clean` output, and the paths left after cleanup.
 
 Follow-ups for the orchestrator to open as issues once the owner approves,
 each assigned to `faelplg`, labelled with its type and added to the project:
@@ -1025,8 +1098,11 @@ each assigned to `faelplg`, labelled with its type and added to the project:
 - the owner's `routing.json` in faelplg/dotfiles names the `agy*` adapters;
 - the living pages in `faelplg/design-systems` gain the `agy` adapters and
   ADR-0005;
-- under question 5 (A), file-defined `agy` subagents: verify a path and a
-  per-agent model, then decide `subagents`;
+- under question 5 (A), "feat(adapters): render Radiant subagents for agy",
+  which carries the part of #29's scope this contract narrows (the agent
+  template in `adapters/agy/` and its bootstrap support): verify a
+  file-defined subagent path and a per-agent model, then decide
+  `subagents`, the template and the renderer change;
 - a probe of the `agy` browser tools' effect before any `provides` term;
 - Demerzel launch support for `agy`, inside faelplg/demerzel#60 or its own
   issue there.
