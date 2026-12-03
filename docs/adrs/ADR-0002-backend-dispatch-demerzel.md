@@ -5,7 +5,7 @@
 - Owner: Fael
 - Originating Radiant revision: `604c2a0b5103005e54b6a6089433f42d10d31320`
 - Implementation: PR #20, merge `78f133c82deabf96871ee92fa50632db99acf494`
-- Partly superseded by: [ADR-0003](ADR-0003-demerzel-independent-core.md)
+- Partly superseded by: [ADR-0003](ADR-0003-demerzel-independent-core.md); [ADR-0004](ADR-0004-routing-policy-and-resolution.md) ("Routing rules format")
 
 This ADR records the design approved in conversation with the owner. The
 operational rules live in the contract template, in the

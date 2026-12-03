@@ -258,3 +258,8 @@ pinned revision's `validators/check_dispatch.py`, without a second reader.
 Radiant works without it; the decisions are in
 [ADR-0002](adrs/ADR-0002-backend-dispatch-demerzel.md) and
 [ADR-0003](adrs/ADR-0003-demerzel-independent-core.md).
+
+The [note for Demerzel](routing.md#note-for-demerzel) describes the adapter
+facts and folded routing output available to
+[Demerzel #60](https://github.com/faelplg/demerzel/issues/60), while backend
+launch mechanics stay in the consumer.

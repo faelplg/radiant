@@ -4,13 +4,13 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #35`\
-**Status:** `READY` - proposal; it does not authorize the Build\
+**Status:** `VERIFY` - Build complete on 2026-12-03; final review and acceptance pending\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change reaches `validators/check_dispatch.py`, the dispatch gate Demerzel calls through its pin, the routing format every user's `routing.json` follows, and `check_repository.py`, the CI gate of every Radiant change\
 **Capability:** `default`\
 **Engineering Baseline:** `Radiant Engineering Baseline v0.1`\
 **Engineering Profile:** `none`\
-**Entry commit:** recorded at activation; the planning baseline is `4e4ff16d43ea83c589b3557cea99227029f7769a`\
+**Entry commit:** `ee7f40d044e1910e3b90a249ced25695be96b4a1`; the planning baseline is `4e4ff16d43ea83c589b3557cea99227029f7769a`\
 **Tracking:** [issue #35](https://github.com/faelplg/radiant/issues/35), sub-issue of epic [#30](https://github.com/faelplg/radiant/issues/30); related [#29](https://github.com/faelplg/radiant/issues/29) (open), [#63](https://github.com/faelplg/radiant/issues/63) (closed by PR #75), [#64](https://github.com/faelplg/radiant/issues/64) (open, out of scope) and [faelplg/demerzel#60](https://github.com/faelplg/demerzel/issues/60) (the consumer follow-up)
 
 Routing: the Build runs as `radiant-dev` at `standard`, the build tier, on
@@ -20,11 +20,25 @@ defines. Model IDs go only in the provenance lines of the Completion report,
 as [radiant-delegation](../../skills/radiant-delegation/SKILL.md#provenance)
 requires.
 
-Activation: none yet. The owner answered the seven questions of
-[section 5](#5-required-outputs) on 2026-12-01, as recorded in
-[section 18](#18-owner-decisions); Build authorization is still pending.
-When the owner authorizes the Build, the activation commit records the
-entry commit, the Demerzel commit of section 3 and the move out of `READY`.
+Activation: the owner authorized the Build on 2026-12-03 at 00:25 BRT:
+"Pode fazer o build." ("You may run the Build."). The Demerzel compatibility
+probe uses commit `67215da9f0b0c5b1beca1451f161872ff7d62645`. Before
+activation, the orchestrator confirmed the owner's `routing.json` present
+at its default path.
+
+
+### Clarification 2026-12-03: historical schema 1 fixture (confirmed)
+
+During the Build, the Build raised HOLD on a contract inconsistency: section
+11 requires `tests/fixtures/routing-schema1.json` to preserve the planning
+baseline byte for byte, including model IDs in historical `why` text,
+while the model-ID scan did not exclude it. The orchestrator recommended
+option 1 - keep the fixture unchanged and exempt it as historical test
+evidence in sections 7, 11 and 12 - and the owner confirmed it on
+2026-12-03 as decision 8 of section 18. Both baseline byte comparisons
+remain required, and the fixture stays immutable. This confirms the scope
+of owner decision 4 rather than departing from it. Entries 1 to 7 of
+section 18 are unchanged.
 
 ## 1. Objective
 
@@ -603,18 +617,18 @@ Record it as an observation or a Learn Back candidate.
 
 # 7. Functional requirements
 
-- [ ] `validators/adapter_facts.py` lists as adapters exactly the directories of `adapters/` that hold `README.md`, `capabilities.json` and `provides.json`, and reads each one's models and facts; `check_dispatch.py`, `check_repository.py` and `render_bootstrap.py` use it, and no adapter name is written in their code.
-- [ ] `provides.json` without `cli`, `efforts` or `subagents`, with an unknown key, a `cli` with whitespace, a repeated or empty effort, or a `subagents` whose template is not a file of that adapter, is refused, naming the file and the key.
-- [ ] `render_bootstrap.py --adapter` offers the adapters whose `subagents` is not `null`, and for codex and claude-code renders files byte for byte equal to the entry commit's.
-- [ ] A schema 1 `routing.json` validates with the same errors as at the entry commit, and `check_dispatch.py routing` prints the same bytes for it.
-- [ ] A schema 2 file is refused, naming the rule or entry, for: an unknown key at any level, a `resolve` or `default` naming no entry, an unreferenced entry, a rule `capability` outside the three, a candidate capability below a referencing rule's capability, a harness without an adapter (with the text `harness without an adapter`), and an effort outside the adapter's `efforts` (owner decision 2).
-- [ ] `fold` of a schema 2 file gives the schema 1 shape, with the rule's `capability` on each candidate that lacks one; `fold` of the new example equals the baseline fixture in every field except `schema` and `why`.
-- [ ] `resolve` gives the golden table of section 11 for the baseline fixture and for the new example, for every rule and default, every floor and `requires` of `[]` and `["browser"]`; an unknown rule id is an error.
-- [ ] On synthetic rules, `resolve` falls back to the next candidate when the first is not viable, returns `HOLD` when every candidate's capability is below the floor, skips a harness without an adapter, and, for a schema 1 file, returns an effort outside the adapter's `efforts` as omitted with its reason; the schema 2 case is the validation refusal of the item above (owner decision 2).
-- [ ] `check_dispatch.py routing` on a schema 2 file prints the folded schema 1 shape, `{"schema": 2, "rules": [...], "default": [...]}` (owner decision 1).
-- [ ] `docs/routing.example.json` is schema 2 and passes `check_repository.py` and `check_dispatch.py routing`.
-- [ ] Adding the fixture adapter of section 5 needs no change outside its directory and the global block line.
-- [ ] After the Build, the Radiant tree outside `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/` and the historical evidence in `docs/adrs/ADR-0001-delegation-roles.md` names no model ID (owner decision 4).
+- [x] `validators/adapter_facts.py` lists as adapters exactly the directories of `adapters/` that hold `README.md`, `capabilities.json` and `provides.json`, and reads each one's models and facts; `check_dispatch.py`, `check_repository.py` and `render_bootstrap.py` use it, and no adapter name is written in their code.
+- [x] `provides.json` without `cli`, `efforts` or `subagents`, with an unknown key, a `cli` with whitespace, a repeated or empty effort, or a `subagents` whose template is not a file of that adapter, is refused, naming the file and the key.
+- [x] `render_bootstrap.py --adapter` offers the adapters whose `subagents` is not `null`, and for codex and claude-code renders files byte for byte equal to the entry commit's.
+- [x] A schema 1 `routing.json` validates with the same errors as at the entry commit, and `check_dispatch.py routing` prints the same bytes for it.
+- [x] A schema 2 file is refused, naming the rule or entry, for: an unknown key at any level, a `resolve` or `default` naming no entry, an unreferenced entry, a rule `capability` outside the three, a candidate capability below a referencing rule's capability, a harness without an adapter (with the text `harness without an adapter`), and an effort outside the adapter's `efforts` (owner decision 2).
+- [x] `fold` of a schema 2 file gives the schema 1 shape, with the rule's `capability` on each candidate that lacks one; `fold` of the new example equals the baseline fixture in every field except `schema` and `why`.
+- [x] `resolve` gives the golden table of section 11 for the baseline fixture and for the new example, for every rule and default, every floor and `requires` of `[]` and `["browser"]`; an unknown rule id is an error.
+- [x] On synthetic rules, `resolve` falls back to the next candidate when the first is not viable, returns `HOLD` when every candidate's capability is below the floor, skips a harness without an adapter, and, for a schema 1 file, returns an effort outside the adapter's `efforts` as omitted with its reason; the schema 2 case is the validation refusal of the item above (owner decision 2).
+- [x] `check_dispatch.py routing` on a schema 2 file prints the folded schema 1 shape, `{"schema": 2, "rules": [...], "default": [...]}` (owner decision 1).
+- [x] `docs/routing.example.json` is schema 2 and passes `check_repository.py` and `check_dispatch.py routing`.
+- [x] Adding the fixture adapter of section 5 needs no change outside its directory and the global block line.
+- [x] After the Build, the Radiant tree outside `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/`, the historical evidence in `docs/adrs/ADR-0001-delegation-roles.md` and the immutable `tests/fixtures/routing-schema1.json` names no model ID (owner decision 4, confirmed by owner decision 8 of 2026-12-03).
 
 # 8. Engineering Check
 
@@ -778,11 +792,13 @@ decision 2).
   file, at the entry commit and at the end, and compares the two exit codes
   and, with `cmp`, the two stdouts; the Build never opens the file.
 - `rg` over `validators/` and `adapters/render_bootstrap.py` finds no
-  adapter name in code. By owner decision 4, `rg` over the tree, outside
-  `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/` and
-  `docs/adrs/ADR-0001-delegation-roles.md`, whose usage evidence is
-  historical and read-only, finds no model ID from the adapters; the test
-  reads the IDs from the files.
+  adapter name in code. By owner decisions 4 and 8, `rg` over the tree,
+  outside `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/`,
+  `docs/adrs/ADR-0001-delegation-roles.md` and
+  `tests/fixtures/routing-schema1.json`, finds no model ID from the adapters.
+  The ADR evidence and the byte-exact fixture are historical and read-only;
+  the fixture exclusion is confirmed by owner decision 8 of 2026-12-03.
+  Tests otherwise read model IDs from the maps.
 
 ## Readback
 
@@ -818,19 +834,24 @@ After execution:
 
 The task can only be declared `DONE` when:
 
-- [ ] `python3 validators/check_dispatch.py routing docs/routing.example.json` exits 0 on the schema 2 example, and `check_repository.py` passes (issue #35);
-- [ ] `python3 -m unittest discover -s tests -p test_routing_resolution.py` passes, asserting every row of the golden table for the schema 1 baseline and the schema 2 example (issue #35);
-- [ ] `cmp` shows that `check_dispatch.py routing` on the baseline fixture prints the same bytes as the entry commit on its example, and that rendered subagents and the global block are unchanged;
-- [ ] `rg` finds no adapter name in `validators/` code or `adapters/render_bootstrap.py`, and no file outside `adapters/*/provides.json` holds the facts of `cli`, `efforts` and `subagents` as data: `rg` over `validators/` and `adapters/render_bootstrap.py` finds no launch command table, effort list, agent template name, extension or read-only line, and no doc outside `docs/plans/` and `docs/history/` restates an adapter's effort list; a routing rule's `effort` uses a level and does not count (issue #35);
-- [ ] the fixture adapter test passes with no change outside its directory and the global block line;
-- [ ] a routing rule naming `agy` fails validation as at the planning baseline, as section 11 states, and the Completion report records that the `agy` routes of the 2026-11-24 owner routing are not covered until #29 lands;
-- [ ] `git diff --name-only <entry>..HEAD` shows no `adapters/*/capabilities.json` change and no file outside the Allowed scope;
-- [ ] `docs/integration.md` has the note for Demerzel, linking faelplg/demerzel#60 (issue #35);
-- [ ] the owner's `routing.json` was confirmed present before activation, and the orchestrator's before and after runs on it exit with the same code and print the same bytes;
+- [x] `python3 validators/check_dispatch.py routing docs/routing.example.json` exits 0 on the schema 2 example, and `check_repository.py` passes (issue #35);
+- [x] `python3 -m unittest discover -s tests -p test_routing_resolution.py` passes, asserting every row of the golden table for the schema 1 baseline and the schema 2 example (issue #35);
+- [x] `cmp` shows that `check_dispatch.py routing` on the baseline fixture prints the same bytes as the entry commit on its example, and that rendered subagents and the global block are unchanged;
+- [x] `rg` finds no adapter name in `validators/` code or `adapters/render_bootstrap.py`, and no file outside `adapters/*/provides.json` holds the facts of `cli`, `efforts` and `subagents` as data: `rg` over `validators/` and `adapters/render_bootstrap.py` finds no launch command table, effort list, agent template name, extension or read-only line, and no doc outside `docs/plans/` and `docs/history/` restates an adapter's effort list; a routing rule's `effort` uses a level and does not count (issue #35);
+- [x] the fixture adapter test passes with no change outside its directory and the global block line;
+- [x] a routing rule naming `agy` fails validation as at the planning baseline, as section 11 states, and the Completion report records that the `agy` routes of the 2026-11-24 owner routing are not covered until #29 lands;
+- [x] `git diff --name-only <entry>..HEAD` shows no `adapters/*/capabilities.json` change and no file outside the Allowed scope;
+- [x] `docs/integration.md` has the note for Demerzel, linking faelplg/demerzel#60 (issue #35);
+- [x] the owner's `routing.json` was confirmed present before activation, and the orchestrator's before and after runs on it exit with the same code and print the same bytes;
 - [ ] all applicable checks in section 11 pass;
-- [ ] there was no change outside the Allowed scope;
-- [ ] relevant limitations are recorded;
-- [ ] the final evidence was read, not just presumed from the exit code.
+- [x] there was no change outside the Allowed scope;
+- [x] relevant limitations are recorded;
+- [x] the final evidence was read, not just presumed from the exit code.
+- [x] the model-ID scan finds no adapter model ID outside `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/`, the historical evidence in `docs/adrs/ADR-0001-delegation-roles.md` and the immutable `tests/fixtures/routing-schema1.json`, per owner decision 8 of 2026-12-03; both fixture byte comparisons still pass.
+
+The remaining unchecked item includes final independent critique and readback
+of the docs and final owner acceptance. Automated checks pass; that does not
+grant final acceptance.
 
 # 13. HOLD conditions
 
@@ -882,34 +903,231 @@ The agent may not, without HOLD:
 
 ### Status
 
-`DONE | HOLD | FAIL`
+`DONE` for the authorized Build; contract status `VERIFY` on 2026-12-03.
+The [template](../../templates/task-contract.md) includes `VERIFY`, not
+`REVIEW`. [TC-0004](TC-0004-practice-validator.md#16-completion-report) was
+marked `DONE` only after owner-reported independent critique and orchestrator
+acceptance. Here the unit .1 and .2 critiques were reported by the
+orchestrator, and the owner confirmed the fixture exemption on 2026-12-03
+(decision 8 of section 18), while final docs review and acceptance remain
+pending. No acceptance date is invented.
+
+Part B resumed after the orchestrator's 2026-12-03 option 1 clarification
+resolved HOLD. The fixture stays byte-identical. No network, push, PR, issue
+creation, branch switch, consumer edit, pin bump or owner-routing read was
+performed. There is no active-contract pointer to clear in this repository.
 
 ### Changed
 
-- `[path]: [what changed]`, with line references cited alongside the commit
+Line references in the implementation rows refer to the indicated commits;
+the docs row refers to the files delivered with this report.
+
+| Commit or increment | Paths and evidence |
+| --- | --- |
+| `ec27c9f` activation | This contract:7 and :25: authorization, entry revision, fixed Demerzel probe revision and orchestrator's owner-file presence confirmation |
+| `59c4290` unit .1 | `validators/adapter_facts.py:14`: discovery; :30: model/fact reader; `validators/dispatch_formats.py:24`: declaration rules; `adapters/render_bootstrap.py:40`: rendering from facts; both `adapters/*/provides.json:1`; `tests/test_adapter_facts.py:15`, `tests/test_repository.py:191`: fact and fixture checks |
+| `058499a` unit .1 critique fixes | `validators/adapter_facts.py:39`: relative labels; `validators/dispatch_formats.py:31`: checks only for present values; `tests/test_integration.py:320`: null-adapter filtering; `adapters/render_bootstrap.py:90`: duplicate root removed; regression tests in the allowed test files |
+| `b52070c` unit .2 | `validators/routing_resolution.py:12`: fold; :31: reference resolve; `validators/dispatch_formats.py:263`: schema 2 rules; `validators/check_dispatch.py:44`: folded output; `validators/check_repository.py:80`: shared facts for routing; `docs/routing.example.json:1`; schema 1 fixture and golden, command, format and repository tests |
+| `065df2c` unit .2 critique nits | `validators/dispatch_formats.py:336`: effort diagnostics; `validators/check_dispatch.py:46`: schema-specific discovery; `tests/test_routing_resolution.py:139`: absent effort has no omission reason; format regressions |
+| Unit .3, this docs commit | `docs/routing.md:1`: facts, both schemas, fold, migration and consumer note; `docs/integration.md:262`: Demerzel follow-up pointer; `validators/README.md:15`: shared reader/reference library and output protocol; adapter READMEs and `docs/verification.md`: pointers only; ADR-0004; ADR-0002:8 supersession pointer only; this contract's evidence and confirmed fixture decision |
+
+Inventory rows 1 to 7 have these outcomes:
+
+| Row | Fate in the delivery |
+| --- | --- |
+| 1, adapter list | Shared discovery/fact module used by gates and renderer; fixture extension and incomplete-directory tests; hand-written navigation retained |
+| 2, CLI | `cli` in each declaration; guide and Demerzel #60 note explain consumer adoption |
+| 3, efforts | `efforts` in each declaration; schema 2 validates against them; schema 1 omission behavior retained; docs point to the lists |
+| 4, subagents | Template, extension and read-access text moved into `subagents`; renderer uses them and output bytes are unchanged |
+| 5, models | Capability maps unchanged; current model copies removed from guide/example; immutable historical fixture explicitly exempted from scans |
+| 6, mixed policy/resolution | Schema 2 example, validator and fold; schema 1 kept; migration guide and ADR-0004 explain the split |
+| 7, resolution | Reference library and golden/synthetic tests; consumer algorithm and launch mechanics left in Demerzel, with #60 as follow-up |
 
 ### Verification evidence
 
-```text
-[commands and results, including failing-before runs, mutations and byte comparisons]
-```
+Commands below were run at the repository root with Python 3.14; the code
+uses Python 3.9+ APIs and no new runtime dependency. This Build did not run a
+separate Python 3.9 interpreter. Detailed commands, full output, exit codes,
+failing-before runs and mutation logs were retained in ephemeral local
+session logs. The reproducible gates and results are recorded inline below.
+
+| Verification | Result |
+| --- | --- |
+| `PYTHONDONTWRITEBYTECODE=1 python3 validators/check_repository.py` | Exit 0; document/link/anchor and repository checks pass |
+| `python3 -m unittest discover -s tests -v` | Exit 0; 206 tests, OK |
+| `python3 validators/check_contract.py docs/plans/TC-0005-single-source-harness-facts.md` | Exit 0; template 0.4; tdd, test-strategy, solid-ocp, adr |
+| `python3 validators/check_dispatch.py units docs/plans/TC-0005-single-source-harness-facts.md` | Exit 0; three execution units unchanged |
+| `python3 validators/check_dispatch.py routing docs/routing.example.json` | Exit 0; schema 2 marker with rules/use/default derived view |
+| `python3 -m unittest discover -s tests -p test_routing_resolution.py -v` | Exit 0; 17 tests, OK |
+| `git diff --check` and `git diff --cached --check` | Exit 0; no whitespace errors |
+| Planning-baseline example against `tests/fixtures/routing-schema1.json`, using `git show` and `cmp` | Exit 0; exact bytes preserved |
+| Schema 1 fixture's routing stdout against entry example stdout, using `cmp` | Exit 0; exact output bytes preserved |
+| Global block, both subagent sets and units-template stdout against supplied entry artifacts and an independent reconstruction from `git archive` | Every cmp/diff exits 0; both render revisions use the same root for absolute pointers; current CLI outputs also compared |
+| Model-ID `rg` with the section 11 exclusions, including the clarified historical fixture exception | Exit 1; no matches |
+| Adapter-name/fact-table `rg` over `validators/` and `adapters/render_bootstrap.py` | Exit 1; no matches for adapter names, launch tables, effort lists, templates, extensions or read-only lines |
+| Effort-list scan of Markdown outside plans/history | Exit 1; no copied adapter effort lists; individual routing requests remain valid uses |
+| Entry-to-delivery changed paths, plus staged/unstaged/untracked status | Only section 4 paths; capability maps, templates and consumer files unchanged |
+
+Golden evidence covers every rule and default at all three floors, with
+`requires: []` and `requires: [browser]`, for four views: schema 1 fixture,
+folded schema 2 example and each command's parsed stdout. These are 144
+row/scenario assertions: 72 selections and 72 HOLD results. Tests read model
+IDs from the adapters. Fold equality checks every field except schema and
+`why`. The `agy` schema 1 command asserts the exact refusal bytes from
+section 11, despite the fallback; schema 2 keeps the consumer's error phrase.
+
+Failing-before evidence:
+
+| Round | Observed before implementation |
+| --- | --- |
+| Unit .1 | Discovery import failed with ModuleNotFoundError; format tests reported 36 TypeErrors for the absent adapter-directory argument; fixture/repository tests had seven assertion failures. These API failures alone do not prove each rule; mutations below do |
+| Unit .1 critique fixes | Relative-label tests failed for both files; missing-key diagnostic tests had eight assertion failures; the null-adapter integration regression failed before filtering. An initial fixture-delimiter failure was corrected before reproducing that loop's failure |
+| Unit .2 | The schema 1 golden test first failed only because routing_resolution was absent. Schema 2 format tests then had 34 assertion failures, command tests two and fixture test one. After implementation, three migration assertions failed until the example migrated |
+| Unit .2 critique nits | Empty/whitespace efforts produced three duplicate-diagnostic failures; an unreferenced profile produced one empty-owner-label failure. The new omitted-effort assertion already passed because it protects existing behavior |
+| Unit .3 | Documentation delivery; no new runtime behavior or test-first code increment |
+
+Mutation proofs ran after their commits, one change at a time. Each killed
+mutation produced assertion failure, exit 1; each restoration used
+`git checkout -- <file>`, exit 0, followed by a passing full suite. The full
+suite grew from 166 to 170, then 203 and finally 206 tests. There were 19
+killed initial unit .1 mutations, 26 unit .1 critique-fix proofs, nine unit .2
+proofs and three unit .2 nit proofs. Each mutation is mapped below; reused
+format refusals in the 26-proof round use the same named format tests.
+
+| Mutation or group | Test that failed |
+| --- | --- |
+| Directory-only discovery | `test_adapter_facts.AdapterFactsTests.test_discovery_requires_all_three_files` |
+| Hard-coded render table | `test_repository.FixtureAdapterTests.test_fixture_passes_repository_routing_and_rendering` |
+| Outside template, missing template file, absolute template inside adapter | `test_dispatch_formats.ProvidesTests.test_template_must_be_a_file_within_adapter` |
+| Skip declaration validation | `test_adapter_facts.AdapterFactsTests.test_reader_names_file_and_invalid_key` |
+| Missing or unknown declaration key | `test_dispatch_formats.ProvidesTests.test_missing_and_unknown_keys_fail` |
+| Invalid provides type, unknown or repeated requirement | `test_dispatch_formats.ProvidesTests.test_provides_refusals` |
+| Invalid CLI | `test_dispatch_formats.ProvidesTests.test_cli_refusals` |
+| Invalid or repeated efforts | `test_dispatch_formats.ProvidesTests.test_efforts_refusals` |
+| Invalid subagent type, accepted missing key, unknown key, invalid template type, extension or read-access type | `test_dispatch_formats.ProvidesTests.test_subagents_shape_refusals` |
+| Absolute model or provides error labels | `test_repository.RepositoryCheckTests.test_broken_adapter_files_use_relative_posix_labels` |
+| Passing null adapter to renderer choices | `test_repository.FixtureAdapterTests.test_global_block_integration_supports_null_subagents` |
+| Duplicate missing provides, cli or efforts diagnostics | `test_dispatch_formats.ProvidesTests.test_missing_keys_report_only_the_missing_key` |
+| Duplicate missing template, extension or read-access diagnostics | `test_dispatch_formats.ProvidesTests.test_missing_subagent_keys_report_only_the_missing_key` |
+| Drop inherited rule capability | `test_routing_resolution.ResolutionTests.test_fold_inherits_rule_capability_and_preserves_candidate_override` |
+| Ignore candidate capability; skip provides | `test_routing_resolution.GoldenTableTests.test_schema1_golden_table` |
+| Below-floor candidate wins | `test_routing_resolution.ResolutionTests.test_all_candidates_below_floor_hold_with_each_reason` |
+| Stop instead of trying fallback | `test_routing_resolution.ResolutionTests.test_fallback_skips_missing_adapter` |
+| Apply unaccepted schema 1 effort | `test_routing_resolution.ResolutionTests.test_schema1_unaccepted_effort_is_omitted_with_reason` |
+| Accept unlisted schema 2 effort | `test_dispatch_formats.RoutingSchema2Tests.test_schema2_effort_outside_adapter_list_is_refused` |
+| Default for unknown rule | `test_routing_resolution.ResolutionTests.test_unknown_rule_is_an_error_not_default` |
+| Drop schema 1 why | `test_check_dispatch.RoutingCommandTests.test_schema1_output_preserves_why_and_exact_bytes` |
+| Duplicate empty-effort diagnostic | `test_dispatch_formats.RoutingSchema2Tests.test_empty_schema2_effort_has_only_the_nonempty_text_error` |
+| Empty owner parentheses | `test_dispatch_formats.RoutingSchema2Tests.test_unreferenced_profile_effort_error_has_no_empty_owner_parentheses` |
+| Omitted effort acquires omission reason | `test_routing_resolution.ResolutionTests.test_omitted_effort_is_none_without_an_omission_reason` |
+
+One earlier diagnostic-only mutation survived: removing an explicit missing
+subagent-key diagnostic still refused invalid input through value checks.
+The semantic mutation accepting incomplete objects was then killed. No
+surviving behavioral mutation is hidden by the counts above. A comparison
+helper also created bytecode in `adapters/`; the repository gate refused that
+incomplete directory, its newly created bytecode was removed, and the helper
+was changed to execute source without creating that artifact. The restored
+gate passed without weakening discovery.
+
+Demerzel compatibility was probed only with `git show` at activation revision
+`67215da9f0b0c5b1beca1451f161872ff7d62645`:
+
+- `src/radiant/catalog.ts:44-47` reads string model values and a string-list
+  `provides`, ignoring the new declaration keys.
+- `src/herdr/backend.ts:16-20` supplies the migrated CLI/effort facts;
+  :225-235 omits unsupported efforts; launch flags, branches and hooks remain
+  consumer mechanics.
+- `src/radiant/validators.ts:28,144-169` confirms the error phrase and
+  rules/use/default reader shape with optional approval and candidate
+  harness/capability/effort fields.
+- `src/radiant/route.ts:23-64` confirms candidate walking, provides, floor and
+  model lookup; `src/radiant/dispatch.ts:96-98,120-122` confirms unknown-rule
+  refusal and approval handling. These probes do not demonstrate runtime
+  adoption of a new pin.
+
+The orchestrator confirmed the owner's routing file before activation and
+reported that entry and after runs both exit 0. The saved entry and after
+stdout artifacts, retained only as ephemeral local session evidence,
+compared identical, exit 0. The Build compared only these artifacts and
+never opened the owner's `routing.json`; execution of those two owner-file commands
+is orchestrator-supplied evidence rather than a Build rerun.
+
+The orchestrator reported unit .1 critique `PASS WITH FIXES`, its fixes
+complete before .2, and unit .2 critique `PASS` with the three nits addressed
+in `065df2c`. Final docs critique, readback and acceptance remain with the
+orchestrator and owner (the fixture exemption was confirmed on 2026-12-03 as
+decision 8 of section 18). This report is a Build return, not an independent
+review of its own output.
 
 ### Engineering notes
 
-- `[relevant trade-off or N/A]`
+- Shared facts remain in two adapter files; the extra declaration keys do
+  not change the consumer's existing provides/model reader shapes. Named
+  resolution profiles preserve rules that share a capability but differ in
+  harness or effort. The fold preserves the consumer protocol.
+- The initial model-ID exclusion contradicted the required byte-exact schema
+  1 fixture. After the orchestrator recommended keeping the fixture
+  unchanged and exempting it as historical evidence, the owner confirmed
+  that exemption on 2026-12-03 as decision 8 of section 18: the fixture
+  stays in place, unchanged and subject to both byte comparisons. This
+  confirms the scope of owner decision 4 rather than departing from it.
+- The Build used radiant-cycle version 0.1.6 at entry revision
+  `ee7f40d044e1910e3b90a249ced25695be96b4a1` and conventional-commits. No
+  dependency or unrelated validator refactor was added.
 
 ### Remaining limitations
 
-- `[known limitation or none]`
-- The golden table does not cover the `agy` routes of the 2026-11-24 owner routing until #29 lands (section 11).
+- The golden table does not cover the `agy` routes of the 2026-11-24 owner
+  routing until [#29](https://github.com/faelplg/radiant/issues/29) lands.
+- `tests/fixtures/routing-schema1.json` is deliberately a historical
+  snapshot (exempt from the model-ID scan per owner decision 8 of
+  2026-12-03), so it contains old IDs and must not be used for live facts.
+- [Demerzel #60](https://github.com/faelplg/demerzel/issues/60) must adopt
+  `cli` and `efforts` and bump its pin; the owner's dotfiles migrate their
+  routing in their own change. No consumer or owner-file migration occurred.
+- The design-systems living-page update is tracked by the orchestrator under
+  the originating [#35](https://github.com/faelplg/radiant/issues/35) work;
+  no page or external repository was edited here. No separate follow-up issue
+  URL was supplied to this offline Build.
+- Schema 1 has no removal date. Any removal needs a later owner decision and
+  its own issue after Demerzel and dotfiles migrate; creating/linking that
+  issue is an orchestrator follow-up, not a removal approved by this Build.
+- Final acceptance remains pending. Tests and source probes establish the
+  recorded compatibility boundaries, not obedience in a new model session,
+  a fresh independent review of the docs or consumer runtime adoption.
 
 ### Learn Back candidate
 
-- `[what this task taught that may deserve change elsewhere, or none]`
+When a golden fixture must preserve historical text byte for byte, state its
+historical scan exception alongside that requirement during planning. This
+contract's inconsistency and resolution are concrete evidence; no shared
+skill or consumer process was changed automatically.
 
 ### Provenance
 
-- `[one line per round: role, capability, harness, full model ID, state, usage metric or its absence]`
+The following model/effort assignments and critique outcomes are reported by
+the orchestrator in the unit briefs, not independently introspected from the
+runtime by this Build. Counters/durations were not supplied, so usage is
+absent rather than inferred from the adapter default.
+
+- Activation and unit .1: radiant-dev, standard, codex, `gpt-6.1-sol`, medium,
+  Build returned DONE; contract then ACTIVE; usage unavailable.
+- Unit .1 critique: radiant-verifier, deep, agy, `gemini-4-neon-high`
+  (Gemini 4 Neon high), high, PASS WITH FIXES; usage unavailable.
+- Unit .1 critique fixes: radiant-dev, standard, codex, `gpt-6.1-sol`, medium,
+  DONE; fixes reported complete by the orchestrator before .2; usage unavailable.
+- Unit .2: radiant-dev, standard, codex, `gpt-6.1-sol`, medium, DONE;
+  usage unavailable.
+- Unit .2 critique: radiant-verifier, deep, agy, `gemini-4-neon-high`
+  (Gemini 4 Neon high), high, PASS with three nits; usage unavailable.
+- Unit .2 nits, Part A: radiant-dev, standard, codex, `gpt-6.1-sol`, medium,
+  DONE; usage unavailable.
+- Unit .3 docs, Part B: radiant-dev, standard, codex, `gpt-6.1-sol`, medium,
+  DONE for Build; contract VERIFY; usage unavailable.
+- Orchestrator: Tecbot; dispatch, critique collection, owner-routing evidence
+  and HOLD clarification reported in the briefs; final acceptance pending;
+  runtime model, harness and usage not supplied.
 
 # 17. Completion rule
 
@@ -922,7 +1140,8 @@ answering the seven questions of section 5. Each entry is the recommended
 option (A) of the question with the same number, quoted in the owner's
 Portuguese with a faithful English translation. These answers do not
 authorize the Build; Build authorization and activation are recorded
-separately when the owner gives them.
+separately when the owner gives them. Entry 8 records a later owner
+decision of 2026-12-03.
 
 1. **`2026-12-01`:** What `check_dispatch.py routing` prints for schema 2:
    option (A). "imprime o formato dobrado do schema 1, pra o Demerzel
@@ -970,3 +1189,16 @@ separately when the owner gives them.
    section 3 and the Demerzel compatibility check of section 11; the
    activation must record the Demerzel commit, and the Build reports the
    probe in section 16.
+8. **`2026-12-03`:** Historical schema 1 fixture exemption: after a
+   recommendation to keep `tests/fixtures/routing-schema1.json` where it is
+   and confirm the exception, the owner answered "1. Sim." ("Yes." -
+   affirming to keep `tests/fixtures/routing-schema1.json` in place and
+   confirm its exemption). The fixture stays in place as a frozen byte copy
+   of `4e4ff16d43ea83c589b3557cea99227029f7769a:docs/routing.example.json`
+   (including the historical model IDs in two `why` lines) and is exempt as
+   historical test evidence from the model-ID `rg` of sections 11 and 12,
+   like `docs/adrs/ADR-0001-delegation-roles.md`; both baseline byte
+   comparisons remain required. This confirms the scope of owner decision 4
+   rather than departing from it. **Contract impact:** the model-ID
+   exemption items of sections 7, 11 and 12, and the fixture's immutable,
+   byte-compared status in section 11.

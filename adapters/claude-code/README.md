@@ -55,6 +55,9 @@ changing models means editing that file, verifying and regenerating the
 subagents. Aliases are not used, so the evidence identifies the effective
 model.
 
+The [adapter facts and routing guide](../../docs/routing.md#adapter-facts)
+describes [provides.json](provides.json) and how its facts are consumed.
+
 ## Subagents
 
 The profiles in [agents.json](../../skills/radiant-delegation/agents.json)

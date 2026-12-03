@@ -75,6 +75,9 @@ The capability → full model ID mapping is in
 [capabilities.json](capabilities.json), this adapter's only source. Changing
 models means editing that file, verifying and regenerating the subagents.
 
+The [adapter facts and routing guide](../../docs/routing.md#adapter-facts)
+describes [provides.json](provides.json) and how its facts are consumed.
+
 ## Subagents
 
 The profiles in [agents.json](../../skills/radiant-delegation/agents.json)

@@ -17,7 +17,7 @@ from dispatch_formats import extract_units_block  # noqa: E402
 
 COMMAND = SOURCE / "validators/check_dispatch.py"
 TEMPLATE = SOURCE / "templates/task-contract.md"
-ROUTING = SOURCE / "docs/routing.example.json"
+ROUTING = SOURCE / "tests/fixtures/routing-schema1.json"
 
 
 def run(*args, stdin=None, env=None):
@@ -91,7 +91,7 @@ class RoutingCommandTests(unittest.TestCase):
         env.update(values)
         return env
 
-    def test_example_rules_pass_and_print_the_rules(self):
+    def test_schema1_rules_pass_and_print_the_rules(self):
         result = run("routing", str(ROUTING))
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(json.loads(result.stdout), json.loads(ROUTING.read_text(encoding="utf-8")))
@@ -138,6 +138,55 @@ class RoutingCommandTests(unittest.TestCase):
                                  str(path)], capture_output=True, text=True)
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertTrue(any("'ghost'" in error for error in json.loads(result.stdout)["errors"]))
+
+    def test_schema1_output_preserves_why_and_exact_bytes(self):
+        result = run("routing", str(ROUTING))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(result.stdout, json.dumps(json.loads(ROUTING.read_text()), ensure_ascii=False) + "\n")
+
+    def test_schema1_agy_fallback_keeps_exact_refusal_bytes(self):
+        data = {"schema": 1, "rules": [{"id": "docs-only", "when": "Docs",
+            "use": [{"harness": "agy"}, {"harness": "codex"}]}], "default": [{"harness": "codex"}]}
+        result = run("routing", "-", stdin=json.dumps(data))
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertEqual(result.stdout, '{"errors": ["rule \'docs-only\': harness without an adapter \'agy\'"]}\n')
+
+    def test_schema2_prints_folded_view_and_demerzel_shape(self):
+        from test_dispatch_formats import schema2_fixture
+        data = schema2_fixture()
+        data["policy"]["rules"][0].update(capability="deep", approval="human")
+        result = run("routing", "-", stdin=json.dumps(data))
+        self.assertEqual(result.returncode, 0, result.stderr)
+        expected = {"schema": 2, "rules": [{"id": "build", "when": "Build", "why": "Owner preference",
+            "approval": "human", "use": [{"harness": "codex", "effort": "medium", "capability": "deep"}]}],
+            "default": [{"harness": "codex", "effort": "medium"}]}
+        self.assertEqual(json.loads(result.stdout), expected)
+        # Mirror the fields read by Demerzel validators.ts:144-169.
+        for view in (json.loads(result.stdout), json.loads(run("routing", str(ROUTING)).stdout)):
+            self.assertIsInstance(view["rules"], list)
+            for rule in view["rules"]:
+                self.assertIsInstance(rule["id"], str)
+                self.assertIsInstance(rule["use"], list)
+                self.assertIn(rule.get("approval"), (None, "human"))
+            candidates = view["default"] + [candidate for rule in view["rules"] for candidate in rule["use"]]
+            for candidate in candidates:
+                self.assertLessEqual(set(candidate), {"harness", "capability", "effort"})
+                self.assertIsInstance(candidate["harness"], str)
+                for field in ("capability", "effort"):
+                    if field in candidate:
+                        self.assertIsInstance(candidate[field], str)
+
+    def test_schema2_agy_refusal_keeps_consumer_error_phrase(self):
+        from test_dispatch_formats import schema2_fixture
+        data = schema2_fixture()
+        data["resolution"]["implementation"][0]["harness"] = "agy"
+        result = run("routing", "-", stdin=json.dumps(data))
+        self.assertEqual(result.returncode, 1, result.stderr)
+        self.assertIn("harness without an adapter", result.stdout)
+        self.assertIn("agy", result.stdout)
+
+    def test_no_resolve_command_is_added(self):
+        self.assertEqual(run("resolve").returncode, 2)
 
     def test_invalid_json_and_missing_file_exit_1(self):
         path = self.dir / "routing.json"
