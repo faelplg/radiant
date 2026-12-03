@@ -32,12 +32,12 @@ at its default path.
 The orchestrator resolved a contract inconsistency after the Build raised
 HOLD: section 11 requires `tests/fixtures/routing-schema1.json` to preserve
 the planning baseline byte for byte, including model IDs in historical
-`why` text, while the model-ID scan did not exclude it. The owner's request
-to resume supplies the orchestrator's option 1 decision: keep the fixture
-unchanged and exempt it as historical test evidence in sections 7, 11 and 12.
-Both baseline byte comparisons remain required. This clarifies the scope of
-owner decision 4 rather than departing from it; owner confirmation at review
-is still pending. The original seven owner decisions below are unchanged.
+`why` text, while the model-ID scan did not exclude it. The orchestrator
+chose option 1 within its brief: keep the fixture unchanged and exempt it as
+historical test evidence in sections 7, 11 and 12; owner confirmation at
+review is pending. Both baseline byte comparisons remain required. This
+clarifies the scope of owner decision 4 rather than departing from it. The
+original seven owner decisions below are unchanged.
 
 ## 1. Objective
 
@@ -841,12 +841,11 @@ The task can only be declared `DONE` when:
 - [x] a routing rule naming `agy` fails validation as at the planning baseline, as section 11 states, and the Completion report records that the `agy` routes of the 2026-11-24 owner routing are not covered until #29 lands;
 - [x] `git diff --name-only <entry>..HEAD` shows no `adapters/*/capabilities.json` change and no file outside the Allowed scope;
 - [x] `docs/integration.md` has the note for Demerzel, linking faelplg/demerzel#60 (issue #35);
-- [x] the owner's `routing.json` was confirmed present before activation; the orchestrator reports before and after runs both exit 0 with identical bytes, and saved stdout artifacts compare equal without the Build opening the owner's file;
+- [x] the owner's `routing.json` was confirmed present before activation, and the orchestrator's before and after runs on it exit with the same code and print the same bytes;
 - [ ] all applicable checks in section 11 pass;
 - [x] there was no change outside the Allowed scope;
 - [x] relevant limitations are recorded;
 - [x] the final evidence was read, not just presumed from the exit code.
-
 - [x] the model-ID scan finds no adapter model ID outside `adapters/*/capabilities.json`, `docs/plans/`, `docs/history/`, the historical evidence in `docs/adrs/ADR-0001-delegation-roles.md` and the immutable `tests/fixtures/routing-schema1.json`, using the dated clarification above; both fixture byte comparisons still pass.
 
 The remaining unchecked item includes final independent critique and readback
@@ -947,8 +946,8 @@ Inventory rows 1 to 7 have these outcomes:
 Commands below were run at the repository root with Python 3.14; the code
 uses Python 3.9+ APIs and no new runtime dependency. This Build did not run a
 separate Python 3.9 interpreter. Detailed commands, full output, exit codes,
-failing-before runs and mutation logs are in the session evidence log
-`/tmp/tc-0005/evidence.md`; the reproducible gates are recorded here too.
+failing-before runs and mutation logs were retained in ephemeral local
+session logs. The reproducible gates and results are recorded inline below.
 
 | Verification | Result |
 | --- | --- |
@@ -1046,10 +1045,10 @@ Demerzel compatibility was probed only with `git show` at activation revision
   adoption of a new pin.
 
 The orchestrator confirmed the owner's routing file before activation and
-reported that entry and after runs both exit 0. The saved stdout files
-`/tmp/tc-0005/entry/owner-routing.out` and `/tmp/tc-0005/owner-after.out`
-compare identical, exit 0. The Build compared only these artifacts and never
-opened the owner's `routing.json`; execution of those two owner-file commands
+reported that entry and after runs both exit 0. The saved entry and after
+stdout artifacts, retained only as ephemeral local session evidence,
+compared identical, exit 0. The Build compared only these artifacts and
+never opened the owner's `routing.json`; execution of those two owner-file commands
 is orchestrator-supplied evidence rather than a Build rerun.
 
 The orchestrator reported unit .1 critique `PASS WITH FIXES`, its fixes
