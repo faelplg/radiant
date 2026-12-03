@@ -4,13 +4,13 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #35`\
-**Status:** `READY` - proposal; it does not authorize the Build\
+**Status:** `ACTIVE` - Build authorized on 2026-12-03 at 00:25 BRT\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change reaches `validators/check_dispatch.py`, the dispatch gate Demerzel calls through its pin, the routing format every user's `routing.json` follows, and `check_repository.py`, the CI gate of every Radiant change\
 **Capability:** `default`\
 **Engineering Baseline:** `Radiant Engineering Baseline v0.1`\
 **Engineering Profile:** `none`\
-**Entry commit:** recorded at activation; the planning baseline is `4e4ff16d43ea83c589b3557cea99227029f7769a`\
+**Entry commit:** `ee7f40d044e1910e3b90a249ced25695be96b4a1`; the planning baseline is `4e4ff16d43ea83c589b3557cea99227029f7769a`\
 **Tracking:** [issue #35](https://github.com/faelplg/radiant/issues/35), sub-issue of epic [#30](https://github.com/faelplg/radiant/issues/30); related [#29](https://github.com/faelplg/radiant/issues/29) (open), [#63](https://github.com/faelplg/radiant/issues/63) (closed by PR #75), [#64](https://github.com/faelplg/radiant/issues/64) (open, out of scope) and [faelplg/demerzel#60](https://github.com/faelplg/demerzel/issues/60) (the consumer follow-up)
 
 Routing: the Build runs as `radiant-dev` at `standard`, the build tier, on
@@ -20,11 +20,11 @@ defines. Model IDs go only in the provenance lines of the Completion report,
 as [radiant-delegation](../../skills/radiant-delegation/SKILL.md#provenance)
 requires.
 
-Activation: none yet. The owner answered the seven questions of
-[section 5](#5-required-outputs) on 2026-12-01, as recorded in
-[section 18](#18-owner-decisions); Build authorization is still pending.
-When the owner authorizes the Build, the activation commit records the
-entry commit, the Demerzel commit of section 3 and the move out of `READY`.
+Activation: the owner authorized the Build on 2026-12-03 at 00:25 BRT:
+"Pode fazer o build." ("You may run the Build."). The Demerzel compatibility
+probe uses commit `67215da9f0b0c5b1beca1451f161872ff7d62645`. Before
+activation, the orchestrator confirmed the owner's `routing.json` present
+at its default path.
 
 ## 1. Objective
 
