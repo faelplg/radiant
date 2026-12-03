@@ -775,34 +775,64 @@ K="$(wc -l < "$STATE/ids.txt" | tr -d ' ')"
 NAMES="radiant-tc0008-s-flash_lite, radiant-tc0008-s-flash, radiant-tc0008-s-pro, radiant-tc0008-s-inherit$(seq 1 "$K" | sed 's/^/, radiant-tc0008-s-/' | tr -d '\n')"
 config_snapshot() {
   python3 -I -c 'import hashlib, os, stat, sys
-root = os.path.expanduser(sys.argv[1])
-for base, dirs, files in os.walk(root):
-    dirs.sort()
-    for name in sorted(dirs + files):
-        path = os.path.join(base, name)
-        info = os.lstat(path)
-        mode = oct(stat.S_IMODE(info.st_mode))
-        if stat.S_ISLNK(info.st_mode):
-            print("link", mode, path, "->", os.readlink(path))
-        elif stat.S_ISREG(info.st_mode):
+def record(path, info):
+    mode = oct(stat.S_IMODE(info.st_mode))
+    if stat.S_ISLNK(info.st_mode):
+        print("link", mode, path, "->", os.readlink(path))
+    elif stat.S_ISREG(info.st_mode):
+        try:
+            with open(path, "rb") as handle:
+                digest = hashlib.sha256(handle.read()).hexdigest()
+        except OSError as error:
+            digest = "unreadable " + type(error).__name__
+        print("file", mode, path, digest)
+    elif stat.S_ISDIR(info.st_mode):
+        print("dir", mode, path)
+    else:
+        print("other", mode, path)
+def unreadable(error):
+    print("unreadable", error.filename, type(error).__name__)
+for root in sys.argv[1:]:
+    root = os.path.expanduser(root)
+    try:
+        info = os.lstat(root)
+    except FileNotFoundError:
+        print("absent", root)
+        continue
+    except OSError as error:
+        print("error", root, type(error).__name__)
+        continue
+    record(root, info)
+    if not stat.S_ISDIR(info.st_mode):
+        continue
+    for base, dirs, files in os.walk(root, onerror=unreadable):
+        dirs.sort()
+        for name in sorted(dirs + files):
+            path = os.path.join(base, name)
             try:
-                digest = hashlib.sha256(open(path, "rb").read()).hexdigest()
+                entry = os.lstat(path)
             except OSError as error:
-                digest = "unreadable " + type(error).__name__
-            print("file", mode, path, digest)
-        elif stat.S_ISDIR(info.st_mode):
-            print("dir", mode, path)
-        else:
-            print("other", mode, path)' ~/.gemini/config
+                print("error", path, type(error).__name__)
+                continue
+            record(path, entry)' ~/.gemini/GEMINI.md ~/.gemini/config ~/.gemini/antigravity-cli/settings.json
 }
 ```
 
 `<ID n>` is line `n` of `$STATE/ids.txt`, for `n` from 1 to `<k>`.
-`config_snapshot` walks all of `~/.gemini/config` with no depth limit and
-records, per path, its type and mode; for a symlink, its target, without
-following it; for a regular file, its sha256. Two snapshots compared with
-`diff` therefore show added and removed paths, changed modes or link
-targets, and in-place edits. The snapshots stay in `$STATE`, outside the
+`config_snapshot` covers the three paths that sections 4 and 6 define as
+the owner's `agy` configuration: `~/.gemini/GEMINI.md`, all of
+`~/.gemini/config/` with no depth limit, and
+`~/.gemini/antigravity-cli/settings.json`. It does not walk the rest of
+`~/.gemini/antigravity-cli/`, which is runtime state and keeps its path
+listing. For each root it records first the root itself: `absent` if it
+does not exist, `error` if it cannot be inspected, otherwise its own line.
+It walks a root only when the root is a real directory, never through a
+symlink. Each line holds a path's type and mode; for a symlink, its target,
+without following it; for a regular file, its sha256; a directory that
+cannot be listed gives an `unreadable` line instead of being skipped. Two
+snapshots compared with `diff` therefore show added and removed paths,
+changed modes or link targets, a root that appears, disappears or becomes
+a link, and in-place edits. The snapshots stay in `$STATE`, outside the
 repository; the record keeps only their `diff`, never file contents.
 
 - `$STATE/plugin/plugin.json`: `name` `radiant-tc0008-probe`, `version`
@@ -938,7 +968,7 @@ The task can only be declared `DONE` when:
 - [ ] `python3 -m unittest discover -s tests -v` and `python3 validators/check_repository.py` pass (issue #82);
 - [ ] the `codex` and `claude-code` renders and the global block are byte for byte the entry commit's (issue #82);
 - [ ] the model-ID scan of section 11 finds nothing outside its exclusions;
-- [ ] no write to the owner's `agy` configuration happened beyond what question 1 authorized, shown by the configuration snapshots of section 11 (type, mode, link target and sha256 of every path under `~/.gemini/config`);
+- [ ] no write to the owner's `agy` configuration happened beyond what question 1 authorized, shown by the configuration snapshots of section 11 (type, mode, link target and sha256 of `~/.gemini/GEMINI.md`, every path under `~/.gemini/config/` and `~/.gemini/antigravity-cli/settings.json`);
 - [ ] all applicable checks in section 11 pass;
 - [ ] there was no change outside the Allowed scope of the recorded outcome;
 - [ ] relevant limitations are recorded;
