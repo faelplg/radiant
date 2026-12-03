@@ -4,7 +4,7 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #36`\
-**Status:** `VERIFY` - HOLD resolved, main integrated and local verification complete; independent acceptance pending\
+**Status:** `VERIFY` - critique fixes locally verified; independent recheck and owner ratification pending\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change reaches `validators/check_project.py` and `validators/check_dispatch.py`, the pin and dispatch gates Demerzel calls through its pin and parses by their exact output, `validators/check_repository.py`, the CI gate of every Radiant change, and it defines the verdict format faelplg/demerzel#36 will store as Radiant defines it\
 **Capability:** `default`\
@@ -1050,7 +1050,7 @@ The task can only be declared `DONE` when:
 - [x] the Demerzel compatibility tests of section 11 pass, and the probe of question 8, chosen by owner decision 8, is reported;
 - [x] `docs/integration.md` has the note for Demerzel, linking faelplg/demerzel#36;
 - [x] `git diff --name-only <entry>..HEAD` shows no file outside the Allowed scope and no Demerzel change;
-- [ ] all applicable checks in section 11 pass (local checks pass; independent critique is pending);
+- [ ] all applicable checks in section 11 pass (local checks pass; independent fix confirmation is pending);
 - [x] there was no change outside the Allowed scope;
 - [x] relevant limitations are recorded;
 - [x] the final evidence was read, not just presumed from the exit code.
@@ -1252,6 +1252,47 @@ reads rules/default and matches `NO_ADAPTER` from `:28`.
 `src/core/project.ts:16-17`, lowercase hex SHA-256. No consumer command,
 consumer edit, pin bump, network call or external write was made.
 
+### Independent critique round 1 and fix response (2026-12-03)
+
+The orchestrator supplied the independent critique and validated all five
+findings. Its reported prose verdict was "PASS WITH FIXES". This is the
+historical report wording, not a fourth value in the published verdict
+format. All five findings were addressed locally; independent confirmation
+of the fixes remains the orchestrator's next step.
+
+| Finding | Change and evidence |
+| --- | --- |
+| 1, major: merge attribution | `63e70e3` uses the critic's orchestrator-directed amendment and corrects every merge-authorization echo. Owner decision 9 covers only the comparison HOLD. The merge is subject to owner ratification at PR review and merge; the README fixture clarification is explicitly flagged for owner review. |
+| 2, minor: CLI assertion gaps | `43d0ed6` asserts return code 1, empty stderr and validate_result for missing-file JSON results; verifies --json before verdict/report; tests repository.constitution and Radiant dependency failures with null locations; asserts exact project.profile/clean/map/checkout locations. |
+| 3, minor: direct test execution | `43d0ed6` moves unittest.main to the end of all three named files; direct runs include DispatchExactOutputTests, PinExactOutputTests and RepositoryExactOutputTests. |
+| 4, minor: consumer note | `63e70e3` adds the Note for Demerzel subsection with all four capabilities of section 5 and one pointer sentence in integration. |
+| 5, nit: historical provenance | `63e70e3` restores the original Build's HOLD state from 2844d60 and retains the later DONE return separately. |
+
+Fix-round verification, on the tree with all five fixes:
+
+```text
+Focused tests:
+  unittest discover -s tests -p test_validator_output.py -v: 9 tests, OK.
+  unittest discover -s tests -p test_record_formats.py -v: 9 tests, OK.
+Direct execution with -v:
+  python3 tests/test_check_dispatch.py: 22 tests, OK.
+  python3 tests/test_integration.py: 38 tests, OK.
+  python3 tests/test_repository.py: 34 tests, OK.
+Full cross-revision comparison: all 34 exit/stdout/stderr pairs equal,
+  against entry 51304981b39c79830995a6d9c283ebaf54a80b1f; exit 0.
+  R1: both exit 0, stdout PASS: 78 documents; 629 local links.
+All 17 required mutations: caught by the named tests in the table above;
+  restored to the original bytes before final gates, no validator diff.
+All 15 local gate commands: exit 0, including repository, contract,
+  dispatch units/routing/verdict/report, their listed --json variants,
+  full unittest discovery, and both Git whitespace checks.
+Full unittest discovery after restoration: 243 tests, OK, 1 skip
+  (optional PyYAML absent). Every JSON gate result passes validate_result.
+Scope readback: fix-round changes affect only the five named test files,
+  output-formats.md, integration.md and this contract. Validator code,
+  consumer files, adapters and generated files are unchanged by this round.
+```
+
 ### Engineering notes
 
 - Family ids and explicit source locations keep messages in one place.
@@ -1270,8 +1311,11 @@ consumer edit, pin bump, network call or external write was made.
 
 ### Remaining limitations
 
-- Independent cross-vendor critique, its consumer-authored verdict, and
-  orchestrator acceptance remain pending. No claim of contract DONE or CI.
+- Independent confirmation of the round 1 fixes, a consumer-authored verdict,
+  and orchestrator acceptance remain pending. No claim of contract DONE or CI.
+- The orchestrator-directed main merge and Build-side README fixture
+  clarification are flagged for owner review; the merge needs ratification
+  at PR review and merge. Owner decision 9 authorized only the link fix.
 - Python 3.9 was not installed for a live run. New modules parse under its
   grammar; the configured CI owns the real Python 3.9 execution. One existing
   test skips because optional PyYAML is absent; it compares the restricted
@@ -1308,6 +1352,20 @@ supersedes that incomplete run.
   harness `codex`, effective model `gpt-6.1-sol`, effort `medium`, state `DONE`
   (local Build return; contract `VERIFY`). Same dispatch identifier as above.
   Resumed-round usage and duration were not collected; no billed-cost claim.
+
+- Independent critique round 1 (orchestrator-supplied provenance): role
+  `radiant-verifier`, capability `deep`, harness `agy` version `1.5.23`,
+  full model ID `gemini-4-neon-high`, command
+  `agy --model gemini-4-neon-high --mode plan`, reported verdict
+  "PASS WITH FIXES"; findings 1 to 5 addressed above. Launched by the
+  orchestrator on a vendor different from the Codex Build. The orchestrator
+  reports that Claude through agy was out of quota until about 18:55 BRT.
+  Usage and duration were not supplied. No independent recheck was launched
+  by the Build.
+- Critique-fix Build round, `radiant-dev`, capability `standard`, harness
+  `codex`, effective model `gpt-6.1-sol`, effort `medium`, local state `DONE`;
+  contract remains `VERIFY` pending independent fix confirmation and owner
+  ratification. Usage and duration not collected for this resumed round.
 
 # 17. Completion rule
 
