@@ -6,7 +6,7 @@ description:
   Design, Dev, Verification or Maintenance, when assembling a delegation
   package or when evaluating the return of a delegated role.
 metadata:
-  version: "0.2.2"
+  version: "0.2.3"
 ---
 
 # Radiant delegation and roles
@@ -73,7 +73,9 @@ verifies: it returns findings with evidence. In a round after fixes, the
 package points to the previous round's return, and the verifier confirms each
 fix before looking for new findings. If the verifier's harness becomes
 unavailable, the human chooses another one, different from the one that did
-the Build.
+the Build. The judgment uses the [verdict format](../../docs/output-formats.md#verdict):
+`PASS`, `HOLD` or `FAIL` with reasons. Work needing fixes is `FAIL` until
+confirmed; warnings alone permit `PASS`. No gate requires a verdict.
 
 ### Maintenance
 
@@ -182,7 +184,10 @@ worktree, and the orchestrator remains the session with the human.
   `adapters/<harness>/provides.json`.
 - The Build return is still the `Completion report`, written to
   `.radiant/reports/<id>.md` in the worktree. The consumer ignores that path
-  in Git.
+  in Git. It starts with the [unit report block](../../docs/output-formats.md#unit-report)
+  before section 16's prose. The orchestrator checks that its status matches
+  the prose and that `changed` fits the unit's `writes`; no gate requires the
+  block. Quote its full revision and keep model details in provenance.
 - Acceptance, readback and rules 1 to 7 do not change. The operator does not
   accept, does not merge or push and does not change scope.
 

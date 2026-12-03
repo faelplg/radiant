@@ -70,3 +70,30 @@ relevant id or field, and all content errors are returned together.
 The semantic limits and the review of the paths are in
 [Verification](../docs/verification.md). The checks do not validate factual
 truth, AIKM egress policy, product execution or a model's obedience.
+
+## Structured results and records
+
+All four validators accept `--json`, printing a
+[validator result](../docs/output-formats.md#validator-result) on stdout with
+no stderr, exit 0 for `PASS`, 1 for project `HOLD` or other `FAIL`.
+Argparse usage errors still exit 2 with text on stderr. Dispatch accepts
+`--json` before or after its subcommand; project and contract accept it in
+any position. Repository accepts only `--json`; other arguments exit 2.
+Without the option, existing output bytes, streams and exit codes are
+preserved, except usage text and previously ignored repository arguments.
+
+`validator_output.py` owns finding ids, result validation and JSON rendering.
+`record_formats.py` validates the [verdict](../docs/output-formats.md#verdict)
+and [unit report](../docs/output-formats.md#unit-report) formats.
+
+```sh
+python3 validators/check_dispatch.py verdict docs/verdict.example.json
+python3 validators/check_dispatch.py report docs/report.example.md
+python3 validators/check_dispatch.py --json verdict docs/verdict.example.json
+python3 validators/check_dispatch.py report - --json < docs/report.example.md
+```
+
+These commands use the units protocol by default: parsed data or
+`{"errors": [...]}` on stdout, exit 0 or 1. The repository gate validates both
+examples. No consumer gate requires either record; no command stores one.
+See the [finding catalog and compatibility rules](../docs/output-formats.md).

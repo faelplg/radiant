@@ -263,3 +263,9 @@ The [note for Demerzel](routing.md#note-for-demerzel) describes the adapter
 facts and folded routing output available to
 [Demerzel #60](https://github.com/faelplg/demerzel/issues/60), while backend
 launch mechanics stay in the consumer.
+
+The [output formats](output-formats.md) define opt-in validator results and
+the verdicts and unit reports [Demerzel #36](https://github.com/faelplg/demerzel/issues/36)
+will store as Radiant defines them: `PASS`, `HOLD`, `FAIL` replace its proposed
+`accepted|rejected`; digests and recording times stay with Demerzel. Its
+existing default-output readers remain compatible after an explicit pin bump.
