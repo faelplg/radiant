@@ -197,3 +197,19 @@ class RoutingCommandTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class DispatchExactOutputTests(unittest.TestCase):
+    def test_baseline_failures_exact_bytes(self):
+        cases = [('units', '# No block', 'contract without a radiant-units block'),
+                 ('routing', '{', 'Expecting property name enclosed in double quotes: line 1 column 2 (char 1)')]
+        for ident, message in [('docs-only', "rule 'docs-only': harness without an adapter 'unknown-harness'"),
+                               ('x harness without an adapter', "rule 'x harness without an adapter': id is not kebab-case")]:
+            data = {'schema': 1, 'rules': [{'id': ident, 'when': 'Docs',
+                'use': [{'harness': 'unknown-harness' if ident == 'docs-only' else 'codex'}]}],
+                'default': [{'harness': 'codex'}]}
+            cases.append(('routing', json.dumps(data), message))
+        for command, stdin, message in cases:
+            with self.subTest(message=message):
+                result = run(command, '-', stdin=stdin)
+                self.assertEqual((result.returncode, result.stdout, result.stderr),
+                                 (1, json.dumps({'errors': [message]}, ensure_ascii=False) + '\n', ''))

@@ -458,3 +458,24 @@ class WriteExclusiveTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class PinExactOutputTests(IntegrationTests):
+    def test_pin_pass_and_mismatch_exact_bytes(self):
+        for field in self.config:
+            if field != 'radiant_revision':
+                self.config[field] = None
+        self.write_map()
+        result = self.gate()
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (0,
+            f'PASS: Radiant {self.revision}; pin and paths checked. Task authorization is separate.\n', ''))
+        self.config['radiant_revision'] = '0' * 40
+        self.write_map()
+        result = self.gate()
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (1, '',
+            'HOLD: checkout revision differs from the pin; do not update the pin automatically\n'))
+
+    def test_failed_git_exact_bytes(self):
+        shutil.rmtree(self.root / '.git')
+        result = self.gate()
+        self.assertEqual((result.returncode, result.stdout, result.stderr), (1, '',
+            'HOLD: fatal: not a git repository (or any of the parent directories): .git\n'))
