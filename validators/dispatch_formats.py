@@ -5,6 +5,7 @@ the repository check can report every problem at once.
 """
 
 import json
+from pathlib import Path
 import re
 
 CAPABILITIES = ["deep", "standard", "light"]
@@ -27,48 +28,53 @@ def validate_provides(data, requirements, adapter=None):
         return ["expected {provides, cli, efforts, subagents}"]
     errors = [f"missing {key!r}" for key in sorted(keys - set(data))]
     errors += [f"unknown key {key!r}" for key in sorted(set(data) - keys)]
-    terms = data.get("provides")
-    if not isinstance(terms, list):
-        errors.append("provides must be a list")
-    else:
-        seen = set()
-        for term in terms:
-            if not isinstance(term, str) or term not in requirements:
-                errors.append(f"provides: unknown requirement {term!r}")
-                continue
-            if term in seen:
-                errors.append(f"provides: repeated requirement {term!r}")
-            seen.add(term)
-    cli = data.get("cli")
-    if not isinstance(cli, str) or not cli or any(char.isspace() for char in cli):
-        errors.append("cli must be non-empty text without whitespace")
-    efforts = data.get("efforts")
-    if not text_list(efforts):
-        errors.append("efforts must be a list of non-empty effort levels")
-    elif len(set(efforts)) != len(efforts):
-        errors.append("efforts contains repeated levels")
+    if "provides" in data:
+        terms = data["provides"]
+        if not isinstance(terms, list):
+            errors.append("provides must be a list")
+        else:
+            seen = set()
+            for term in terms:
+                if not isinstance(term, str) or term not in requirements:
+                    errors.append(f"provides: unknown requirement {term!r}")
+                    continue
+                if term in seen:
+                    errors.append(f"provides: repeated requirement {term!r}")
+                seen.add(term)
+    if "cli" in data:
+        cli = data["cli"]
+        if not isinstance(cli, str) or not cli or any(char.isspace() for char in cli):
+            errors.append("cli must be non-empty text without whitespace")
+    if "efforts" in data:
+        efforts = data["efforts"]
+        if not text_list(efforts):
+            errors.append("efforts must be a list of non-empty effort levels")
+        elif len(set(efforts)) != len(efforts):
+            errors.append("efforts contains repeated levels")
     subagents = data.get("subagents")
-    if subagents is not None:
+    if "subagents" in data and subagents is not None:
         subkeys = {"template", "extension", "read_access"}
         if not isinstance(subagents, dict):
             errors.append("subagents must be null or {template, extension, read_access}")
         else:
             errors += [f"subagents: missing {key!r}" for key in sorted(subkeys - set(subagents))]
             errors += [f"subagents: unknown key {key!r}" for key in sorted(set(subagents) - subkeys)]
-            template = subagents.get("template")
-            if not isinstance(template, str) or not template.strip():
-                errors.append("subagents.template must name a file in the adapter")
-            elif adapter is None:
-                errors.append("subagents.template requires the adapter directory")
-            else:
-                target = adapter / template
-                if (target.is_absolute() and template.startswith("/")) or not target.is_file() \
-                        or not target.resolve().is_relative_to(adapter.resolve()):
-                    errors.append("subagents.template must be a file within the adapter")
-            extension = subagents.get("extension")
-            if not isinstance(extension, str) or not extension.startswith("."):
-                errors.append("subagents.extension must start with '.'")
-            if not isinstance(subagents.get("read_access"), str):
+            if "template" in subagents:
+                template = subagents["template"]
+                if not isinstance(template, str) or not template.strip():
+                    errors.append("subagents.template must name a file in the adapter")
+                elif adapter is None:
+                    errors.append("subagents.template requires the adapter directory")
+                else:
+                    target = adapter / template
+                    if Path(template).is_absolute() or not target.is_file() \
+                            or not target.resolve().is_relative_to(adapter.resolve()):
+                        errors.append("subagents.template must be a file within the adapter")
+            if "extension" in subagents:
+                extension = subagents["extension"]
+                if not isinstance(extension, str) or not extension.startswith("."):
+                    errors.append("subagents.extension must start with '.'")
+            if "read_access" in subagents and not isinstance(subagents["read_access"], str):
                 errors.append("subagents.read_access must be text")
     return errors
 

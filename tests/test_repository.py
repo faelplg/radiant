@@ -181,6 +181,20 @@ class RepositoryCheckTests(RepositoryFixture):
         self.assertEqual(result.returncode, 1)
         self.assertIn("adapters/codex/provides.json", result.stderr)
 
+    def test_broken_adapter_files_use_relative_posix_labels(self):
+        for name, broken in (("provides.json", {"provides": [], "efforts": [], "subagents": None}),
+                             ("capabilities.json", {})):
+            with self.subTest(name=name):
+                relative = "adapters/codex/" + name
+                path = self.root / relative
+                original = path.read_bytes()
+                path.write_text(json.dumps(broken), encoding="utf-8")
+                result = self.check()
+                self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+                self.assertIn("\n" + relative + ": ", result.stderr)
+                self.assertNotIn(str(self.root), result.stderr)
+                path.write_bytes(original)
+
     def test_adapter_without_provides_fails(self):
         (self.root / "adapters/claude-code/provides.json").unlink()
         result = self.check()
@@ -202,7 +216,8 @@ class FixtureAdapterTests(RepositoryFixture):
         (self.adapter / "profile.txt").write_text("{{NAME_JSON}}\n{{MODEL_JSON}}\n{{ACCESS}}{{INSTRUCTIONS}}\n")
         self.save_facts()
         block = self.root / "adapters/global.template.md"
-        block.write_text(block.read_text() + "adapters/fixture-harness/README.md\n")
+        block.write_text(block.read_text().replace("<!-- radiant:end -->",
+                         "adapters/fixture-harness/README.md\n<!-- radiant:end -->"))
 
     def save_facts(self):
         (self.adapter / "provides.json").write_text(json.dumps(self.facts))
@@ -243,6 +258,16 @@ class FixtureAdapterTests(RepositoryFixture):
         result = self.render()
         self.assertEqual(result.returncode, 2, result.stderr)
         self.assertIn("invalid choice", result.stderr)
+
+    def test_global_block_integration_supports_null_subagents(self):
+        from test_integration import IntegrationTests
+        self.facts["subagents"] = None
+        self.save_facts()
+        # Exercise the actual integration check against an added null adapter.
+        check = IntegrationTests("test_global_block_is_neutral_and_names_every_adapter")
+        check.root = self.root
+        check.project = self.root
+        check.test_global_block_is_neutral_and_names_every_adapter()
 
     def test_repository_names_each_missing_adapter_file(self):
         for name in ("README.md", "capabilities.json", "provides.json"):

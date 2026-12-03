@@ -317,7 +317,10 @@ with patch.object(Path, "read_text", read):
         for adapter in discover_adapters(self.root):
             with self.subTest(adapter=adapter):
                 self.assertIn(f"adapters/{adapter}/README.md", result.stdout)
-        for adapter in discover_adapters(self.root):
+        for adapter, path in discover_adapters(self.root).items():
+            facts = json.loads((path / "provides.json").read_text())
+            if facts["subagents"] is None:
+                continue
             with self.subTest(flag=adapter):
                 self.assertEqual(self.render("--adapter", adapter).stdout, result.stdout)
 

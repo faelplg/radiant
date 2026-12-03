@@ -36,7 +36,7 @@ def read_adapter(path, requirements):
                 or not all(isinstance(value, str) and value.strip() for value in models.values())):
             raise ValueError(f"must map {CAPABILITIES} to non-empty model IDs")
     except ValueError as error:
-        raise ValueError(f"{mapping}: {error}") from error
+        raise ValueError(f"adapters/{path.name}/{mapping.name}: {error}") from error
     declaration = path / "provides.json"
     try:
         facts = json.loads(declaration.read_text(encoding="utf-8"))
@@ -44,7 +44,7 @@ def read_adapter(path, requirements):
         if errors:
             raise ValueError("; ".join(errors))
     except ValueError as error:
-        raise ValueError(f"{declaration}: {error}") from error
+        raise ValueError(f"adapters/{path.name}/{declaration.name}: {error}") from error
     return dict(facts, models=models)
 
 

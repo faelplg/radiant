@@ -88,7 +88,6 @@ def main():
     args = parser.parse_args()
     if args.agents_dir is not None and args.adapter is None:
         parser.error("--agents-dir requires --adapter")
-    root = Path(__file__).resolve().parents[1]
     try:
         if args.agents_dir is not None:
             if args.agents_dir.is_symlink():

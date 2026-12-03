@@ -48,6 +48,25 @@ class ProvidesTests(unittest.TestCase):
         self.assertInvalid(dict(self.valid, extra=True), "extra")
         self.assertInvalid([], "provides")
 
+    def test_missing_keys_report_only_the_missing_key(self):
+        for key in self.valid:
+            with self.subTest(key=key):
+                data = dict(self.valid)
+                del data[key]
+                self.assertEqual(self.errors(data), [f"missing {key!r}"])
+        self.assertEqual(self.errors({}), [f"missing {key!r}" for key in sorted(self.valid)])
+
+    def test_missing_subagent_keys_report_only_the_missing_key(self):
+        valid = {"template": "profile.txt", "extension": ".fixture", "read_access": "read"}
+        for key in valid:
+            with self.subTest(key=key):
+                subagents = dict(valid)
+                del subagents[key]
+                self.assertEqual(self.errors(dict(self.valid, subagents=subagents)),
+                                 [f"subagents: missing {key!r}"])
+        self.assertEqual(self.errors(dict(self.valid, subagents={})),
+                         [f"subagents: missing {key!r}" for key in sorted(valid)])
+
     def test_cli_refusals(self):
         for value in (None, [], "", " ", "two words", "cli\n", "cli\targ"):
             with self.subTest(value=value):
@@ -84,7 +103,8 @@ class ProvidesTests(unittest.TestCase):
         outside.write_text("outside")
         (self.adapter / "escape.txt").symlink_to(outside)
         (self.adapter / "folder").mkdir()
-        for template in ("missing", "folder", "../outside.txt", str(outside), "escape.txt"):
+        for template in ("missing", "folder", "../outside.txt", str(outside), "escape.txt",
+                         str(self.adapter / "profile.txt")):
             with self.subTest(template=template):
                 self.assertInvalid(dict(self.valid, subagents={
                     "template": template, "extension": ".fixture", "read_access": "read"}), "template")
