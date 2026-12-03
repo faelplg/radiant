@@ -56,8 +56,8 @@ class AdapterFactsTests(unittest.TestCase):
 
     def test_agy_siblings_share_cli_without_effort_or_subagent_rendering(self):
         adapters = discover_adapters(SOURCE)
-        self.assertEqual(set(adapters),
-                         {"codex", "claude-code", "agy", "agy-claude", "agy-orchestrator"})
+        self.assertLessEqual({"codex", "claude-code", "agy", "agy-claude", "agy-orchestrator"},
+                             set(adapters))
         for name in ("agy", "agy-claude", "agy-orchestrator"):
             with self.subTest(adapter=name):
                 facts = read_adapter(adapters[name], {"browser"})

@@ -19,8 +19,9 @@ model families behind one CLI. Reads need Gemini, large refactors need the
 Orchestrator, and critique of a Codex Build needs Claude through agy. One
 model per capability for a single agy adapter cannot serve all these routes.
 
-Each full listed model ID fixes its effort. A conflicting `--effort` fails;
-the Orchestrator refuses any effort. Family IDs can hide a default selection.
+Each listed Gemini and Claude ID fixes its effort; the Orchestrator ID
+names none and refuses any effort. A conflicting `--effort` fails for a
+Gemini or Claude ID. Family IDs can hide a default selection.
 Consumers require the existing three-tier string map. File-defined subagents
 with a per-agent model have no verified installation path.
 

@@ -4,7 +4,7 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #29`\
-**Status:** `VERIFY` - offline Build complete; orchestrator live checks and independent critique pending\
+**Status:** `VERIFY` - Build complete; real agy checks and round 1 critique recorded, corrections awaiting orchestrator acceptance\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change introduces a structural pattern (more than one adapter for one harness CLI), adds harness names that every user's `routing.json` will name, changes the global bootstrap block every harness installs and changes a route of the validated example; no validator, resolver or renderer code changes under the recommended answers\
 **Capability:** `default`\
@@ -747,7 +747,7 @@ Record it as an observation or a Learn Back candidate.
 # 7. Functional requirements
 
 - [x] `load_adapters` discovers `agy`, `agy-claude` and `agy-orchestrator` next to `claude-code` and `codex`, and each `agy*` adapter has `cli` `agy`, `efforts` `[]`, `provides` `[]` and `subagents` `null`; the `agy-orchestrator` map holds one ID at every tier. Tests read the IDs from the files and never write them.
-- [ ] Every model ID in an `agy*` `capabilities.json` is the section 5 value and a row of the section 3 `agy models` output, shown by readback and by the orchestrator's real `agy` checks of section 11, not by a test that copies IDs.
+- [x] Every model ID in an `agy* `capabilities.json` is the section 5 value and a row of the section 3 `agy models` output, shown by readback and by the orchestrator's real `agy` checks of section 11, not by a test that copies IDs.
 - [x] `check_dispatch.py routing` accepts a schema 1 file whose rule names `agy` then `codex`, and prints it back byte for byte.
 - [x] `check_dispatch.py routing` accepts a schema 2 file whose resolution names each `agy*` adapter, and refuses one whose `agy*` candidate has an `effort`, with the text `not listed in adapter efforts`, the rule or entry and the harness named.
 - [x] `resolve` of a rule naming `agy` returns `agy`, the resolved capability and the full model ID from `adapters/agy/capabilities.json`, with effort `None`, the reading of #29's acceptance that the owner confirmed under question 2 (A), recorded in section 18; for a schema 1 `agy` candidate with an effort, it returns the effort omitted with its reason.
@@ -1009,7 +1009,7 @@ The task can only be declared `DONE` when:
 - [x] `docs/routing.md` and the example show an `agy` rule, including critique of a Codex Build by Claude through `agy` (issue #29);
 - [x] `cmp` shows the `codex` and `claude-code` renders and the schema 1 routing output unchanged, and the global block changed only in its adapter list;
 - [x] `git diff --name-only <entry>..HEAD` shows no file in `validators/`, `adapters/render_bootstrap.py`, `adapters/codex/`, `adapters/claude-code/` or `tests/fixtures/`;
-- [ ] the orchestrator's real `agy` checks of section 11 pass and are recorded with their output, with the new runtime paths under `~/.gemini/antigravity-cli/`, the cleanup result and the paths it left;
+- [x] the orchestrator's real `agy` checks of section 11 pass and are recorded with their output, with the new runtime paths under `~/.gemini/antigravity-cli/`, the cleanup result and the paths it left;
 - [x] the model-ID scan of section 11 finds nothing outside its exclusions;
 - [x] the Completion report lists the follow-up issues of section 16 for the orchestrator to open: the owner's dotfiles routing, the living pages, and, under the recommended answers, `agy` subagents and the `browser` probe;
 - [ ] all applicable checks in section 11 pass;
@@ -1074,15 +1074,16 @@ The agent may not, without HOLD:
 
 ### Status
 
-`HOLD` for final acceptance; offline Build complete and returned in `VERIFY`.
-All three units are implemented. No new owner decision is requested. The
-orchestrator owns the real agy checks, independent critique and acceptance;
-those steps remain pending under the authorized division of work.
+`DONE` for the authorized offline Build; contract status `VERIFY` on
+2026-12-03. All three units are implemented. Final acceptance belongs to the
+orchestrator. The real agy checks and independent critique that the offline
+return awaited are now recorded below; the round 1 corrections await the
+orchestrator's readback. No new owner decision is requested.
 
 ### Changed
 
 - `c477638` - activation: contract header and activation paragraph, lines 7,
-  14 and 29, with the supplied authorization and entry commit.
+  13 and 27-32, with the supplied authorization and entry commit.
 - `ecf6589` - TC-0007.1: the nine `adapters/agy*/` files (each from line 1),
   with setup and launch facts in `adapters/agy/README.md:8,22,67`; navigation
   in `adapters/global.template.md:5`, `README.md:16,41,56`, `AGENTS.md:18`,
@@ -1095,16 +1096,23 @@ those steps remain pending under the authorized division of work.
 - `3b1772f` - TC-0007.2: `docs/routing.example.json:27` onward adds the agy
   rules and resolution entries; `tests/test_routing_resolution.py:26,32,85`
   separates historical and current tables and preserves the shared fold rows.
-- TC-0007.3, this report's commit: `docs/routing.md:41,177,200,230` documents
+- `b2c4451` - TC-0007.3: `docs/routing.md:41,177,200,230` documents
   the families, shared CLI pattern, backend boundary and owner routes;
   `docs/adrs/ADR-0005-adapters-sharing-a-harness-cli.md:1` records the owner
   decision; ADR-0004 gains only its header pointer at line 8. This contract's
   header, checklists and section 16 record delivery state and evidence.
 
+- Correction round, this commit: findings 1-9 correct effort semantics,
+  timeout and discovery provenance, the ADR pointer, Build completion state,
+  historical line references, the Demerzel issue reference, adapter discovery
+  extensibility and navigation layout. The supplied live evidence and
+  critique provenance are recorded below; finding 10 remains a follow-up.
+
 ### Verification evidence
 
-All commands ran locally without network or agy. Ephemeral logs and entry
-snapshots are under `/tmp/tecbot-wave1/tc0007-evidence/`; they are local
+The Build's commands ran locally without network or agy. The separately
+supplied orchestrator results are attributed in "Real agy checks" below.
+Ephemeral logs and entry snapshots are under `/tmp/tecbot-wave1/tc0007-evidence/`; they are local
 supporting evidence, not durable repository artifacts. The summary below is
 persisted here so it does not depend on those temporary files surviving.
 
@@ -1171,17 +1179,161 @@ subagent was launched by this Build; no issue, PR, push or merge was made.
 
 ### Real `agy` checks
 
-Pending for the orchestrator only. No agy command was run by the Build.
-The orchestrator must fill this subsection with the exact section 11
-commands, exits and relevant output, model-list membership and success for
-each distinct ID (including any one permitted retry), new runtime paths,
-cleanup dry-run and result, and paths left after cleanup. No results are
-claimed here.
+Orchestrator-supplied evidence, run on 2026-12-03 at 15:25 BRT on the
+owner's machine with agy 1.5.23, from a temporary directory outside the
+repository. Source: `/tmp/tecbot-wave1/agy-real-results.txt`, read by the
+Build for this correction round. The Build did not execute these commands.
+The transcript below preserves the supplied commands, exits and output;
+only the personal home prefix in path listings is shortened to `~`.
+`$STATE` denotes the orchestrator's temporary evidence directory.
+
+All seven distinct capability-map IDs appear in `agy models` and each
+print run exited 0 with `"status":"SUCCESS"` on attempt 1; no retry was
+needed. The before/after comparison lists the new runtime paths. Cleanup
+matched exactly the seven returned conversation IDs, first with `--dry-run`
+and then `--yes`: both exited 0; deletion reclaimed 3.6 MB. The final
+comparison shows seven brain directories, one implicit protobuf and one CLI
+log left in place, as section 11 requires. Existing files such as
+`history.jsonl` may also have grown; path listings do not measure that.
+The source does not state exit codes for the two `comm` commands or include
+the preceding `find` command output; no additional exits are inferred.
+
+```text
+$ agy --version
+1.5.23
+exit=0
+$ agy models
+exit=0
+Fetching available models...
+gemini-4-neon-high	Gemini 4 Neon (High)
+gemini-4-neon-xhigh	Gemini 4 Neon (XHigh)
+gemini-4-neon-medium	Gemini 4 Neon (Medium)
+gemini-4-neon-low	Gemini 4 Neon (Low)
+gemini-4-carbon-medium	Gemini 4 Carbon (Medium)
+gemini-4-carbon-high	Gemini 4 Carbon (High)
+gemini-4-carbon-low	Gemini 4 Carbon (Low)
+gemini-4-hydrogen-high	Gemini 4 Hydrogen (High)
+gemini-4-hydrogen-xhigh	Gemini 4 Hydrogen (XHigh)
+gemini-4-hydrogen-medium	Gemini 4 Hydrogen (Medium)
+gemini-4-hydrogen-low	Gemini 4 Hydrogen (Low)
+gemini-pro-orchestrator-neon	Orchestrator (Neon)
+gemini-pro-orchestrator	Orchestrator (Carbon)
+gemini-pro-orchestrator-argon	Orchestrator (Argon)
+claude-opus-5-5-low	Claude Opus 5.5 (Low)
+claude-opus-5-5-medium	Claude Opus 5.5 (Medium)
+claude-opus-5-5-high	Claude Opus 5.5 (High)
+claude-sonnet-5-5-low	Claude Sonnet 5.5 (Low)
+claude-sonnet-5-5-medium	Claude Sonnet 5.5 (Medium)
+claude-sonnet-5-5-high	Claude Sonnet 5.5 (High)
+model-list claude-opus-5-5-high: present
+$ agy -p "Reply with exactly: OK" --model claude-opus-5-5-high --mode plan --output-format json --print-timeout 180s --log-file $STATE/claude-opus-5-5-high.log  (attempt 1)
+exit=0
+{"conversation_id":"a2e6302c-ddd7-4e96-a99e-f91341d54969","status":"SUCCESS","response":"OK\n","duration_seconds":1.972451,"num_turns":1,"usage":{"input_tokens":9880,"output_tokens":4,"thinking_tokens":0,"cache_read_tokens":8689,"total_tokens":9884}}
+
+model-list claude-sonnet-5-5-medium: present
+$ agy -p "Reply with exactly: OK" --model claude-sonnet-5-5-medium --mode plan --output-format json --print-timeout 180s --log-file $STATE/claude-sonnet-5-5-medium.log  (attempt 1)
+exit=0
+{"conversation_id":"78a73654-ed93-40ac-9d7a-b195a62a9fe3","status":"SUCCESS","response":"OK\n","duration_seconds":1.6928480000000001,"num_turns":1,"usage":{"input_tokens":9887,"output_tokens":4,"thinking_tokens":0,"cache_read_tokens":8689,"total_tokens":9891}}
+
+model-list claude-sonnet-5-5-low: present
+$ agy -p "Reply with exactly: OK" --model claude-sonnet-5-5-low --mode plan --output-format json --print-timeout 180s --log-file $STATE/claude-sonnet-5-5-low.log  (attempt 1)
+exit=0
+{"conversation_id":"586a3fc2-6455-424b-a68e-af963dc5e1dc","status":"SUCCESS","response":"OK\n","duration_seconds":1.5408650000000002,"num_turns":1,"usage":{"input_tokens":9884,"output_tokens":4,"thinking_tokens":0,"cache_read_tokens":8689,"total_tokens":9888}}
+
+model-list gemini-pro-orchestrator-neon: present
+$ agy -p "Reply with exactly: OK" --model gemini-pro-orchestrator-neon --mode plan --output-format json --print-timeout 180s --log-file $STATE/gemini-pro-orchestrator-neon.log  (attempt 1)
+exit=0
+{"conversation_id":"de7b7263-e714-4d80-8208-92fc079074f5","status":"SUCCESS","response":"OK\n","duration_seconds":10.668625,"num_turns":1,"usage":{"input_tokens":13145,"output_tokens":247,"thinking_tokens":245,"cache_read_tokens":0,"total_tokens":13392}}
+
+model-list gemini-4-neon-high: present
+$ agy -p "Reply with exactly: OK" --model gemini-4-neon-high --mode plan --output-format json --print-timeout 180s --log-file $STATE/gemini-4-neon-high.log  (attempt 1)
+exit=0
+{"conversation_id":"092e1537-d05f-41bf-b01a-cc4e000340ea","status":"SUCCESS","response":"OK\n","duration_seconds":14.126127,"num_turns":1,"usage":{"input_tokens":12191,"output_tokens":766,"thinking_tokens":764,"cache_read_tokens":0,"total_tokens":12957}}
+
+model-list gemini-4-hydrogen-medium: present
+$ agy -p "Reply with exactly: OK" --model gemini-4-hydrogen-medium --mode plan --output-format json --print-timeout 180s --log-file $STATE/gemini-4-hydrogen-medium.log  (attempt 1)
+exit=0
+{"conversation_id":"8b611203-7b38-4c36-ac8c-47c08ffd08ad","status":"SUCCESS","response":"OK\n","duration_seconds":1.8148360000000001,"num_turns":1,"usage":{"input_tokens":12899,"output_tokens":58,"thinking_tokens":56,"cache_read_tokens":0,"total_tokens":12957}}
+
+model-list gemini-4-hydrogen-low: present
+$ agy -p "Reply with exactly: OK" --model gemini-4-hydrogen-low --mode plan --output-format json --print-timeout 180s --log-file $STATE/gemini-4-hydrogen-low.log  (attempt 1)
+exit=0
+{"conversation_id":"291793f8-0386-48fd-9e92-3178b742de53","status":"SUCCESS","response":"OK\n","duration_seconds":1.835933,"num_turns":1,"usage":{"input_tokens":12903,"output_tokens":47,"thinking_tokens":45,"cache_read_tokens":0,"total_tokens":12950}}
+
+$ comm -13 before after
+~/.gemini/antigravity-cli/annotations/de7b7263-e714-4d80-8208-92fc079074f5.pbtxt
+~/.gemini/antigravity-cli/brain/092e1537-d05f-41bf-b01a-cc4e000340ea
+~/.gemini/antigravity-cli/brain/291793f8-0386-48fd-9e92-3178b742de53
+~/.gemini/antigravity-cli/brain/586a3fc2-6455-424b-a68e-af963dc5e1dc
+~/.gemini/antigravity-cli/brain/78a73654-ed93-40ac-9d7a-b195a62a9fe3
+~/.gemini/antigravity-cli/brain/8b611203-7b38-4c36-ac8c-47c08ffd08ad
+~/.gemini/antigravity-cli/brain/a2e6302c-ddd7-4e96-a99e-f91341d54969
+~/.gemini/antigravity-cli/brain/de7b7263-e714-4d80-8208-92fc079074f5
+~/.gemini/antigravity-cli/conversations/092e1537-d05f-41bf-b01a-cc4e000340ea.db
+~/.gemini/antigravity-cli/conversations/291793f8-0386-48fd-9e92-3178b742de53.db
+~/.gemini/antigravity-cli/conversations/586a3fc2-6455-424b-a68e-af963dc5e1dc.db
+~/.gemini/antigravity-cli/conversations/586a3fc2-6455-424b-a68e-af963dc5e1dc.pb
+~/.gemini/antigravity-cli/conversations/78a73654-ed93-40ac-9d7a-b195a62a9fe3.db
+~/.gemini/antigravity-cli/conversations/78a73654-ed93-40ac-9d7a-b195a62a9fe3.pb
+~/.gemini/antigravity-cli/conversations/8b611203-7b38-4c36-ac8c-47c08ffd08ad.db
+~/.gemini/antigravity-cli/conversations/8b611203-7b38-4c36-ac8c-47c08ffd08ad.pb
+~/.gemini/antigravity-cli/conversations/a2e6302c-ddd7-4e96-a99e-f91341d54969.db
+~/.gemini/antigravity-cli/conversations/a2e6302c-ddd7-4e96-a99e-f91341d54969.pb
+~/.gemini/antigravity-cli/conversations/de7b7263-e714-4d80-8208-92fc079074f5.db
+~/.gemini/antigravity-cli/conversations/de7b7263-e714-4d80-8208-92fc079074f5.pb
+~/.gemini/antigravity-cli/implicit/879401c8-71b9-4885-b8f7-9cf75ed7fb2c.pb
+~/.gemini/antigravity-cli/log/cli-20261203_152507.log
+~/.gemini/antigravity-cli/presence/092e1537-d05f-41bf-b01a-cc4e000340ea.lock
+~/.gemini/antigravity-cli/presence/291793f8-0386-48fd-9e92-3178b742de53.lock
+~/.gemini/antigravity-cli/presence/586a3fc2-6455-424b-a68e-af963dc5e1dc.lock
+~/.gemini/antigravity-cli/presence/78a73654-ed93-40ac-9d7a-b195a62a9fe3.lock
+~/.gemini/antigravity-cli/presence/8b611203-7b38-4c36-ac8c-47c08ffd08ad.lock
+~/.gemini/antigravity-cli/presence/a2e6302c-ddd7-4e96-a99e-f91341d54969.lock
+~/.gemini/antigravity-cli/presence/de7b7263-e714-4d80-8208-92fc079074f5.lock
+conversation ids: a2e6302c-ddd7-4e96-a99e-f91341d54969 78a73654-ed93-40ac-9d7a-b195a62a9fe3 586a3fc2-6455-424b-a68e-af963dc5e1dc de7b7263-e714-4d80-8208-92fc079074f5 092e1537-d05f-41bf-b01a-cc4e000340ea 8b611203-7b38-4c36-ac8c-47c08ffd08ad 291793f8-0386-48fd-9e92-3178b742de53
+$ agy conversations clean --dry-run a2e6302c-ddd7-4e96-a99e-f91341d54969 78a73654-ed93-40ac-9d7a-b195a62a9fe3 586a3fc2-6455-424b-a68e-af963dc5e1dc de7b7263-e714-4d80-8208-92fc079074f5 092e1537-d05f-41bf-b01a-cc4e000340ea 8b611203-7b38-4c36-ac8c-47c08ffd08ad 291793f8-0386-48fd-9e92-3178b742de53
+Matched 7 conversation(s) to delete (3.6 MB on disk):
+  ID                                    SIZE      MODIFIED    ROLE  TITLE
+  8b611203-7b38-4c36-ac8c-47c08ffd08ad  572.4 KB  2026-12-03  main  /plan Reply with exactly: OK
+  de7b7263-e714-4d80-8208-92fc079074f5  559.8 KB  2026-12-03  main  /plan Reply with exactly: OK
+  78a73654-ed93-40ac-9d7a-b195a62a9fe3  513.5 KB  2026-12-03  main  /plan Reply with exactly: OK
+  586a3fc2-6455-424b-a68e-af963dc5e1dc  513.4 KB  2026-12-03  main  /plan Reply with exactly: OK
+  a2e6302c-ddd7-4e96-a99e-f91341d54969  513.4 KB  2026-12-03  main  /plan Reply with exactly: OK
+  092e1537-d05f-41bf-b01a-cc4e000340ea  512.0 KB  2026-12-03  main  /plan Reply with exactly: OK
+  291793f8-0386-48fd-9e92-3178b742de53  512.0 KB  2026-12-03  main  /plan Reply with exactly: OK
+
+Dry run only; no changes made.
+exit=0
+$ agy conversations clean --yes a2e6302c-ddd7-4e96-a99e-f91341d54969 78a73654-ed93-40ac-9d7a-b195a62a9fe3 586a3fc2-6455-424b-a68e-af963dc5e1dc de7b7263-e714-4d80-8208-92fc079074f5 092e1537-d05f-41bf-b01a-cc4e000340ea 8b611203-7b38-4c36-ac8c-47c08ffd08ad 291793f8-0386-48fd-9e92-3178b742de53
+Matched 7 conversation(s) to delete (3.6 MB on disk):
+  ID                                    SIZE      MODIFIED    ROLE  TITLE
+  8b611203-7b38-4c36-ac8c-47c08ffd08ad  572.4 KB  2026-12-03  main  /plan Reply with exactly: OK
+  de7b7263-e714-4d80-8208-92fc079074f5  559.8 KB  2026-12-03  main  /plan Reply with exactly: OK
+  78a73654-ed93-40ac-9d7a-b195a62a9fe3  513.5 KB  2026-12-03  main  /plan Reply with exactly: OK
+  586a3fc2-6455-424b-a68e-af963dc5e1dc  513.4 KB  2026-12-03  main  /plan Reply with exactly: OK
+  a2e6302c-ddd7-4e96-a99e-f91341d54969  513.4 KB  2026-12-03  main  /plan Reply with exactly: OK
+  092e1537-d05f-41bf-b01a-cc4e000340ea  512.0 KB  2026-12-03  main  /plan Reply with exactly: OK
+  291793f8-0386-48fd-9e92-3178b742de53  512.0 KB  2026-12-03  main  /plan Reply with exactly: OK
+Deleted 7 conversation(s), reclaimed 3.6 MB.
+exit=0
+$ comm -13 before cleaned
+~/.gemini/antigravity-cli/brain/092e1537-d05f-41bf-b01a-cc4e000340ea
+~/.gemini/antigravity-cli/brain/291793f8-0386-48fd-9e92-3178b742de53
+~/.gemini/antigravity-cli/brain/586a3fc2-6455-424b-a68e-af963dc5e1dc
+~/.gemini/antigravity-cli/brain/78a73654-ed93-40ac-9d7a-b195a62a9fe3
+~/.gemini/antigravity-cli/brain/8b611203-7b38-4c36-ac8c-47c08ffd08ad
+~/.gemini/antigravity-cli/brain/a2e6302c-ddd7-4e96-a99e-f91341d54969
+~/.gemini/antigravity-cli/brain/de7b7263-e714-4d80-8208-92fc079074f5
+~/.gemini/antigravity-cli/implicit/879401c8-71b9-4885-b8f7-9cf75ed7fb2c.pb
+~/.gemini/antigravity-cli/log/cli-20261203_152507.log
+```
 
 ### Remaining limitations
 
-- Real agy checks and different-vendor independent critique are pending.
-  The final all-checks and live-check acceptance boxes remain unchecked.
+- Real agy checks passed in the supplied orchestrator evidence. Round 1
+  different-vendor critique returned `PASS WITH FIXES`; findings 1-9 are
+  applied in this correction round. Final orchestrator readback and
+  acceptance remain pending, so the all-applicable-checks box stays open.
 - Runtime model identity provenance below is limited by what this Build
   harness exposed; the orchestrator should add its dispatch identifier and
   effective full model ID from its launch record before acceptance.
@@ -1196,6 +1348,10 @@ to `lab.fael.tech` and kept current there:
 
 - Owner routing migration in faelplg/dotfiles to the agy adapters.
 - Living pages in faelplg/design-systems for the adapters and ADR-0005.
+- Critique observation 10: correct ADR-0004's stale "Build awaiting
+  acceptance" status for TC-0005 in a separate small documentation change.
+  Its status line remains untouched here; TC-0007 allows only the header
+  pointer to ADR-0005.
 - `feat(adapters): render Radiant subagents for agy`: verify a file-defined
   path and per-agent model before adding a template or renderer support.
 - Probe agy browser tool effects before declaring any provides term.
@@ -1219,12 +1375,30 @@ reuse or a reason for a constitutional amendment.
   `GPT-6`. A more specific full runtime model ID, dispatch identifier,
   per-round token counters and duration were not exposed to this session;
   none is inferred from the Codex adapter mapping. State: offline Build
-  complete, final acceptance `HOLD` pending orchestrator checks.
+  `DONE` for the authorized Build, contract `VERIFY` pending orchestrator
+  acceptance. This corrects the original return's misuse of `HOLD` for
+  planned acceptance steps.
 - Procedure: `skills/radiant-cycle/SKILL.md` v0.1.6, as committed at entry
   `51304981b39c79830995a6d9c283ebaf54a80b1f`; contract template v0.4;
   conventional-commits skill applied for local commits.
-- Independent critique: pending; not performed by the author. Orchestrator
-  records role, capability, harness, full model ID and launch command here.
+- Independent critique round 1, launched by the orchestrator: role
+  `radiant-verifier`, capability `deep`, harness `agy-claude`, agy 1.5.23,
+  full model ID `claude-opus-5-5-high`; interactive command
+  `agy --model claude-opus-5-5-high --mode plan`. Source:
+  `/tmp/tecbot-wave1/build7-crit1.txt` and the orchestrator's fix brief.
+  Verdict: `PASS WITH FIXES`. Findings 1-9 applied; observation 10 remains
+  a follow-up. The author did not launch or perform the critique.
+- Correction round on 2026-12-03: `radiant-dev` responsibility in the same
+  Codex session, requested capability `standard`, system model identity
+  `GPT-6`; full runtime identifier and usage counters remain unavailable.
+  Authorization: `/tmp/tecbot-wave1/fix-build-tc0007.md`. After corrections,
+  repository, contract, dispatch units/routing, whitespace and model-ID gates
+  passed; the full suite passed 219 tests with the same optional PyYAML skip,
+  and the focused golden suite passed 17 tests. A targeted check also passed
+  with an additional discovered adapter. All seven distinct adapter model
+  IDs were matched to the supplied live transcript, which was checked
+  against the persisted copy (only the home-path prefix shortened).
+  Final acceptance remains with the orchestrator.
 
 
 # 17. Completion rule

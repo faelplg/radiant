@@ -17,7 +17,8 @@ This is the harness map. The Core and revision policy belong to
 
 In Radiant itself, follow [AGENTS.md](../../AGENTS.md). `agy` discovers
 `AGENTS.md` and `GEMINI.md` from the working directory up to the repository
-root, so a consumer needs no extra agy-specific rules file.
+root according to the built-in `agy-customizations` skill; no load trace
+was taken. A consumer needs no extra agy-specific rules file.
 
 ## Set up the user
 
@@ -49,9 +50,10 @@ Three adapters share `cli: agy`, one model family per adapter:
   [facts](../agy-orchestrator/provides.json).
 
 A routing harness name selects an adapter, not a CLI. Each capability maps
-to one full listed ID, which fixes its effort; `efforts: []` means no separate
-effort control. Models live only in each map. The pattern is recorded in
-[TC-0007](../../docs/plans/TC-0007-agy-adapter.md#5-required-outputs).
+to one full listed ID; Gemini and Claude IDs fix their effort, and the
+Orchestrator accepts none. `efforts: []` means no separate effort control.
+Models live only in each map. The pattern is recorded in
+[ADR-0005](../../docs/adrs/ADR-0005-adapters-sharing-a-harness-cli.md).
 No `provides` requirement is declared: browser tools were listed, but their
 effect was not probed.
 
@@ -73,7 +75,8 @@ requires. Agent templates and rendering await a separate issue.
   wrote a file. Plan mode wrote its own implementation plan in CLI state.
 - Pass the mode verbatim: an unrecognized `--mode` warns but runs in `auto`
   with exit 0. Do not infer read-only access from the exit code.
-- `-p` runs non-interactively; `--print-timeout 180s` bounded the probes.
+- `-p` runs non-interactively. The planning probes used
+  `--print-timeout 120s`; the Orchestrator needed more, so use `180s`.
   `--output-format json` produces one machine-readable result.
 - Some probes failed transiently with exit 1 and
   `backend returned an empty conversation id`; successful retries are

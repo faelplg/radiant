@@ -208,7 +208,7 @@ The three `agy*` adapters share `cli: agy`. A backend using `cli` for launch
 kind sends all three to herdr kind `agy`; launch and flag branches in
 `src/herdr/backend.ts` can also key on `cli`, so another sibling needs no
 backend edit. `efforts: []` means pass no `--effort`; read-only roles need
-`--mode plan`. Until #60, Demerzel's `KIND` table has no agy entry and must
+`--mode plan`. Until Demerzel #60, Demerzel's `KIND` table has no agy entry and must
 refuse an unsupported `agy*` harness with a message naming it. Dispatch
 through Demerzel waits for
 [Demerzel #61](https://github.com/faelplg/demerzel/issues/61); today the

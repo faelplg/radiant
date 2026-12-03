@@ -38,9 +38,9 @@ adapters serve Gemini, Claude and Orchestrator model families through one CLI.
 | [contracts/README.md](contracts/README.md)                                                                                       | Shared contract convention                                           |
 | [adapters/codex/](adapters/codex/README.md)                                                                                      | Codex bootstrap and subagents                                        |
 | [adapters/claude-code/](adapters/claude-code/README.md)                                                                          | Claude Code bootstrap and subagents                                  |
-| [adapters/agy/](adapters/agy/README.md) | Antigravity CLI entry and setup |
-| [adapters/agy-claude/](adapters/agy-claude/README.md) | Claude models through agy |
-| [adapters/agy-orchestrator/](adapters/agy-orchestrator/README.md) | Orchestrator models through agy |
+| [adapters/agy/](adapters/agy/README.md)                                                                                          | Antigravity CLI entry and setup                                      |
+| [adapters/agy-claude/](adapters/agy-claude/README.md)                                                                            | Claude models through agy                                            |
+| [adapters/agy-orchestrator/](adapters/agy-orchestrator/README.md)                                                                | Orchestrator models through agy                                      |
 | [validators/](validators/README.md)                                                                                              | Local integrity and review checks                                    |
 | [docs/contributing.md](docs/contributing.md)                                                                                     | Evolution and versioning                                             |
 | [docs/integration.md](docs/integration.md)                                                                                       | Consumer adoption, pin policy and tool boundaries                    |
