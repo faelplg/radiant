@@ -4,7 +4,7 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `Demerzel synergy milestone, issue #36`\
-**Status:** `VERIFY` - HOLD resolved and local checks pass; authorized main integration pending\
+**Status:** `VERIFY` - HOLD resolved, main integrated and local verification complete; independent acceptance pending\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change reaches `validators/check_project.py` and `validators/check_dispatch.py`, the pin and dispatch gates Demerzel calls through its pin and parses by their exact output, `validators/check_repository.py`, the CI gate of every Radiant change, and it defines the verdict format faelplg/demerzel#36 will store as Radiant defines it\
 **Capability:** `default`\
@@ -297,6 +297,11 @@ the Demerzel checkout of section 3
 ### Network
 
 `DENIED` except the authorized push and PR.
+
+The authorized integration amendment at the end of this contract permits
+TC-0007's entry-to-main changes to be inherited only by the explicit merge.
+It does not authorize editing those read-only paths directly. TC-0006's own
+diff against the merged main remains bounded by the writable list above.
 
 ### Execution units
 
@@ -1105,8 +1110,8 @@ The agent may not, without HOLD:
 
 `DONE` - local Build return after the owner-authorized HOLD resolution.
 The contract stays `VERIFY`; independent critique and acceptance belong to
-the orchestrator. No push or PR was performed. Main integration is authorized
-and its post-merge verification will be recorded below.
+the orchestrator. No push or PR was performed. The authorized main integration
+and post-merge verification are complete.
 
 ### Changed
 
@@ -1122,6 +1127,10 @@ and its post-merge verification will be recorded below.
   `validators/check_dispatch.py:79` adds the public commands;
   `validators/check_repository.py:158` validates the two examples.
   `tests/test_record_formats.py:1` covers strict rules and real CLI behavior.
+- `91b3921`: apply owner decision 9, replacing only the two module links.
+- `20d54c4`: record the passing resolution, identical-README fixture
+  clarification and main-drift amendment; `cbdfcb9` merges PR #81 locally.
+- Final evidence update: record merged checks, mutation reruns and scope readback.
 - Documentation unit: `docs/output-formats.md:1` defines every field, value,
   id, location and compatibility rule; `docs/adrs/ADR-0006-structured-validator-output.md:1`
   records the decisions. The validators README and three bounded pointers
@@ -1148,7 +1157,7 @@ TC-0006.1:
   full suite: 226 tests, OK, 1 skip; restored JSON tests: 7, OK.
 TC-0006.2:
   full suite: 235 tests, OK, 1 skip; restored record tests: 9, OK.
-Final local gates:
+Original Build local gates before the HOLD-resolution round:
   PYTHONDONTWRITEBYTECODE=1 python3 validators/check_repository.py: exit 0.
   Same with --json: exit 0; output passes validate_result.
   python3 -m unittest discover -s tests -v: 235 tests, OK, 1 skip.
@@ -1180,10 +1189,31 @@ Owner-authorized HOLD resolution, rerun on 2026-12-03 before main merge:
   All 15 local gate commands exit 0; unittest: 235 tests, OK, 1 skip.
   JSON outputs from every validator-result gate pass validate_result.
   The two compatibility checkboxes are restored against this evidence.
+Authorized main integration and final verification on 2026-12-03:
+  git merge --no-ff origin/main: exit 0, merge commit cbdfcb9.
+  Merged origin/main 3c320d4657e26539e4519504323104362b9411b2 (PR #81).
+  No manual conflict resolution; all three overlapping files auto-merged.
+  git diff 20d54c4..cbdfcb9 -- validators/: empty, confirming main did not
+    change the validator code or its README.
+  Full section 11 comparison on the merged tree: exit 0, all 34 pairs equal
+    against entry 51304981b39c79830995a6d9c283ebaf54a80b1f.
+  R1: both exit 0, stdout PASS: 78 documents; 628 local links.
+  All 15 gate commands listed above exit 0 on the merged tree:
+    check_repository, check_contract, dispatch units/routing/verdict/report,
+    every listed --json variant, unittest, both Git whitespace checks.
+  Full unittest suite: 241 tests, OK, 1 skip (optional PyYAML absent).
+  All 17 section 11 mutations rerun: each rejected by its named test below.
+  Every mutation restored to its original bytes. The full 15-command gate
+    set rerun after restoration: all exit 0; 241 tests, OK, 1 skip.
+  JSON gate outputs pass validate_result; no mutation is left in the tree.
   D9, D10, P4 and P5 are usage cases; their new argparse text is exempt.
 Readback:
   git diff --name-only <entry>..HEAD and git status --porcelain:
-    all changes within section 4; no consumer, adapter or generated-file edits.
+    TC-0006 changes remain within section 4; no consumer or generated edits.
+    Final own-change scope is checked with git diff --name-only origin/main..HEAD;
+    the entry-to-main changes are separately attributed to the authorized
+    TC-0007 merge. Adapter and other read-only-path changes are inherited
+    from that merge only, as the integration amendment permits.
   Both examples, the field tables, id catalog and final JSON PASS/FAIL/HOLD
     outputs were read; unit tests compare messages, streams and exit codes.
 ```
@@ -1251,6 +1281,12 @@ consumer edit, pin bump, network call or external write was made.
   Build, as section 6 requires. The orchestrator tracks its follow-up issue;
   no network or external-system access was authorized here.
 
+The earlier documentation-link HOLD is resolved by owner decision 9. The
+README fixture clarification preserves identical Markdown inputs without
+changing the entry validators or retaining any new Python module. Historical
+failure evidence remains in `2844d60`; final comparison evidence above
+supersedes that incomplete run.
+
 ### Learn Back candidate
 
 - Explicit error kinds avoid false adapter classifications when user text
@@ -1261,10 +1297,16 @@ consumer edit, pin bump, network call or external write was made.
 
 - Build, `radiant-dev`, capability `standard`, harness `codex`, effective
   model `gpt-6.1-sol`, effort `medium`, state `DONE` (local Build return; independent acceptance pending), dispatch identifier `01a23d1a-6a59-7cb0-9641-53590dac6366`.
-  The local rollout confirms model and effort. Interim usage snapshot:
+  The local rollout confirms model and effort. Original Build interim usage
+  snapshot:
   context 139285 tokens; cumulative round volume 4219150 tokens including
   cached input. Final duration/usage is absent until the round completes;
   these are runtime counters, not billed cost.
+
+- HOLD-resolution and integration round, `radiant-dev`, capability `standard`,
+  harness `codex`, effective model `gpt-6.1-sol`, effort `medium`, state `DONE`
+  (local Build return; contract `VERIFY`). Same dispatch identifier as above.
+  Resumed-round usage and duration were not collected; no billed-cost claim.
 
 # 17. Completion rule
 
@@ -1345,3 +1387,10 @@ it does not retain new validator code. Changes inherited from this merge
 are attributed to TC-0007 rather than to TC-0006's writable scope. The final
 readback compares TC-0006's own changes with the merged `origin/main` as well
 as accounting for all inherited changes against the entry commit.
+
+Post-merge readback: `cbdfcb9` absorbed all three overlapping files without
+manual edits. Both ADRs coexist at their assigned numbers. The final
+comparison still uses the original entry validators; all 34 cases pass on
+the merged tree. All local gates and all 17 required mutations pass their
+expected outcomes; no unresolved implementation HOLD remains. Independent
+critique and orchestrator acceptance still keep the contract in `VERIFY`.
