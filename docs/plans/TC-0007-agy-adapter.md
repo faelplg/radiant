@@ -747,7 +747,7 @@ Record it as an observation or a Learn Back candidate.
 # 7. Functional requirements
 
 - [x] `load_adapters` discovers `agy`, `agy-claude` and `agy-orchestrator` next to `claude-code` and `codex`, and each `agy*` adapter has `cli` `agy`, `efforts` `[]`, `provides` `[]` and `subagents` `null`; the `agy-orchestrator` map holds one ID at every tier. Tests read the IDs from the files and never write them.
-- [x] Every model ID in an `agy* `capabilities.json` is the section 5 value and a row of the section 3 `agy models` output, shown by readback and by the orchestrator's real `agy` checks of section 11, not by a test that copies IDs.
+- [x] Every model ID in an `agy*` `capabilities.json` is the section 5 value and a row of the section 3 `agy models` output, shown by readback and by the orchestrator's real `agy` checks of section 11, not by a test that copies IDs.
 - [x] `check_dispatch.py routing` accepts a schema 1 file whose rule names `agy` then `codex`, and prints it back byte for byte.
 - [x] `check_dispatch.py routing` accepts a schema 2 file whose resolution names each `agy*` adapter, and refuses one whose `agy*` candidate has an `effort`, with the text `not listed in adapter efforts`, the rule or entry and the harness named.
 - [x] `resolve` of a rule naming `agy` returns `agy`, the resolved capability and the full model ID from `adapters/agy/capabilities.json`, with effort `None`, the reading of #29's acceptance that the owner confirmed under question 2 (A), recorded in section 18; for a schema 1 `agy` candidate with an effort, it returns the effort omitted with its reason.
@@ -1388,6 +1388,14 @@ reuse or a reason for a constitutional amendment.
   `/tmp/tecbot-wave1/build7-crit1.txt` and the orchestrator's fix brief.
   Verdict: `PASS WITH FIXES`. Findings 1-9 applied; observation 10 remains
   a follow-up. The author did not launch or perform the critique.
+- Independent critique round 2, launched by the orchestrator: role
+  `radiant-verifier`, capability `deep`, harness `agy`, full model ID
+  `gemini-4-neon-high`; command
+  `agy --model gemini-4-neon-high --mode plan`. This harness was used because
+  agy-claude hit its quota; the verifier's vendor still differs from the
+  Codex Build's. Source: `/tmp/tecbot-wave1/build7-crit2.txt` and the owner's
+  round 2 correction request. Verdict: `PASS WITH FIXES`, with one nit:
+  the missing closing backtick after `agy*` in section 7, now fixed.
 - Correction round on 2026-12-03: `radiant-dev` responsibility in the same
   Codex session, requested capability `standard`, system model identity
   `GPT-6`; full runtime identifier and usage counters remain unavailable.
