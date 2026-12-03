@@ -1242,6 +1242,12 @@ with a nonzero unittest exit, and the restored module suites passed:
 | Accept two report blocks | `ReportTests.test_accepted_records_and_extraction` |
 | Accept short revision | `VerdictTests.test_verdict_refusals` |
 | Accept unknown verdict key | `VerdictTests.test_keys_at_every_level` |
+| Skip successful units payload checks | `SuccessfulPayloadTests.test_units_payload` |
+| Skip successful routing payload checks | `SuccessfulPayloadTests.test_routing_payload` |
+| Skip verdict payload validator | `SuccessfulPayloadTests.test_verdict_payload` |
+| Skip report payload validator | `SuccessfulPayloadTests.test_report_payload` |
+| Skip successful contract payload checks | `SuccessfulPayloadTests.test_contract_payload` |
+| Ignore verdict profile input failure | `SuccessfulPayloadTests.test_verdict_profile_input_failure` |
 
 Demerzel probe: read only, with `git show` at
 `67215da9f0b0c5b1beca1451f161872ff7d62645`, its recorded current
@@ -1455,3 +1461,23 @@ comparison still uses the original entry validators; all 34 cases pass on
 the merged tree. All local gates and all 17 required mutations pass their
 expected outcomes; no unresolved implementation HOLD remains. Independent
 critique and orchestrator acceptance still keep the contract in `VERIFY`.
+
+## Amendment: successful result payload validation (2026-12-03, 17:09 BRT)
+
+Source: Copilot's [PR #83 review comment](https://github.com/faelplg/radiant/pull/83#discussion_r4790213245),
+judged valid by the orchestrator and passed to this Build as a bounded fix.
+Section 5's `data` row already defines successful units, routing, verdict,
+report and contract payloads, but `validate_result` checked only repository
+and project payloads. Tightening those existing shapes is a non-material
+clarification; no goal, output, finding id or CLI protocol changes.
+
+For successful dispatch data, check exactly `{units}` containing a list of
+objects; exactly `{schema, rules, default}` with integer schema 1 or 2,
+object-list rules and a non-empty default object list with string harnesses;
+the existing verdict validator using the command's registered profiles; and
+the existing report validator. Routing checks stay shallow and do not rerun
+routing policy validation. A successful contract payload has exactly
+`template_version` (string or null) and `practices` (list of strings).
+Lazy record-validator imports avoid the shared-helper import cycle.
+Rendering and CLI exit codes remain unchanged; tests, per-payload mutation
+proofs, all gates and the 34-case entry comparison verify that boundary.

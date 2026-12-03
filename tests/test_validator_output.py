@@ -60,6 +60,97 @@ class ResultFormatTests(unittest.TestCase):
         self.assertTrue(validate_result(dict(base, findings=[])))
 
 
+class SuccessfulPayloadTests(unittest.TestCase):
+    def assert_payload_refused(self, command, payload, validator='check_dispatch.py'):
+        errors = validate_result(result(validator, command, [], payload))
+        self.assertTrue(errors, (validator, command, payload))
+        self.assertTrue(all(error.startswith('data') for error in errors), errors)
+
+    def assert_payload_keys(self, command, payload, validator='check_dispatch.py'):
+        for key in payload:
+            with self.subTest(missing=key):
+                changed = copy.deepcopy(payload)
+                del changed[key]
+                self.assert_payload_refused(command, changed, validator)
+        self.assert_payload_refused(command, dict(payload, unexpected=True), validator)
+        self.assert_payload_refused(command, [], validator)
+
+    def test_units_payload(self):
+        valid = {'units': [{}]}
+        self.assertEqual(validate_result(result('check_dispatch.py', 'units', [], valid)), [])
+        self.assertEqual(validate_result(result('check_dispatch.py', 'units', [], {'units': []})), [])
+        self.assert_payload_keys('units', valid)
+        for units in (None, {}, 'units', [None], ['unit'], [1]):
+            with self.subTest(units=units):
+                self.assert_payload_refused('units', {'units': units})
+
+    def test_routing_payload(self):
+        # This validates the published folded shape, not the routing policy rules.
+        valid = {'schema': 1, 'rules': [{}], 'default': [{'harness': 'codex'}]}
+        for schema in (1, 2):
+            self.assertEqual(validate_result(result('check_dispatch.py', 'routing', [],
+                                                   dict(valid, schema=schema))), [])
+        self.assert_payload_keys('routing', valid)
+        # Exact malformed PASS payload from the Copilot review of PR #83.
+        self.assertTrue(validate_result(result('check_dispatch.py', 'routing', [], {'unexpected': True})))
+        for schema in (True, False, None, 0, 3, '1', 1.0):
+            with self.subTest(schema=schema):
+                self.assert_payload_refused('routing', dict(valid, schema=schema))
+        for rules in (None, {}, 'rules', [None], ['rule'], [1]):
+            with self.subTest(rules=rules):
+                self.assert_payload_refused('routing', dict(valid, rules=rules))
+        for default in (None, {}, 'default', [], [None], ['candidate'], [{}],
+                        [{'harness': None}], [{'harness': 1}], [{'harness': True}]):
+            with self.subTest(default=default):
+                self.assert_payload_refused('routing', dict(valid, default=default))
+        shallow = dict(valid, rules=[], default=[{'harness': 'unknown-harness', 'effort': 'unlisted'}])
+        self.assertEqual(validate_result(result('check_dispatch.py', 'routing', [], shallow)), [])
+
+    def test_verdict_payload(self):
+        valid = json.loads((ROOT / 'docs/verdict.example.json').read_text())
+        profiles = json.loads((ROOT / 'skills/radiant-delegation/agents.json').read_text())['agents']
+        for author in ['human', 'orchestrator', *(profile['name'] for profile in profiles)]:
+            self.assertEqual(validate_result(result('check_dispatch.py', 'verdict', [],
+                                                   dict(valid, by=author))), [])
+        self.assert_payload_keys('verdict', valid)
+        for change in ({'verdict': 'OTHER'}, {'by': 'unknown-profile'}, {'schema': True},
+                       {'reasons': []}):
+            with self.subTest(change=change):
+                self.assert_payload_refused('verdict', dict(valid, **change))
+
+    def test_verdict_profile_input_failure(self):
+        from unittest.mock import patch
+        payload = json.loads((ROOT / 'docs/verdict.example.json').read_text())
+        with patch.object(Path, 'read_text', side_effect=OSError('fixture registry read denied')):
+            self.assert_payload_refused('verdict', payload)
+        with patch.object(Path, 'read_text', return_value='{'):
+            self.assert_payload_refused('verdict', payload)
+
+    def test_report_payload(self):
+        import radiant_yaml
+        from record_formats import extract_report_block
+        valid = radiant_yaml.load(extract_report_block((ROOT / 'docs/report.example.md').read_text()))
+        self.assertEqual(validate_result(result('check_dispatch.py', 'report', [], valid)), [])
+        self.assert_payload_keys('report', valid)
+        for change in ({'status': 'OTHER'}, {'unit': 'TC-9999.1'}, {'status': 'HOLD'},
+                       {'checks': [{'command': 'test', 'exit': True}]}):
+            with self.subTest(change=change):
+                self.assert_payload_refused('report', dict(valid, **change))
+
+    def test_contract_payload(self):
+        valid = {'template_version': '0.4', 'practices': ['tdd']}
+        for version in (None, '0.4'):
+            self.assertEqual(validate_result(result('check_contract.py', None, [],
+                                                   dict(valid, template_version=version))), [])
+        self.assert_payload_keys(None, valid, 'check_contract.py')
+        for version in (True, 1, [], {}):
+            with self.subTest(version=version):
+                self.assert_payload_refused(None, dict(valid, template_version=version), 'check_contract.py')
+        for practices in (None, {}, 'tdd', [None], [1], [True]):
+            with self.subTest(practices=practices):
+                self.assert_payload_refused(None, dict(valid, practices=practices), 'check_contract.py')
+
+
 class JsonCommandTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory(prefix='radiant-json-')
@@ -97,6 +188,18 @@ class JsonCommandTests(unittest.TestCase):
             pack = data['data']['stack_pack']; suffix = f' Stack pack: {pack}.' if pack else ''
             self.assertEqual((plain.stdout, plain.stderr), (f"PASS: Radiant {data['data']['revision']}; pin and paths checked. Task authorization is separate.{suffix}\n", ''))
         return data
+
+    def test_real_success_payloads_validate(self):
+        for validator, args in [
+            ('check_dispatch.py', ['units', 'templates/task-contract.md']),
+            ('check_dispatch.py', ['routing', 'tests/fixtures/routing-schema1.json']),
+            ('check_dispatch.py', ['routing', 'docs/routing.example.json']),
+            ('check_dispatch.py', ['verdict', 'docs/verdict.example.json']),
+            ('check_dispatch.py', ['report', 'docs/report.example.md']),
+            ('check_contract.py', ['docs/plans/TC-0006-structured-validator-output.md'])]:
+            with self.subTest(validator=validator, args=args):
+                data = self.pair(ROOT, validator, args)
+                self.assertEqual(data['status'], 'PASS')
 
     def test_dispatch_renderings_positions_and_locations(self):
         for command, source, stdin, ident, line in [

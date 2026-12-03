@@ -1,6 +1,7 @@
 """Schema 1 validator results, findings and their deterministic JSON rendering."""
 
 import json
+from pathlib import Path
 
 CATALOG = {
     'check_repository.py': tuple('repository.' + name for name in (
@@ -112,6 +113,45 @@ def validate_result(data):
                 errors.append('data.revision: expected a full commit')
             if payload.get('stack_pack') is not None and not text(payload['stack_pack']):
                 errors.append('data.stack_pack: expected non-empty text or null')
+        elif validator == 'check_dispatch.py':
+            if command == 'units':
+                errors += keys(payload, ('units',), where='data')
+                units = payload.get('units')
+                if not isinstance(units, list) or not all(isinstance(unit, dict) for unit in units):
+                    errors.append('data.units: expected a list of objects')
+            elif command == 'routing':
+                errors += keys(payload, ('schema', 'rules', 'default'), where='data')
+                if type(payload.get('schema')) is not int or payload['schema'] not in (1, 2):
+                    errors.append('data.schema: expected integer 1 or 2')
+                rules = payload.get('rules')
+                if not isinstance(rules, list) or not all(isinstance(rule, dict) for rule in rules):
+                    errors.append('data.rules: expected a list of objects')
+                candidates = payload.get('default')
+                if (not isinstance(candidates, list) or not candidates
+                        or not all(isinstance(candidate, dict) and isinstance(candidate.get('harness'), str)
+                                   for candidate in candidates)):
+                    errors.append('data.default: expected a non-empty list of objects with string harnesses')
+            elif command == 'verdict':
+                # record_formats imports our shared finding helpers.
+                from record_formats import validate_verdict
+                try:
+                    registry = json.loads((Path(__file__).resolve().parents[1]
+                                           / 'skills/radiant-delegation/agents.json').read_text(encoding='utf-8'))
+                    profiles = {agent.get('name') for agent in registry.get('agents', [])}
+                    errors += ['data.' + message for message in validate_verdict(payload, profiles)]
+                except (OSError, ValueError) as error:
+                    errors.append(f'data.verdict: cannot read profiles: {error}')
+            elif command == 'report':
+                from record_formats import validate_report
+                errors += ['data.' + message for message in validate_report(payload)]
+        elif validator == 'check_contract.py':
+            errors += keys(payload, ('template_version', 'practices'), where='data')
+            version = payload.get('template_version')
+            if version is not None and not isinstance(version, str):
+                errors.append('data.template_version: expected a string or null')
+            practices = payload.get('practices')
+            if not isinstance(practices, list) or not all(isinstance(practice, str) for practice in practices):
+                errors.append('data.practices: expected a list of strings')
     return errors
 
 

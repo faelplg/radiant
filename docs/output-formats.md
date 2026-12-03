@@ -63,17 +63,24 @@ Successful data:
 | --- | --- |
 | Repository | `{documents: n, links: n}`, non-negative integer counts |
 | Project | `{revision: <full commit>, stack_pack: <id or null>}` |
-| Dispatch units | Parsed `{units: [...]}` |
-| Dispatch routing | Parsed schema 1 or folded schema 2 `{schema, rules, default}` with `use` candidates, as [routing](routing.md) defines |
+| Dispatch units | Exactly `{units: [...]}`, with a list of objects |
+| Dispatch routing | Exactly `{schema, rules, default}`: integer schema 1 or 2, a list of rule objects and a non-empty list of default objects with string `harness` fields; parsed schema 1 or folded schema 2 with `use` candidates, as [routing](routing.md) defines |
 | Dispatch verdict | Parsed verdict document |
 | Dispatch report | Parsed report block |
-| Contract | `{template_version: <version or null>, practices: [...]}`, as the [validator README](../validators/README.md) defines |
+| Contract | Exactly `{template_version: <string or null>, practices: [strings]}`, as the [validator README](../validators/README.md) defines |
 
 `validate_result(data)` returns error strings, or `[]` for valid data. It
 refuses missing and unknown top-level or finding keys, malformed locations,
 unknown ids or severities, and command/status/validator mismatches. `HOLD`
 is legal only for project; `FAIL` is legal only for the other validators.
-A failed result cannot carry non-null data.
+A failed result cannot carry non-null data. Successful payload checks cover
+repository counts, project revision/stack pack, units and routing shapes,
+verdicts, reports and contract version/practices. Units and routing checks
+are shallow: they validate the table's containers and types without rerunning
+unit or routing policy validation. Verdict and report payloads reuse their
+full validators; verdict profiles come from this checkout's `agents.json`,
+as in the dispatch command. Missing/unreadable or invalid JSON profile input
+also makes a verdict result invalid.
 
 The shared renderer prints keys in the table's order, with
 `json.dumps(..., ensure_ascii=False)` and one trailing newline. Finding keys
