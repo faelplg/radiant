@@ -9,6 +9,7 @@ import sys
 from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
+from record_formats import extract_report_block, validate_report, validate_verdict
 from validator_output import Findings, finding, result, render_json
 
 import radiant_yaml
@@ -154,10 +155,30 @@ def check_contracts(errors):
         errors.at(relative).extend(f"{relative}: {message}" for message in messages)
 
 
+def check_records(errors):
+    """Validate the published examples without requiring records in consumers."""
+    registry = json.loads((ROOT / "skills/radiant-delegation/agents.json").read_text(encoding="utf-8"))
+    profiles = {agent.get("name") for agent in registry.get("agents", [])}
+    for relative in ("docs/verdict.example.json", "docs/report.example.md"):
+        try:
+            body = (ROOT / relative).read_text(encoding="utf-8")
+            if relative.endswith(".json"):
+                messages = validate_verdict(json.loads(body), profiles)
+            else:
+                block = extract_report_block(body)
+                if block is None:
+                    raise ValueError("report without a radiant-report block")
+                messages = validate_report(radiant_yaml.load(block))
+        except (OSError, ValueError) as error:
+            messages = [str(error)]
+        errors.at(relative).extend(f"{relative}: {message}" for message in messages)
+
+
 def check(json_mode=False):
     findings = []
     for name, check_family in (("delegation", check_delegation), ("dispatch", check_dispatch),
-                               ("practices", check_practices), ("contracts", check_contracts)):
+                               ("practices", check_practices), ("contracts", check_contracts),
+                               ("records", check_records)):
         check_family(Findings(findings, "repository." + name))
     link_count = 0
     documents = markdown_documents()

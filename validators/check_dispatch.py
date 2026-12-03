@@ -12,6 +12,7 @@ import os
 from pathlib import Path
 import sys
 
+from record_formats import extract_report_block, validate_report, validate_verdict
 from validator_output import finding, result, render_json
 
 import radiant_yaml
@@ -75,6 +76,25 @@ def check_routing(source):
     return (fold(data) if not errors and data["schema"] == 2 else data), errors
 
 
+def check_verdict(source):
+    data = read_json(source)
+    registry = json.loads((ROOT / "skills/radiant-delegation/agents.json").read_text(encoding="utf-8"))
+    profiles = {agent.get("name") for agent in registry.get("agents", [])}
+    return data, validate_verdict(data, profiles)
+
+
+def check_report(source):
+    text = read_text(source)
+    try:
+        block = extract_report_block(text)
+        if block is None:
+            raise ValueError("report without a radiant-report block")
+        data = radiant_yaml.load(block)
+    except ValueError as error:
+        return None, [str(error)]
+    return data, validate_report(data)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json", action="store_true", help="print a validator result")
@@ -84,18 +104,31 @@ def main():
     routing = commands.add_parser("routing", help="validate the user's routing rules")
     routing.add_argument("rules", nargs="?", default=None,
                          help="routing.json path; defaults to $XDG_CONFIG_HOME/radiant/routing.json")
-    for subparser in (units, routing):
+    verdict = commands.add_parser("verdict", help="validate a verdict document")
+    verdict.add_argument("source", help="verdict path, or - for standard input")
+    report = commands.add_parser("report", help="validate a unit report block")
+    report.add_argument("source", help="report path, or - for standard input")
+    for subparser in (units, routing, verdict, report):
         subparser.add_argument("--json", action="store_true", default=argparse.SUPPRESS,
                                help="print a validator result")
     args = parser.parse_args()
-    source = args.contract if args.command == "units" else args.rules or default_routing()
+    if args.command == "units":
+        source = args.contract
+    elif args.command == "routing":
+        source = args.rules or default_routing()
+    else:
+        source = args.source
     try:
         if args.command == "units":
             data, errors = check_units(source)
             findings = [finding("dispatch.units", message, source) for message in errors]
-        else:
+        elif args.command == "routing":
             data, errors = check_routing(source)
             findings = [finding("dispatch.routing.harness-without-adapter" if kind == "harness-without-adapter" else "dispatch.routing", message, source) for kind, message in errors]
+        else:
+            check = check_verdict if args.command == "verdict" else check_report
+            data, errors = check(source)
+            findings = [finding("dispatch." + args.command, message, source) for message in errors]
     except InputFailure as error:
         data, findings = None, [finding("dispatch.input", str(error), error.source, error.line)]
     except (OSError, ValueError) as error:
