@@ -61,6 +61,13 @@ Deferred, with a condition for reopening:
 | Generic core entry and Demerzel's own harness catalog | There is a real dispatch in a project without `.radiant.json` |
 | Demerzel's routing format | Routing needs a fact Radiant should not know, such as a usage quota per harness |
 
+**Routing ownership**
+
+Decision (Rafael, 2026-11-17): Demerzel does not define its own routing format. It reads routing policy and harness facts from Radiant (adapters and the routing schema). The usage, cost and quota data Demerzel collects is a record only and never changes routing on its own. Any change to routing policy is made in Radiant.
+
+The deferred routing-format row records the original reopening condition. Any
+future proposal to route on quota data belongs in Radiant.
+
 Discarded alternatives:
 
 - Keeping ADR-0002 without an internal boundary: the dependency on Radiant
