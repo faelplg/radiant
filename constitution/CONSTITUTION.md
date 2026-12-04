@@ -1,9 +1,9 @@
 ---
-version: 0.1.1
+version: 0.1.2
 status: Initial operational constitution
 nature: Normative layer of the Radiant Core
 system: Radiant - Project Generation System
-initial application: AI Knowledge Manager (AIKM)
+scope: Project-agnostic (see docs/adrs/ADR-0007-family-boundary.md)
 ---
 
 # Radiant Constitution
@@ -381,9 +381,13 @@ A normative change must not be silent.
 
 Version 0.1.1 translates the text from Portuguese to English without normative change.
 
+Version 0.1.2 updates the front matter and adds a state note to section 10 pointing to [ADR-0007](../docs/adrs/ADR-0007-family-boundary.md) without normative change.
+
 ---
 
 # 10. Application to the first project - AIKM
+
+> **State note (2026-12-04):** the text below is kept as a historical record of the first trial (AIKM v1); the current family boundary is in [ADR-0007](../docs/adrs/ADR-0007-family-boundary.md).
 
 AIKM is the first project used to test this Constitution.
 

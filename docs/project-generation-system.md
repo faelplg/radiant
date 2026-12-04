@@ -74,6 +74,10 @@ Radiant does not decide the institutional destiny of an idea.
 
 It receives a sufficiently clear intent and carries out its materialization.
 
+### Family boundary
+
+Within the tooling family, Radiant is the process and the standard, Demerzel is the judgment-free executor of contract units, and aikm handles distribution to the harnesses. Consumer products adopt only Radiant. See [ADR-0007](adrs/ADR-0007-family-boundary.md) for the canonical family boundary.
+
 ---
 
 ## 3. The problem Radiant solves
@@ -785,7 +789,7 @@ This separation keeps "memory" from becoming an undifferentiated dump.
 
 ## 20. Relation to AIKM
 
-> **State note (2026-10-15):** the mentions of AIKM in sections 11, 20, 21, 32, 33, 37 and 42 describe AIKM v1, a knowledge preservation and retrieval layer. Since revision 2 of the AIKM Frame (2026-10-12), AIKM manages skills, context and MCP servers per project, and that knowledge layer is a non-goal. The current boundary is in [integration](integration.md#aikm-boundary); the text below remains as a record of thesis 0.2.
+> **State note (2026-10-15; updated 2026-12-04):** the mentions of AIKM in sections 11, 20, 21, 32, 33, 37 and 42 describe AIKM v1, a knowledge preservation and retrieval layer. Since revision 2 of the AIKM Frame (2026-10-12), aikm handles distribution to the harnesses (skills, context and MCP servers per project), and that knowledge layer is a non-goal. The current family boundary is in [ADR-0007](adrs/ADR-0007-family-boundary.md) (with operational details in [integration](integration.md#aikm-boundary)); the text below remains as a record of thesis 0.2.
 
 The **AI Knowledge Manager**, internally abbreviated as **AIKM**, is the candidate infrastructure for preserving and retrieving the operational assets produced by Radiant.
 

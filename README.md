@@ -71,7 +71,10 @@ revision does not update consumers automatically.
 Demerzel dispatches a contract's execution units into harness sessions. Its
 Radiant integration validates units, pins and routing through the chosen
 Radiant revision. It does not accept deliveries or change scope; both systems
-work independently. See the [Demerzel boundary](docs/integration.md#demerzel-boundary).
+work independently. See [ADR-0007](docs/adrs/ADR-0007-family-boundary.md) for
+the family boundary between Radiant, Demerzel and aikm, and the
+[Demerzel boundary](docs/integration.md#demerzel-boundary) for the dispatch
+interface.
 
 ## Run the checks
 
