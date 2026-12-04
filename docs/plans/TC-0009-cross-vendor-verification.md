@@ -244,11 +244,14 @@ Limits within those files:
   deliberately broken declaration at `:185` stays broken as it is.
 - `tests/test_dispatch_formats.py`: the in-memory `self.valid` declaration
   of `ProvidesTests.setUp` (`:23-24`) gains `vendor`, plus the new tests of
-  this contract. `test_known_requirement_passes`,
-  `test_missing_and_unknown_keys_fail` and
-  `test_missing_keys_report_only_the_missing_key` iterate `self.valid`, so
-  they fail once the key is required and the fixture lacks it, and then
-  cover a missing `vendor` with no further edit.
+  this contract. Once the key is required and the fixture still lacks it:
+  `test_known_requirement_passes` (`:33`) checks `self.valid` directly and
+  fails; `test_missing_and_unknown_keys_fail` (`:42`) still passes, because
+  its `assertInvalid` only asks that some error contain the deleted key,
+  and it starts covering a missing `vendor` only once the fixture holds the
+  key; `test_missing_keys_report_only_the_missing_key` (`:51`) fails,
+  because each deletion also reports the missing `vendor`, and covers a
+  missing `vendor` once the fixture holds the key.
 - `tests/test_adapter_facts.py`: the fixture `provides.json` that
   `AdapterFactsTests.adapter()` writes (`:29-30`) gains `vendor`, plus the
   new tests of this contract. Without it,
