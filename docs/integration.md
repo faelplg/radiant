@@ -229,6 +229,8 @@ in the adapter.
 
 ## AIKM boundary
 
+The canonical family boundary is owned by [ADR-0007](adrs/ADR-0007-family-boundary.md).
+
 Radiant works with Git and files without installing AIKM. Since revision 2 of
 the AIKM Frame (2026-10-12), AIKM is a Radiant consumer and a tool that
 generates, per project, each harness's native files for skills, context and
@@ -243,6 +245,8 @@ here was closed according to the
 [migration plan](history/migration-plan.md#end-of-custody).
 
 ## Demerzel boundary
+
+The canonical family boundary is owned by [ADR-0007](adrs/ADR-0007-family-boundary.md); this section covers the dispatch interface.
 
 Demerzel dispatches a contract's execution units, each in its own session of
 the harness chosen by the [routing rules](routing.md). It reads contracts and
