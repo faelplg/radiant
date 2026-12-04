@@ -212,7 +212,7 @@ validators/routing_resolution.py
 docs/routing.example.json
 docs/routing.md
 docs/delivery-flow.md
-docs/adrs/ADR-0007-vendor-independent-verification.md
+docs/adrs/ADR-0008-vendor-independent-verification.md
 docs/adrs/ADR-0004-routing-policy-and-resolution.md
 skills/radiant-delegation/SKILL.md
 tests/test_dispatch_formats.py
@@ -226,7 +226,7 @@ docs/plans/TC-0009-cross-vendor-verification.md
 Limits within those files:
 
 - `docs/adrs/ADR-0004-routing-policy-and-resolution.md`: only one
-  `Extended by:` line naming ADR-0007, like the existing ADR-0005 line.
+  `Extended by:` line naming ADR-0008, like the existing ADR-0005 line.
 - `docs/delivery-flow.md`: only the independence bullet of section 5.
 - `skills/radiant-delegation/SKILL.md`: only the Verifier paragraph, one
   sentence in Dev on the plan second opinion, and `metadata.version` from
@@ -257,7 +257,7 @@ skills/ (every file except skills/radiant-delegation/SKILL.md)
 engineering/ (every file except the new card and the catalog index)
 tests/fixtures/routing-schema1.json
 tests/ (every file except the five listed above)
-docs/adrs/ (every file except ADR-0004's header line and the new ADR-0007)
+docs/adrs/ (every file except ADR-0004's header line and the new ADR-0008)
 docs/plans/ (every file except this contract)
 docs/history/
 README.md
@@ -289,8 +289,8 @@ units:
   - id: TC-0009.1
     role: radiant-dev
     requires: []
-    objective: Add the vendor fact, the independent rule key and author-aware resolution, mark the example, and write the practice card, ADR-0007 and the documentation changes of section 5, test-first.
-    writes: [engineering/practices/cross-vendor-verification.md, engineering/practices/README.md, adapters/codex/provides.json, adapters/claude-code/provides.json, adapters/agy/provides.json, adapters/agy-claude/provides.json, adapters/agy-orchestrator/provides.json, validators/dispatch_formats.py, validators/routing_resolution.py, docs/routing.example.json, docs/routing.md, docs/delivery-flow.md, docs/adrs/ADR-0007-vendor-independent-verification.md, docs/adrs/ADR-0004-routing-policy-and-resolution.md, skills/radiant-delegation/SKILL.md, tests/test_dispatch_formats.py, tests/test_routing_resolution.py, tests/test_adapter_facts.py, tests/test_repository.py, tests/test_practice_cards.py, docs/plans/TC-0009-cross-vendor-verification.md]
+    objective: Add the vendor fact, the independent rule key and author-aware resolution, mark the example, and write the practice card, ADR-0008 and the documentation changes of section 5, test-first.
+    writes: [engineering/practices/cross-vendor-verification.md, engineering/practices/README.md, adapters/codex/provides.json, adapters/claude-code/provides.json, adapters/agy/provides.json, adapters/agy-claude/provides.json, adapters/agy-orchestrator/provides.json, validators/dispatch_formats.py, validators/routing_resolution.py, docs/routing.example.json, docs/routing.md, docs/delivery-flow.md, docs/adrs/ADR-0008-vendor-independent-verification.md, docs/adrs/ADR-0004-routing-policy-and-resolution.md, skills/radiant-delegation/SKILL.md, tests/test_dispatch_formats.py, tests/test_routing_resolution.py, tests/test_adapter_facts.py, tests/test_repository.py, tests/test_practice_cards.py, docs/plans/TC-0009-cross-vendor-verification.md]
     depends_on: []
     done_when: The suite and the repository check pass, every acceptance criterion of section 12 has its failing-before run and mutation proof recorded in section 16, and the diff stays inside section 4.
   - id: TC-0009.2
@@ -319,7 +319,7 @@ gets no write permission.
    enforced by `resolve` through a new `authors` argument.
 4. `docs/routing.example.json` with its independent rules marked, and the
    golden tests extended with authors.
-5. ADR-0007 recording the decisions of section 18, and the documentation
+5. ADR-0008 recording the decisions of section 18, and the documentation
    changes below.
 6. The Build PR, opened by the orchestrator, cites issue #64 with the
    finishing keyword of [delivery flow section 8](../delivery-flow.md#8-pull-request),
@@ -461,10 +461,10 @@ speaks of "vendor", "harness" and "adapter facts" only in general.
 - `skills/radiant-delegation/SKILL.md`: the Verifier's replacement harness
   is chosen "from a vendor different from every author's", pointing to the
   card; Dev says the plan second opinion follows the same card.
-- ADR-0007, `vendor-independent-verification`: intent, the facts of section
+- ADR-0008, `vendor-independent-verification`: intent, the facts of section
   3, the options of section 18 with the chosen ones, consequences (schema 1
   unenforced, Demerzel follow-up, every new adapter declares a vendor) and
-  out of scope. ADR-0004 gains `Extended by: ADR-0007`.
+  out of scope. ADR-0004 gains `Extended by: ADR-0008`.
 
 ### Standing decisions
 
@@ -479,7 +479,7 @@ the owner overturns it in review.
 | Schema 1 | Unchanged: no `independent` key, no enforcement | ADR-0004: schema 1 keeps "their validation and output protocol"; its `check_dispatch.py routing` output stays byte for byte; the owner's file migrates to schema 2 |
 | Author source | The harnesses in the provenance lines of the work under critique, passed by the orchestrator | radiant-delegation: provenance records each delegation with harness in backend dispatch; rule 4 keeps acceptance with the orchestrator |
 | Rule key over role | The constraint follows a policy key, not the `radiant-verifier` role | Article VIII asks for independence "when that increases confidence"; the role also runs deterministic checks, and a machine with one vendor must still be able to verify, recording the limitation |
-| ADR | A new ADR-0007 rather than an amendment | It adds a fact key and a policy key with consumer impact: the `adr` practice's "costly to reverse" |
+| ADR | A new ADR-0008 rather than an amendment | It adds a fact key and a policy key with consumer impact: the `adr` practice's "costly to reverse" |
 | Demerzel | No change here; the orchestrator opens a follow-up issue in faelplg/demerzel after merge to enforce `independent` in its `route.ts` | ADR-0003 and AGENTS.md: a consumer's work is handled in its repository |
 | Living pages | The orchestrator tracks the map, glossary and use case pages as a follow-up issue | AGENTS.md asks for that after an ADR or skill change |
 
@@ -540,7 +540,7 @@ Record it as an observation or a Learn Back candidate.
 | `test-strategy` | EB-03 | The rule is proven at the resolver, the validator, the command and the repository check | Section 11 |
 | `tdd` | EB-03 | Every expected selection and refusal is known before the code, in section 5 | Failing-before runs in section 16 |
 | `solid-ocp` | EB-05 | Vendors vary as adapter data on a fixed resolver | No vendor literal in `validators/` |
-| `adr` | EB-01 | A fact key and a policy key that consumers pin are costly to reverse | ADR-0007 |
+| `adr` | EB-01 | A fact key and a policy key that consumers pin are costly to reverse | ADR-0008 |
 
 # 9. Project-specific constraints
 
