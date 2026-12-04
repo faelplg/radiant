@@ -1071,7 +1071,7 @@ Raw evidence, kept outside the repository: /tmp/tecbot-wave1/tc0008-run/ (probe-
 #### Footprint
 
 - Configuration snapshot (type, mode, link target, sha256 of `~/.gemini/GEMINI.md`, every path under `~/.gemini/config/`, `~/.gemini/antigravity-cli/settings.json`): 95 lines before; `diff` of before against after the three runs, after run 2, after the optional runs and after cleanup: all empty. The footprint check passes. No `agy plugin install/uninstall/enable/disable` ran.
-- State listing (`find ~/.gemini/antigravity-cli -mindepth 1 -maxdepth 2`): 458 paths before. The runs created `brain/` directories for 17 conversations (7 from runs 1, 2 and the tier run; 10 from the optional runs), transient `conversations/*.db|.pb` and `presence/*.lock` files, `implicit/0ef22a3b-42fa-405a-a055-73b4f6046325.pb`, `log/cli-20261203_192219.log` and `log/cli-20261203_192913.log`. After cleanup, the true set difference of the before and final listings contains 20 new paths: the 17 `brain/` directories, the implicit file and the two log files. New paths are found by a set difference of the two listings, because `comm` needs listings sorted under one collation. The earlier `comm -13` used different collations and spuriously included `updater/update.lock`, which already existed before the probes.
+- State listing (`find ~/.gemini/antigravity-cli -mindepth 1 -maxdepth 2`): 458 paths before. The runs created `brain/` directories for 17 conversations (7 from runs 1, 2 and the tier run; 10 from the optional runs), transient `conversations/*.db|.pb` and `presence/*.lock` files, `implicit/0ef22a3b-42fa-405a-a055-73b4f6046325.pb`, `log/cli-20261203_192219.log` and `log/cli-20261203_192913.log`. After cleanup, the true set difference of the before and final listings contains 20 new paths: the 17 `brain/` directories, the implicit file and the two log files (the 14 section-3 `brain/` directories already existed in the pre-activation listing; see Cleanup below for all 31 IDs). New paths are found by a set difference of the two listings, because `comm` needs listings sorted under one collation. The earlier `comm -13` used different collations and spuriously included `updater/update.lock`, which already existed before the probes.
 - Later configuration change, outside TC-0008: at 19:41:57 BRT (22:41:57 UTC) on 2026-12-03, another agy session on the machine added one `trustedWorkspaces` entry to `~/.gemini/antigravity-cli/settings.json` for an unrelated worktree (`.../radiant/.claude/worktrees/adr-0003-routing-ownership`). Its size changed from 3070 to 3168 bytes and its sha256 from `3cf66053d28eccbfda0f749440facd3a5b529bdddec79a139b39cb566228c5f5` to `bdf09a942c49efc2b1eb2e3344c10a06bfa2c76b2aad574757ff447ee1d66d2a`. The TC-0008.1 configuration snapshot diffs, taken at 19:22-19:31 BRT and again after cleanup, were empty. The critique session used session-only `--settings` trust and did not write that file.
 - Conversation IDs created by the activation probes (17):
   6328afd9-17f9-4a4e-81ab-b01f726e32cf, 36f8df8a-1811-4a64-ad8b-a5e488b1411c, 9934bb06-499b-4e0f-8ffe-d2e18b72568b,
@@ -1082,7 +1082,7 @@ Raw evidence, kept outside the repository: /tmp/tecbot-wave1/tc0008-run/ (probe-
 #### Cleanup (owner decision 7 (A))
 
 - `agy conversations clean --dry-run` then `--yes` with exactly the 14 section 3 IDs plus the 7 IDs of runs 1 and 2 and the tier run (21 IDs, `--dry-run` matched 11 main conversations and 10 subagents, 11.4 MB; `--yes`: "Deleted 21 conversation(s), reclaimed 11.4 MB"), then the same with the 10 IDs of the optional runs (2 main, 8 subagents, 6.0 MB; "Deleted 10 conversation(s)"). Total 31 conversations deleted by exact ID. Never `--older-than`, `--min-size` or `--keep-recent`.
-- What remained, for those 31 IDs: no `conversations/<id>.*` file and no `presence/<id>.lock` remain; the 31 `brain/<id>/` directories (with their transcripts) remain, because `agy conversations clean` does not remove them; the `implicit/` file and the two `log/` files also remain. Nothing was removed by `rm`. Removing the `brain/` directories, which would need a plain delete outside the `agy` command, is left to the owner.
+- After `agy conversations clean` of the 31 probe conversation IDs (14 pre-existing section-3 IDs plus 17 activation IDs), no `conversations/<id>.*` file and no `presence/<id>.lock` remained; 31 `brain/<id>/` directories (with their transcripts) remained because `agy conversations clean` does not remove them (the 14 pre-existing section-3 directories already present in the before-activation listing, plus the 17 created by the activation probes), along with `implicit/0ef22a3b-42fa-405a-a055-73b4f6046325.pb`, `log/cli-20261203_192219.log` and `log/cli-20261203_192913.log` (34 leftover paths). With the owner's approval, all 34 leftover paths (including the 14 pre-existing section-3 `brain/` directories, the 17 activation `brain/` directories, the implicit file and the two probe logs) were deleted on 2026-12-03 at 20:16 BRT (America/Sao_Paulo) using the exact recorded IDs after a dry-run listing; nothing else was removed, and the configuration snapshot was unchanged.
 
 ### Status
 
@@ -1118,8 +1118,17 @@ requirements do not apply.
 - This commit (`docs(plans): record TC-0008 critique round 3 PASS (Refs #82)`):
   this contract's header, section 12 all-checks criterion, completion status,
   commit inventory and round 3 provenance record the passed confirmation.
+- This commit (`docs(plans): record deletion of TC-0008 probe leftovers`):
+  `docs/plans/TC-0008-agy-subagents.md` updates the Cleanup record and
+  Remaining limitations to record the owner-approved deletion of the 34
+  leftover paths on 2026-12-03 at 20:16 BRT.
   Its hash is supplied in the Build return, since a commit cannot contain
   its own hash.
+- This commit (`docs(plans): distinguish section-3 and activation leftover brain dirs`):
+  `docs/plans/TC-0008-agy-subagents.md` clarifies the 14 section-3 versus 17
+  activation `brain/` directory split in Footprint, Cleanup and Remaining
+  limitations and records that the 14 pre-existing section-3 directories
+  were also deleted in the 34-path cleanup.
 
 ### Verification evidence
 
@@ -1206,9 +1215,11 @@ and do not apply. Applied `skills/radiant-cycle/SKILL.md` v0.1.6 and
 - The global plugin path is unverified, under owner decision 1 (A).
 - Whether `tools` restricts a subagent is unverified; outcome 2 needs no
   tools enforcement probe or template.
-- The supplied cleanup record leaves all 31 `brain/` directories with
-  transcripts, plus the implicit file and two logs. Any
-  removal beyond agy's cleanup command belongs to the owner.
+- All 34 leftover paths beyond `agy conversations clean` (the 14 pre-existing
+  section-3 `brain/` directories and the 17 activation `brain/` directories
+  with transcripts, plus the implicit file and the two probe logs) were
+  later deleted with owner approval on 2026-12-03 at 20:16 BRT; see the
+  Cleanup record above.
 - Independent critique round 1 is recorded below. Owner acceptance, push
   and the Build PR remain with the orchestrator. The PR must carry assignee `faelplg`, exactly one type
   label (`docs`) and `Closes #82`. The living-page follow-up issue remains
