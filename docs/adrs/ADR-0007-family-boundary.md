@@ -55,8 +55,8 @@ Approved by Rafael on 2026-11-17:
 Key rules:
 
 1. **Radiant is the process and the standard.** Products like the recipes
-   platform adopt only Radiant. Neither Demerzel nor aikm is required to use
-   Radiant.
+   platform adopt only Radiant. A product needs neither Demerzel nor aikm to
+   adopt Radiant.
 2. **Demerzel is the judgment-free executor.** Per the
    [ADR-0003 routing ownership decision](ADR-0003-demerzel-independent-core.md#decisions),
    Demerzel does not define its own routing format: it reads routing policy and
@@ -68,14 +68,16 @@ Key rules:
    authorize egress from the destination.
 4. **Ownership and pointers (one body rule).** This ADR is the canonical owner
    of the family-level boundary between Radiant, Demerzel, aikm and consumer
-   products. Earlier scattered sources -
-   [ADR-0002 section 1](ADR-0002-backend-dispatch-demerzel.md#1-boundaries),
-   [ADR-0003 section 1](ADR-0003-demerzel-independent-core.md#1-boundaries),
-   [integration #aikm-boundary](../integration.md#aikm-boundary) and
-   [integration #demerzel-boundary](../integration.md#demerzel-boundary) -
-   remain for their historical context and operational interface details
-   (pin gate, `check_dispatch.py`, `radiant-units`, `.radiant/reports/` and
-   output formats), while pointing here for the family boundary.
+   products. [ADR-0002 section 1](ADR-0002-backend-dispatch-demerzel.md#1-boundaries)
+   and [ADR-0003 section 1](ADR-0003-demerzel-independent-core.md#1-boundaries)
+   remain as accepted historical records, while
+   [integration](../integration.md#aikm-boundary) (`#aikm-boundary` and
+   `#demerzel-boundary`) keeps the operational interface details (pin gate,
+   `check_dispatch.py`, `radiant-units`, `.radiant/reports/` and output
+   formats). [integration.md](../integration.md), the
+   [thesis](../project-generation-system.md#2-role-in-the-ecosystem), the
+   [Constitution](../../constitution/CONSTITUTION.md) and the
+   [README](../../README.md) point here for the family boundary.
 
 ## Consequences
 
