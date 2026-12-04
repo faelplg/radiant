@@ -88,7 +88,10 @@ before merge.
 
 Open a pull request with:
 
-- `Closes #N` in the description to link and close the governing issue;
+- an issue citation in every PR description, enforced by the `pr-link` workflow:
+  `Closes #N` or `Fixes #N` when finishing the issue, `Refs #N` otherwise
+  (a plan or partial PR uses only `Refs` and never a closing phrase such as
+  `close #N`);
 - a Conventional Commits title;
 - the owner as assignee and the matching Conventional Commits type label.
 

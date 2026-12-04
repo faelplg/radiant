@@ -17,6 +17,12 @@ Record motivation and the Learn Back reference in the body when relevant.
 Documentation, metadata, code comments and command output are written in
 English.
 
+Pull requests cite their issue with `Refs` for a plan or partial change and
+`Closes` or `Fixes` when finishing it; the `pr-link` workflow enforces this and
+rejects closing phrases in a PR that uses `Refs`.
+Closing keywords in commit messages also close issues when they land on the
+default branch, so avoid them in commits of a `Refs` PR.
+
 ## Initial identity
 
 Radiant's state is identified by a full Git commit. There is no formal release
