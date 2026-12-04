@@ -299,7 +299,7 @@ units:
     objective: Add the vendor fact, the independent rule key and author-aware resolution, mark the example, and write the practice card, ADR-0008 and the documentation changes of section 5, test-first.
     writes: [engineering/practices/cross-vendor-verification.md, engineering/practices/README.md, adapters/codex/provides.json, adapters/claude-code/provides.json, adapters/agy/provides.json, adapters/agy-claude/provides.json, adapters/agy-orchestrator/provides.json, validators/dispatch_formats.py, validators/routing_resolution.py, docs/routing.example.json, docs/routing.md, docs/delivery-flow.md, docs/adrs/ADR-0008-vendor-independent-verification.md, docs/adrs/ADR-0004-routing-policy-and-resolution.md, skills/radiant-delegation/SKILL.md, tests/test_dispatch_formats.py, tests/test_routing_resolution.py, tests/test_adapter_facts.py, tests/test_repository.py, tests/test_practice_cards.py, docs/plans/TC-0009-cross-vendor-verification.md]
     depends_on: []
-    done_when: The suite and the repository check pass, every acceptance criterion of section 12 has its failing-before run and mutation proof recorded in section 16, and the diff stays inside section 4.
+    done_when: The suite and the repository check pass, every test of new or changed behavior has its failing-before run and every new or changed test, preservation tests included, has its mutation proof recorded in section 16, as sections 11 and 12 define, and the diff stays inside section 4.
   - id: TC-0009.2
     role: radiant-verifier
     requires: []
@@ -431,12 +431,13 @@ and without `authors`.
   co-written through an escalation counts every contributing vendor;
 - Applies when: model-written work is accepted on the strength of a
   model-based critique or second opinion, as a Verifier unit or a plan
-  second opinion, and the routing offers more than one vendor;
+  second opinion;
 - Does not apply when: the check is deterministic (tests, validators) or
   the critic is a human; both are Article VIII forms of independence that
-  involve no model critique. What happens when routing offers no model from
-  a different vendor follows question 5 of section 18; the card states that
-  answer and no other exception;
+  involve no model critique. What happens when no model from a different
+  vendor can run, because resolution holds or dispatch fails, follows
+  question 5 of section 18; the card states that answer and no other
+  exception;
 - Violation signals: a verdict or second opinion whose provenance harness
   declares the same `vendor` as an author's; an independent rule resolved
   without authors; a critique rule without `independent`;
@@ -825,13 +826,19 @@ its date and the owner's own words, only from the owner's own message.
      Build rule it defines, while keeping `agy-claude` first for Codex
      Builds as the owner chose.
 5. **What happens when no model from a different vendor is available.**
-   Resolution then returns `HOLD`, for example when the only other vendor's
-   harness hits its quota, as the TC-0008 probes saw. Deterministic checks
-   and a human critic are not in question here: the card lists them as
-   independence that involves no model critique. In every option the
-   orchestrator does not dispatch on `HOLD` and does not change a route on
-   its own; it takes the `HOLD` and the resolver's reasons to Rafael. The
-   options differ in what Rafael may choose.
+   This happens in two distinct ways. A resolver `HOLD`: the rule declares
+   no viable candidate from a vendor other than the authors', so `resolve`
+   returns `HOLD` with its reasons; the resolver has no quota or
+   availability input and never holds for those. A runtime dispatch
+   failure: resolution selected a candidate of another vendor, but its
+   harness fails to run it, for example on quota exhaustion, as the
+   TC-0008 probes saw (`RESOURCE_EXHAUSTED (code 429)`), or an outage.
+   Deterministic checks and a human critic are not in question here: the
+   card lists them as independence that involves no model critique. In
+   every option the orchestrator does not dispatch a same-vendor critic
+   and does not change a route on its own; it takes either case to Rafael,
+   with the resolver's reasons or the dispatch error. The options differ
+   in what Rafael may choose.
    - (A) Rafael may approve, for one contract, a model critique from an
      author's vendor, recorded in that contract's section 18 with the
      reason; the card states this owner-approved exception, and the
@@ -855,20 +862,26 @@ its date and the owner's own words, only from the owner's own message.
    an ADR, update the affected page"; their source is in
    `faelplg/design-systems`, outside this repository and the Build's reach.
    This contract changes a skill, five adapter declarations and adds an
-   ADR.
-   - (A) An in-scope step for the orchestrator (Tecbot): after the Build PR
-     merges, and with Prod's approval per lab planning, it updates the map,
-     glossary and use case pages in `faelplg/design-systems` through its
-     own PR there, and the Completion report links it before the contract
-     closes. Changes: the pages follow `AGENTS.md` without a gap; the
-     contract stays open until that PR exists; the Build is unaffected.
-   - (B) A follow-up issue in `faelplg/design-systems`, opened by the
-     orchestrator after the Build PR merges, with Prod's approval; the
-     contract closes without it. Changes: departs from `AGENTS.md` by
-     Rafael's decision, recorded here; the pages lag until the issue is
-     done.
-   - (C) The orchestrator updates the pages in a parallel PR before the
-     Build PR merges. Changes: the pages match at merge time, but they may
-     describe a Build that review then changes.
-   - Recommendation: (A). It meets `AGENTS.md` as written, keeps the work
-     with the orchestrator, and describes only merged text.
+   ADR. In every option the contract reaches `DONE` at Build acceptance, as
+   [delivery flow section 7](../delivery-flow.md#7-contract-done) requires
+   before the PR and merge stages; the page update is post-merge upkeep
+   tracked outside the contract and never holds it open.
+   - (A) Tracked upkeep right after merge: after the Build PR merges, and
+     with Prod's approval per lab planning, the orchestrator (Tecbot) opens
+     a tracking issue in `faelplg/design-systems`, added to `lab.fael.tech`,
+     and updates the map, glossary and use case pages through a PR there
+     that cites it. Changes: the pages follow `AGENTS.md` with only the
+     merge-to-upkeep gap; the step is visible on the board; the contract
+     and the Build are unaffected.
+   - (B) A follow-up issue only: after the Build PR merges, with Prod's
+     approval, the orchestrator opens the tracking issue, and lab planning
+     schedules it like any other item, with no commitment here on when.
+     Changes: departs from `AGENTS.md`'s timing by Rafael's decision,
+     recorded here; the pages may lag for longer.
+   - (C) A parallel PR before the Build PR merges, with Prod's approval.
+     Changes: the pages match at merge time, but they may describe text
+     that review then changes, and the parallel PR must follow every fix
+     round.
+   - Recommendation: (A). It meets `AGENTS.md` as closely as the
+     cross-repository boundary allows, keeps the contract's `DONE` where
+     delivery flow puts it, and describes only merged text.
