@@ -312,10 +312,21 @@ units:
 
 TC-0009.2 uses the `radiant-verifier` profile at its default `deep`. It is
 listed only to declare its role and capability for the orchestrator, who
-launches and collects it; never the Build or a dispatch operator. Its
-`writes` names only the contract section where the orchestrator records its
-result, because the units format requires a non-empty list; whoever runs it
-gets no write permission.
+launches and collects it; never the Build or a dispatch operator. The
+profile is registered with `access: write` in
+`skills/radiant-delegation/agents.json`, so no harness makes this unit
+read-only; as [Access and boundaries](../../skills/radiant-delegation/SKILL.md#access-and-boundaries)
+says, a contract boundary on a `write` profile is a package instruction
+checked in the readback, not harness enforcement. The boundary here: the
+verifier changes no file and returns its verdict and findings; the
+orchestrator alone writes them into section 16. Its `writes` names this
+contract only because the units format requires a non-empty list, and
+that entry is where the orchestrator records, not a permission for the
+verifier. Enforcement: the orchestrator records `git rev-parse HEAD` and
+`git status --porcelain` of the checkout the verifier runs in before
+launching it, and after it returns confirms the same head, an unchanged
+`git status --porcelain` and an empty `git diff`; any change is a finding,
+reported to Rafael, and the verdict is not accepted until it is resolved.
 
 ## 5. Required outputs
 
@@ -393,12 +404,20 @@ Under answers 3 (A) and 4 (A):
   critique of any Build or other work product, and its `critique` profile
   becomes `agy-claude`, then `agy`, both inheriting `deep`; `agy-claude`
   stays first, so a Codex Build keeps the owner's 2026-11-24 critic.
-- A new rule `plan-second-opinion` (`when`: second opinion on a plan or a
-  non-docs Task Contract; `capability: deep`; `independent: true`) resolves
-  to the existing `wide-reading` profile.
-- `second-opinion` keeps its profile; its `when` no longer names plans and
-  Task Contracts. The `why` of `plans-and-contracts` names
-  `plan-second-opinion`.
+- A new rule `plan-second-opinion`, with `when` "Second opinion on any
+  plan or Task Contract, docs-only ones included", `capability: deep` and
+  `independent: true`, resolves to the existing `wide-reading` profile. It
+  covers every plan and Task Contract, as the objective and the card say.
+- `second-opinion` keeps its profile; its `when` becomes "Large reads and
+  second opinions on work other than plans and Task Contracts".
+- `plans-and-contracts` keeps its `when` ("Planning and non-docs Task
+  Contracts") and profile; only its `why` changes, to name
+  `plan-second-opinion`. The two rules do not overlap: rules are chosen by
+  unit type ([routing](../routing.md#how-they-are-applied), step 1).
+  `plans-and-contracts` routes the unit that writes a plan or a non-docs
+  Task Contract, and `docs-only` the unit that writes a docs-only one;
+  `plan-second-opinion` routes only the separate second-opinion unit on
+  any of them, and is the only rule for that unit type.
 - No `why` text names a model ID, as
   `test_schema2_example_does_not_copy_adapter_model_ids` already checks.
 
@@ -417,12 +436,22 @@ assert (models read from the adapters):
 | `independent-critique` | `codex`, `claude-code`, `agy-orchestrator` | `HOLD`, two same-vendor reasons |
 | `independent-critique` | none | `ValueError` |
 | `plan-second-opinion` | `claude-code` | `agy` at `deep` |
+| `plan-second-opinion` | `codex` | `agy` at `deep` |
+| `plan-second-opinion` | `agy-claude` | `agy` at `deep` |
 | `plan-second-opinion` | `agy` | `HOLD`, one same-vendor reason |
+| `plan-second-opinion` | `agy-orchestrator` | `HOLD`, one same-vendor reason |
 | `plan-second-opinion` | none | `ValueError` |
 
 Every `independent-critique` selection carries `approval: human`, as today.
 Every other example rule resolves exactly as at the planning baseline, with
 and without `authors`.
+
+A docs-only Task Contract written on `agy`, as the `docs-only` rule routes
+it, gets `HOLD` from `plan-second-opinion`, because `wide-reading` offers
+only `agy`. The orchestrator then takes it to Rafael under answer 5 (A),
+as for any resolver `HOLD`. Adding a fallback candidate to `wide-reading`
+or a profile of its own for `plan-second-opinion` would be a new owner
+decision, not taken here.
 
 ### The practice card
 
@@ -572,6 +601,7 @@ Record it as an observation or a Learn Back candidate.
 - [ ] `resolve` on an independent rule raises `ValueError` without authors, and for an author that is not a discovered adapter.
 - [ ] `resolve` on a rule without `independent`, or the default, returns the same selection with or without authors.
 - [ ] The example marks exactly `independent-critique` and `plan-second-opinion` as independent, and resolves as the table of section 5.
+- [ ] In the example, `plan-second-opinion` has the `when`, `capability`, `independent` and `resolve` of section 5, `second-opinion` has the narrowed `when` of section 5, and `plans-and-contracts` keeps its `when` and profile.
 - [ ] For every independent rule of the example, every floor and every nonempty set of discovered adapters as authors, passed in every order, the selection's vendor differs from every author's, or the result is `HOLD`.
 - [ ] The practice card passes the card checks, is indexed, states the summary sentence and the exception sentence of section 5, and names no model ID, vendor value, adapter name or CLI read from the adapters.
 - [ ] No Core file names a vendor value read from the adapters.
@@ -671,7 +701,8 @@ Each acceptance criterion of section 12 maps to named tests. For each test:
 | 3 Schema 1 (preservation) | a schema 1 rule with `independent` is refused as an unknown key (`test_dispatch_formats.py`) | May pass before: schema 1 already refuses it | Add `independent` to schema 1's `RULE_KEYS` |
 | 4 Example | the golden table of section 5 through `fold` and through the command; the property test over every independent rule, every floor and every nonempty subset of the discovered adapters as authors (31 sets for five adapters), each passed in every order; exactly the two marked rules (`test_routing_resolution.py`) | The example marks no rule and has no `plan-second-opinion` | Remove `independent` from `independent-critique`; put `agy` first in the `critique` profile; make `resolve` ignore authors after the second (`authors[:2]`) |
 | 5 Article XIV | every vendor value read from the adapters is absent, case-insensitive and word-bounded, from `validators/`, `skills/`, `constitution/`, `engineering/` and `templates/` (`test_adapter_facts.py`) | No adapter has a `vendor` to read | Add a branch on one vendor literal to `routing_resolution.py` |
-| 6 Unchanged rest (preservation) | every non-independent example row resolves as at the planning baseline; `test_fold_matches_baseline_except_schema_and_why` and the schema 1 golden table stay green unchanged | May pass before: it asserts what must not change | Change the `implementation` profile's effort; the golden table must fail |
+| 4 Rule texts | in the example, `plan-second-opinion` has exactly the `when`, `capability: deep`, `independent: true` and `resolve: wide-reading` of section 5; `second-opinion` has exactly the narrowed `when` of section 5; `plans-and-contracts` keeps its baseline `when` and `resolve` (`test_routing_resolution.py`) | The example has no `plan-second-opinion` and `second-opinion` still names plans and Task Contracts | Restore the baseline `second-opinion` `when`; put "non-docs" back into the `plan-second-opinion` `when`; change `plans-and-contracts`' `when` |
+| 6 Unchanged rest (preservation) | every non-independent example rule resolves (harness, capability, model, effort, approval) as at the planning baseline, `second-opinion` included, since only its `when` changes; `test_fold_matches_baseline_except_schema_and_why` and the schema 1 golden table stay green unchanged. That test compares only the rules of the schema 1 fixture other than `independent-critique` (`build`, `bug-fix`, `frontend`, `plans-and-contracts`), dropping `why`; `second-opinion` and `plan-second-opinion` are not in the fixture, so the intentionally changed `second-opinion` `when` is outside it and is asserted by the "4 Rule texts" row instead | May pass before: it asserts what must not change | Change the `implementation` profile's effort; the golden table must fail. Change `plans-and-contracts`' `when`; `test_fold_matches_baseline_except_schema_and_why` must fail |
 
 The property test of criterion 4 enumerates authors from the discovered
 adapters, every nonempty subset in every order, so no author position is
@@ -687,6 +718,9 @@ After execution:
   section 18;
 - run the example's two independent rules by hand through `resolve` for
   each author of the table in section 5 and compare with it;
+- confirm, as section 4 states, that the critique TC-0009.2 left the
+  checkout unchanged: same head, same `git status --porcelain`, empty
+  `git diff`;
 - confirm that no path outside section 4 changed, against the entry commit,
   including committed, staged, unstaged and untracked changes
   (`git diff --name-only <entry>..HEAD` and `git status --porcelain`).
@@ -721,7 +755,7 @@ The task can only be declared `DONE` when:
 - [ ] `engineering/practices/cross-vendor-verification.md` states the rule for Builds and for plans and Task Contracts, counting every contributing vendor, and the owner-approved exception of answer 5 (A), as the content test of section 11 shows; passes the card checks, is indexed, and names no model ID, vendor value, adapter name or CLI read from the adapters (issue #64, criterion 1);
 - [ ] each of the five adapters declares a validated `vendor`, and the two relations of section 7 hold (criterion 2);
 - [ ] the reference resolver refuses, for a rule marked `independent`, every candidate sharing a vendor with any author, returns `HOLD` when none remains, and refuses to resolve such a rule without authors (issue #64, criterion 3);
-- [ ] `docs/routing.example.json` marks its critique and plan second-opinion rules as independent and resolves as the table of section 5, and the property test shows no independent rule of the example resolves to an author's vendor for any nonempty author set in any order (issue #64, criterion 4);
+- [ ] `docs/routing.example.json` marks its critique and plan second-opinion rules as independent, gives `plan-second-opinion` and `second-opinion` the `when` texts of section 5 so that every plan and Task Contract, docs-only ones included, has a second-opinion rule, and resolves as the table of section 5, and the property test shows no independent rule of the example resolves to an author's vendor for any nonempty author set in any order (issue #64, criterion 4);
 - [ ] no file under `validators/`, `skills/`, `constitution/`, `engineering/` or `templates/` names a vendor value, and the resolver compares vendors only by equality (issue #64, criterion 5, Article XIV);
 - [ ] every other example row, the schema 1 command output, and the `codex` and `claude-code` renders and global block are the entry commit's, byte for byte (criterion 6);
 - [ ] every test of new or changed behavior has its failing-before run recorded in section 16, and every new or changed test, preservation tests included, has its mutation proof recorded there;
