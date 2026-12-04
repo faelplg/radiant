@@ -1,0 +1,804 @@
+# Radiant Task Contract - Radiant - radiant v1.0 / cross-vendor verification
+
+**Contract ID:** `TC-0009`\
+**Template version:** `0.4`\
+**Project:** `radiant`\
+**Iteration:** `radiant v1.0 milestone, issue #64`\
+**Status:** `READY` - proposal, not activated; the Build needs the owner's answers to section 18 and the owner's explicit authorization\
+**Owner:** `Fael (human); Build by an authorized agent`\
+**Risk tier:** `2` - the change adds a required fact to every adapter's `provides.json`, a format that consumers pin and read; adds a policy key to routing schema 2 and its folded output; changes what the reference resolver returns for the rules it marks; and changes routes of the validated example and the Verifier text of the delegation skill. All work is offline and reversible by revert, and the schema 1 protocol, the renderer and the capability maps stay as they are\
+**Capability:** `default`\
+**Engineering Baseline:** `Radiant Engineering Baseline v0.1`\
+**Engineering Profile:** `none`\
+**Entry commit:** recorded at activation; the planning baseline is `33d3294b23d2f86b4b94f363a3065628498c373a`\
+**Tracking:** [issue #64](https://github.com/faelplg/radiant/issues/64) (milestone radiant v1.0, due 2026-12-11), which blocks [#54](https://github.com/faelplg/radiant/issues/54) (the v1.0.0 tag); related epic [#30](https://github.com/faelplg/radiant/issues/30), [ADR-0004](../adrs/ADR-0004-routing-policy-and-resolution.md) and [ADR-0005](../adrs/ADR-0005-adapters-sharing-a-harness-cli.md), which both leave vendor constraints to #64; consumer follow-up in faelplg/demerzel, out of scope (section 6)
+
+Routing: the Build runs as `radiant-dev` at `standard`, the build tier, on
+the Codex harness. The independent critique runs as `radiant-verifier` at
+`deep`, on a model from a vendor different from the Build's, as section 11
+defines; under the current example that is the `independent-critique` rule,
+which selects `agy-claude:deep`. Dispatch follows ADR-0002 as corrected: the
+orchestrator dispatches directly through herdr today. This contract names no
+model ID: it writes `<adapter>:<capability>`, for example `agy:deep`, for the
+model an adapter maps that capability to, as
+[radiant-delegation](../../skills/radiant-delegation/SKILL.md#provenance)
+and TC-0005 require. Vendor values appear only in the proposed adapter
+declarations of section 5, which belong to the adapters (the edge), never in
+the Core.
+
+Activation: not activated. Activation requires the owner's answers to the
+questions of section 18, the owner's explicit authorization of the Build,
+and the real entry commit recorded above by the orchestrator. Under the
+owner routing of 2026-11-24, this contract, written on `claude-code:deep`,
+also gets a second opinion from a different vendor through the
+`second-opinion` rule before activation; that review is the orchestrator's
+and is not recorded here yet.
+
+## 1. Objective
+
+> **Radiant states, in one practice card that names no model, vendor or adapter, that a Build is verified, and a plan or Task Contract gets its second opinion, from a vendor different from every vendor that wrote it; each adapter declares the vendor of its models as an opaque fact; a schema 2 routing rule can be marked independent, and the reference resolver then refuses every candidate whose vendor matches an author's and returns `HOLD` when none remains; the validated example marks its critique and plan second-opinion rules and never resolves either to an author's vendor; and the Core reads vendor values only by equality, so no vendor name enters it.**
+
+## 2. Why this task exists
+
+**Source plan/spec:**
+
+- [Issue #64](https://github.com/faelplg/radiant/issues/64), approved by the
+  owner on 2026-11-17: "Independent cross-vendor verification and a second
+  opinion on plans and Task Contracts are a rule today, but the rule is not
+  written down". Done when: "A practice card in engineering/practices/
+  states the rule without naming any model or vendor"; "Routing cannot
+  resolve a verifier from the writer's vendor, or a check flags it"; "The
+  routing example complies"; "It respects Constitution Article XIV (the
+  core is independent of model and tool)".
+- [Constitution Article VIII](../../constitution/CONSTITUTION.md#article-viii---creation-and-critique-must-be-separated-when-that-increases-confidence):
+  "whoever produces must not be the only entity responsible for confirming
+  correctness"; self-assessment "must not be its only basis when
+  independence materially increases confidence".
+- [Constitution Article XIV](../../constitution/CONSTITUTION.md#article-xiv---the-core-is-independent-of-model-and-tool):
+  "A model, provider, IDE, CLI, agent runtime or harness must not become
+  Radiant's identity"; "Tool dependencies belong at the edge; principles and
+  shared capabilities belong in the core."
+- [Delivery flow section 5](../delivery-flow.md#5-independent-critique):
+  today "a different-vendor critic is a routing choice set by routing rules,
+  not a Core mandate (a practice for cross-vendor critique is tracked in
+  issue #64)".
+- [Routing, owner routing (2026-11-24)](../routing.md#owner-routing-2026-11-24):
+  "Critique: the owner chooses a vendor different from the author's";
+  "This routing choice adds no validator rule; vendor constraints belong to
+  #64". Plans and Task Contracts get "the second opinion" as "a separate
+  unit using the `second-opinion` rule".
+- [ADR-0004](../adrs/ADR-0004-routing-policy-and-resolution.md) ("No vendor
+  rule ... is introduced"; "vendor constraints remain in #64") and
+  [ADR-0005](../adrs/ADR-0005-adapters-sharing-a-harness-cli.md) ("An
+  adapter represents one model family on one harness CLI. Several adapters
+  may share `cli`; a routing `harness` selects an adapter, not a CLI").
+- [radiant-delegation, Verifier](../../skills/radiant-delegation/SKILL.md#verifier):
+  "If the verifier's harness becomes unavailable, the human chooses another
+  one, different from the one that did the Build". It asks for a different
+  harness, not a different vendor.
+
+**Hypothesis or risk reduced:**
+
+- Today the rule lives only in the owner's routing choices and in contract
+  prose. Nothing stops a rule, a fallback or an escalation from sending a
+  critique to the writer's own vendor. The planning baseline shows two
+  concrete gaps: `agy-claude` and `claude-code` are different harnesses with
+  the same vendor, so the skill's "different from the one that did the
+  Build" is met by a same-vendor critic; and the owner routing lets a bug
+  fix switch from `codex` to `claude-code` after two failures, after which
+  the example's `independent-critique` ("Critique of a Codex Build") would
+  route the critique of a Build that `claude-code` co-wrote to `agy-claude`.
+- Shared model lineage is a source of correlated error, which is what an
+  independent critique exists to catch (see the card sources in section 5).
+  Making the vendor a declared fact and the constraint a resolution rule
+  turns that judgment into a checked property.
+- What would refute it: the vendor cannot be known per adapter (an adapter
+  whose capabilities map to models of different vendors), or the author of
+  the work under critique cannot be known at resolution time. Section 3
+  shows neither holds today: each adapter is one model family (ADR-0005),
+  and the provenance line already records the harness of each backend
+  delegation, while the orchestrator knows the harness of its own session.
+
+## 3. Inputs
+
+The agent may assume as input:
+
+- the documents of section 2, [routing](../routing.md),
+  [the routing example](../routing.example.json),
+  [contracts](../../contracts/README.md), the
+  [practice catalog](../../engineering/practices/README.md) and
+  [card form](../../templates/practice-card.md),
+  [verification](../verification.md) and
+  [contributing](../contributing.md);
+- `validators/dispatch_formats.py`, `validators/routing_resolution.py`,
+  `validators/adapter_facts.py`, `validators/check_dispatch.py`,
+  `validators/check_repository.py` and `validators/practice_cards.py`, as the
+  code to change or follow;
+- `tests/test_routing_resolution.py`, `tests/test_dispatch_formats.py`,
+  `tests/test_adapter_facts.py`, `tests/test_repository.py` and
+  `tests/test_practice_cards.py`, as the test style to follow;
+- the source records for the practice card, confirmed by the orchestrator
+  before the Build (section 5), since the Build has no network;
+- the owner's answers to the questions of section 18.
+
+The owner's `~/.config/radiant/routing.json` is not an input: it lives in
+faelplg/dotfiles and is out of scope. Planning did not read it.
+
+Do not infer missing inputs that would materially change the solution.
+
+### Baseline: Radiant at the planning baseline
+
+| Check | Result |
+| --- | --- |
+| `PYTHONDONTWRITEBYTECODE=1 python3 validators/check_repository.py` | `PASS: 80 documents; 649 local links.`, exit 0 |
+| `python3 -m unittest discover -s tests` | `Ran 250 tests`, `OK (skipped=1)`, Python 3.13.14 |
+| `python3 validators/check_dispatch.py routing docs/routing.example.json` | Exit 0 |
+
+What the code does today, by line, at the planning baseline:
+
+- `validators/dispatch_formats.py:26`: `validate_provides` closes the
+  declaration to exactly `provides`, `cli`, `efforts` and `subagents`. There
+  is no vendor or family fact.
+- `validators/dispatch_formats.py:199`: schema 1 rules take exactly `id`,
+  `when`, `use`, `approval` and `why`.
+- `validators/dispatch_formats.py:304`: schema 2 rules take `id`, `when`,
+  `resolve` and optional `capability`, `approval` and `why`. An unknown key
+  is refused.
+- `validators/routing_resolution.py:12-28` `fold`: copies `approval` and
+  `why` into each folded rule.
+- `validators/routing_resolution.py:31-74` `resolve(view, rule_id, floor,
+  requires, adapters)`: walks candidates, skipping a missing adapter, an
+  uncovered requirement and a capability below the floor. It has no input
+  that names the author of the work, so it cannot tell a critique from a
+  Build.
+- `validators/check_repository.py:84-95` `check_dispatch`: loads every
+  adapter's facts and validates `docs/routing.example.json` with
+  `validate_routing`.
+
+Adapter facts relevant to the vendor question, read from the files at the
+planning baseline (models written as `<adapter>:<capability>`):
+
+| Adapter | `cli` | Model family per its README and ADR-0005 |
+| --- | --- | --- |
+| `codex` | `codex` | Codex harness models |
+| `claude-code` | `claude` | Claude models |
+| `agy` | `agy` | Gemini models |
+| `agy-claude` | `agy` | Claude models, served through the `agy` CLI |
+| `agy-orchestrator` | `agy` | The Gemini Orchestrator model |
+
+So `cli` cannot stand for the vendor: `agy` and `agy-claude` share a CLI but
+not a model family, while `agy-claude` and `claude-code` share a vendor but
+not a CLI. The harness name cannot stand for it either. The vendor has to be
+a fact of its own, which ADR-0005's "one model family" per adapter makes
+well defined.
+
+The routing example today: `independent-critique` ("Critique of a Codex
+Build", `deep`, `approval: human`) resolves to `agy-claude`; `second-opinion`
+("Large reads and second opinions, including the second opinion on plans
+and Task Contracts", `deep`) resolves to `agy`; `plans-and-contracts`
+resolves to `claude-code`. Issue #64's "routes critique to codex" predates
+TC-0007, which moved the critique to `agy-claude`; the immutable schema 1
+fixture `tests/fixtures/routing-schema1.json` still routes it to
+`claude-code`, as historical evidence. The example's routes are therefore
+already cross-vendor for the authors they name, but nothing checks it, and
+no route covers the critique of a `claude-code` Build.
+
+Consumer reading, inspected read-only in faelplg/demerzel at `de1d2eb`:
+`src/radiant/catalog.ts:46-48` reads only `provides` from `provides.json`,
+and `src/radiant/validators.ts:158-169` reads only `id`, `use` and
+`approval` from each folded rule. Both ignore extra keys, so a new
+declaration key and a new folded rule key keep the current pin working; they
+also mean Demerzel's own `route.ts` will not enforce the constraint until it
+adopts it, which is Demerzel's change (section 6).
+
+## 4. Allowed scope
+
+### Paths allowed to change
+
+This list assumes the recommended answers of section 18. An answer that
+differs narrows or widens it as the question states, and the orchestrator
+amends this list before activation.
+
+```text
+engineering/practices/cross-vendor-verification.md
+engineering/practices/README.md
+adapters/codex/provides.json
+adapters/claude-code/provides.json
+adapters/agy/provides.json
+adapters/agy-claude/provides.json
+adapters/agy-orchestrator/provides.json
+validators/dispatch_formats.py
+validators/routing_resolution.py
+docs/routing.example.json
+docs/routing.md
+docs/delivery-flow.md
+docs/adrs/ADR-0007-vendor-independent-verification.md
+docs/adrs/ADR-0004-routing-policy-and-resolution.md
+skills/radiant-delegation/SKILL.md
+tests/test_dispatch_formats.py
+tests/test_routing_resolution.py
+tests/test_adapter_facts.py
+tests/test_repository.py
+tests/test_practice_cards.py
+docs/plans/TC-0009-cross-vendor-verification.md
+```
+
+Limits within those files:
+
+- `docs/adrs/ADR-0004-routing-policy-and-resolution.md`: only one
+  `Extended by:` line naming ADR-0007, like the existing ADR-0005 line.
+- `docs/delivery-flow.md`: only the independence bullet of section 5.
+- `skills/radiant-delegation/SKILL.md`: only the Verifier paragraph, one
+  sentence in Dev on the plan second opinion, and `metadata.version` from
+  `0.2.3` to `0.2.4`.
+- `docs/routing.md`: the adapter facts table, the steps of "How they are
+  applied", the schema 2 table, "Folded output", "Note for Demerzel" and a
+  dated paragraph after "Owner routing (2026-11-24)". The 2026-11-24 bullets
+  stay as the owner's dated record.
+- `tests/test_repository.py`: only fixture declarations that must gain the
+  new key (`:185`, `:213`) and new assertions of this contract.
+
+New files are staged with `git add` before each full test run:
+`tests/test_repository.py` copies only `git ls-files` into its fixture, as
+TC-0007 warned.
+
+### Paths read-only
+
+```text
+adapters/*/capabilities.json
+adapters/*/README.md
+adapters/*/agent.template.*
+adapters/render_bootstrap.py
+adapters/global.template.md
+validators/ (every file except dispatch_formats.py and routing_resolution.py)
+constitution/
+templates/
+skills/ (every file except skills/radiant-delegation/SKILL.md)
+engineering/ (every file except the new card and the catalog index)
+tests/fixtures/routing-schema1.json
+tests/ (every file except the five listed above)
+docs/adrs/ (every file except ADR-0004's header line and the new ADR-0007)
+docs/plans/ (every file except this contract)
+docs/history/
+README.md
+AGENTS.md
+the owner's routing.json and dotfiles
+Demerzel, AIKM and every other consumer
+```
+
+`validators/check_repository.py` stays read-only: it already validates the
+example through `validate_routing` and every adapter through
+`load_adapters`, so the new rules reach the repository check without a
+change there. A Build that needs to change it stops on HOLD.
+
+### External systems allowed
+
+- None for the Build. The orchestrator confirms the card's source records
+  before the Build, and opens the Build PR through `gh` after the owner
+  authorizes it.
+
+### Network
+
+`DENIED` for the Build. The orchestrator's source confirmation and the
+authorized push and PR are the only network use.
+
+### Execution units
+
+```yaml radiant-units
+units:
+  - id: TC-0009.1
+    role: radiant-dev
+    requires: []
+    objective: Add the vendor fact, the independent rule key and author-aware resolution, mark the example, and write the practice card, ADR-0007 and the documentation changes of section 5, test-first.
+    writes: [engineering/practices/cross-vendor-verification.md, engineering/practices/README.md, adapters/codex/provides.json, adapters/claude-code/provides.json, adapters/agy/provides.json, adapters/agy-claude/provides.json, adapters/agy-orchestrator/provides.json, validators/dispatch_formats.py, validators/routing_resolution.py, docs/routing.example.json, docs/routing.md, docs/delivery-flow.md, docs/adrs/ADR-0007-vendor-independent-verification.md, docs/adrs/ADR-0004-routing-policy-and-resolution.md, skills/radiant-delegation/SKILL.md, tests/test_dispatch_formats.py, tests/test_routing_resolution.py, tests/test_adapter_facts.py, tests/test_repository.py, tests/test_practice_cards.py, docs/plans/TC-0009-cross-vendor-verification.md]
+    depends_on: []
+    done_when: The suite and the repository check pass, every acceptance criterion of section 12 has its failing-before run and mutation proof recorded in section 16, and the diff stays inside section 4.
+  - id: TC-0009.2
+    role: radiant-verifier
+    requires: []
+    objective: "Independent critique of the Build against this contract, issue #64 and section 18, on a model from a vendor different from the Build's."
+    writes: [docs/plans/TC-0009-cross-vendor-verification.md]
+    depends_on: [TC-0009.1]
+    done_when: The verdict and findings are recorded in section 16 by the orchestrator, with role, capability, harness, full model ID and command in the provenance.
+```
+
+TC-0009.2 uses the `radiant-verifier` profile at its default `deep`. It is
+listed only to declare its role and capability for the orchestrator, who
+launches and collects it; never the Build or a dispatch operator. Its
+`writes` names only the contract section where the orchestrator records its
+result, because the units format requires a non-empty list; whoever runs it
+gets no write permission.
+
+## 5. Required outputs
+
+1. The practice card `engineering/practices/cross-vendor-verification.md`
+   and its row in the catalog index.
+2. A `vendor` fact in each of the five `provides.json` files, validated by
+   `validate_provides`.
+3. The schema 2 rule key `independent`, validated, carried by `fold` and
+   enforced by `resolve` through a new `authors` argument.
+4. `docs/routing.example.json` with its independent rules marked, and the
+   golden tests extended with authors.
+5. ADR-0007 recording the decisions of section 18, and the documentation
+   changes below.
+6. The Build PR, opened by the orchestrator, cites issue #64 with the
+   finishing keyword of [delivery flow section 8](../delivery-flow.md#8-pull-request),
+   carries the `feat` label and has `faelplg` as assignee.
+
+Do not create additional artifacts without an observed need.
+
+### The vendor fact
+
+Under question 2 (A), each `provides.json` gains a required key:
+
+| Adapter | Proposed `vendor` |
+| --- | --- |
+| `codex` | `openai` |
+| `claude-code` | `anthropic` |
+| `agy` | `google` |
+| `agy-claude` | `anthropic` |
+| `agy-orchestrator` | `google` |
+
+The value names the organization whose models the adapter's
+`capabilities.json` maps, not the CLI's publisher: `agy-claude` runs
+through the `agy` CLI but declares the vendor of its Claude models. The
+Core treats the value as an opaque kebab-case token: `validate_provides`
+checks only that it is present and matches `^[a-z0-9]+(-[a-z0-9]+)*$`, and
+`resolve` only compares two values for equality. No Core file holds a
+vendor value, and no Core code branches on one. A new adapter declares its
+vendor like its `cli`, with no Core edit.
+
+### The independent rule and resolution
+
+- Schema 2 rule: optional `independent`, accepting only `true`, like
+  `approval` accepts only `"human"`. Its meaning: the rule routes a critique
+  or second opinion, so its candidates must come from a vendor different
+  from every author's. `policy.default` cannot be independent. Schema 1 is
+  unchanged (standing decision below).
+- `fold`: copies `independent` into the folded rule, as it copies
+  `approval`.
+- `resolve(view, rule_id, floor, requires, adapters, authors=())`:
+  `authors` names the adapters (harnesses) that wrote the work under
+  critique, one or more, because a Build may span harnesses after an
+  escalation. For a rule with `independent: true`:
+  - `authors` empty raises `ValueError` naming the rule, as an unknown rule
+    does today: the constraint cannot be checked, so resolution refuses
+    rather than guessing;
+  - an author that is not a discovered adapter raises `ValueError` naming it;
+  - a candidate whose adapter's `vendor` equals any author's `vendor` is
+    skipped with the reason `<harness>: same vendor as author <author>`;
+  - with no viable candidate the result is `HOLD` with one reason per
+    candidate, as today.
+  For a rule without `independent`, and for the default, `authors` is
+  accepted and ignored, so an operator may always pass it. The returned
+  selection keeps its current keys.
+
+### The routing example
+
+Under the recommended answers to questions 3 and 4:
+
+- `independent-critique` gains `"independent": true`; its `when` becomes a
+  critique of any Build or other work product, and its `critique` profile
+  becomes `agy-claude`, then `agy`, both inheriting `deep`.
+- A new rule `plan-second-opinion` (`when`: second opinion on a plan or a
+  non-docs Task Contract; `capability: deep`; `independent: true`) resolves
+  to the existing `wide-reading` profile.
+- `second-opinion` keeps its profile; its `when` no longer names plans and
+  Task Contracts. The `why` of `plans-and-contracts` names
+  `plan-second-opinion`.
+- No `why` text names a model ID, as
+  `test_schema2_example_does_not_copy_adapter_model_ids` already checks.
+
+Expected selections at every floor, by author, which the golden tests
+assert (models read from the adapters):
+
+| Rule | Authors | Selection |
+| --- | --- | --- |
+| `independent-critique` | `codex` | `agy-claude` at `deep` |
+| `independent-critique` | `claude-code` | `agy` at `deep` |
+| `independent-critique` | `agy-claude` | `agy` at `deep` |
+| `independent-critique` | `agy` | `agy-claude` at `deep` |
+| `independent-critique` | `agy-orchestrator` | `agy-claude` at `deep` |
+| `independent-critique` | `codex`, `claude-code` | `agy` at `deep` |
+| `independent-critique` | `claude-code`, `agy` | `HOLD`, two same-vendor reasons |
+| `independent-critique` | none | `ValueError` |
+| `plan-second-opinion` | `claude-code` | `agy` at `deep` |
+| `plan-second-opinion` | `agy` | `HOLD`, one same-vendor reason |
+| `plan-second-opinion` | none | `ValueError` |
+
+Every `independent-critique` selection carries `approval: human`, as today.
+Every other example rule resolves exactly as at the planning baseline, with
+and without `authors`.
+
+### The practice card
+
+`cross-vendor-verification.md`, in the card form, with id
+`cross-vendor-verification`, serving EB-03 and EB-02. It states:
+
+- the practice: a Build is verified, and a plan or Task Contract gets its
+  second opinion, by a model from a vendor different from every vendor
+  whose model wrote it; "vendor" is the organization whose models the
+  adapter maps, not the CLI or harness that runs them;
+- Applies when: model-written work is accepted on the strength of a
+  model-based critique or second opinion, as a Verifier unit or a plan
+  second opinion, and the routing offers more than one vendor;
+- Does not apply when: the check is deterministic (tests, validators), the
+  critic is a human, or only one vendor is available; then the contract
+  records the limitation and Article VIII's other forms of independence;
+- Violation signals: a verdict or second opinion whose provenance harness
+  declares the same `vendor` as an author's; an independent rule resolved
+  without authors; a critique rule without `independent`;
+- Verification: the provenance lines of the author and the critic name
+  adapters whose `vendor` facts differ; the routing rule used is marked
+  `independent` and resolved with the authors;
+- Source: Constitution Article VIII, plus external records the orchestrator
+  confirms before the Build. Candidates: Algirdas Avizienis, "The N-Version
+  Approach to Fault-Tolerant Software", IEEE Transactions on Software
+  Engineering (1985); John C. Knight and Nancy G. Leveson, "An Experimental
+  Evaluation of the Assumption of Independence in Multiversion Programming",
+  IEEE Transactions on Software Engineering (1986); Lianmin Zheng et al.,
+  "Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena" (2023); Arjun
+  Panickssery, Samuel R. Bowman and Shi Feng, "LLM Evaluators Recognize and
+  Favor Their Own Generations" (2024). A candidate the orchestrator cannot
+  confirm is left out.
+
+The card names no specific model, vendor, adapter, harness or CLI. Its text
+speaks of "vendor", "harness" and "adapter facts" only in general.
+
+### Documentation
+
+- `docs/routing.md`: the `vendor` row of the adapter facts table; the
+  `independent` row of the schema 2 table; a step in "How they are applied"
+  stating that the orchestrator passes the author harnesses from the
+  provenance of the work under critique; the folded output carrying
+  `independent`; in "Note for Demerzel", that its readers ignore both keys
+  today and do not enforce the rule until Demerzel adopts it; a dated
+  paragraph after the 2026-11-24 owner routing recording this contract's
+  example changes.
+- `docs/delivery-flow.md` section 5: the independence bullet points to the
+  card and the `independent` rule, replacing "not a Core mandate (... tracked
+  in issue #64)".
+- `skills/radiant-delegation/SKILL.md`: the Verifier's replacement harness
+  is chosen "from a vendor different from every author's", pointing to the
+  card; Dev says the plan second opinion follows the same card.
+- ADR-0007, `vendor-independent-verification`: intent, the facts of section
+  3, the options of section 18 with the chosen ones, consequences (schema 1
+  unenforced, Demerzel follow-up, every new adapter declares a vendor) and
+  out of scope. ADR-0004 gains `Extended by: ADR-0007`.
+
+### Standing decisions
+
+These are the author's proposals where the issue, the ADRs or the code
+already settle the choice. They are not owner decisions; each stands unless
+the owner overturns it in review.
+
+| Decision | Choice | Basis |
+| --- | --- | --- |
+| Vendor granularity | One `vendor` per adapter, not per capability | ADR-0005: "An adapter represents one model family on one harness CLI"; a per-capability value would contradict it |
+| Vendor identity | Equality of opaque tokens; no list of vendors in the Core | Article XIV; issue #64's "without naming any model or vendor" |
+| Schema 1 | Unchanged: no `independent` key, no enforcement | ADR-0004: schema 1 keeps "their validation and output protocol"; its `check_dispatch.py routing` output stays byte for byte; the owner's file migrates to schema 2 |
+| Author source | The harnesses in the provenance lines of the work under critique, passed by the orchestrator | radiant-delegation: provenance records each delegation with harness in backend dispatch; rule 4 keeps acceptance with the orchestrator |
+| Rule key over role | The constraint follows a policy key, not the `radiant-verifier` role | Article VIII asks for independence "when that increases confidence"; the role also runs deterministic checks, and a machine with one vendor must still be able to verify, recording the limitation |
+| ADR | A new ADR-0007 rather than an amendment | It adds a fact key and a policy key with consumer impact: the `adr` practice's "costly to reverse" |
+| Demerzel | No change here; the orchestrator opens a follow-up issue in faelplg/demerzel after merge to enforce `independent` in its `route.ts` | ADR-0003 and AGENTS.md: a consumer's work is handled in its repository |
+| Living pages | The orchestrator tracks the map, glossary and use case pages as a follow-up issue | AGENTS.md asks for that after an ADR or skill change |
+
+## 6. Non-goals
+
+This task must **not**:
+
+- change Demerzel, AIKM or another consumer, or their pins;
+- change the owner's `~/.config/radiant/routing.json` or faelplg/dotfiles;
+- change routing schema 1, its validation, its command output or the
+  immutable fixture `tests/fixtures/routing-schema1.json`;
+- change a `capabilities.json`, an adapter README or template, the renderer
+  or the global block;
+- name a model, vendor, adapter, harness or CLI in the practice card, or a
+  vendor value in any Core file (`validators/`, `skills/`, `constitution/`,
+  `engineering/`, `templates/`);
+- add a public resolve command, a provenance or verdict format change, or a
+  check of past verdicts;
+- change the Task Contract template or its version;
+- route Copilot or `cursor-agent`, which stay non-adapter tools;
+- update the living pages in `faelplg/design-systems`.
+
+Finding an improvement outside this scope does not authorize implementing it.
+
+Record it as an observation or a Learn Back candidate.
+
+# 7. Functional requirements
+
+- [ ] Each adapter's `provides.json` declares `vendor`; `validate_provides` refuses a missing key, a non-string, an empty value and a value outside the kebab-case pattern, naming the key.
+- [ ] `agy` and `agy-claude` share `cli` but differ in `vendor`; `agy-claude` and `claude-code` differ in `cli` but share `vendor`.
+- [ ] Schema 2 accepts `independent: true` on a rule and refuses any other value, naming the rule; schema 1 still refuses the key as unknown.
+- [ ] `fold` carries `independent` into the folded rule and `check_dispatch.py routing` prints it.
+- [ ] `resolve` on an independent rule skips each candidate sharing a vendor with any author, with its reason, and returns `HOLD` when none remains.
+- [ ] `resolve` on an independent rule raises `ValueError` without authors, and for an author that is not a discovered adapter.
+- [ ] `resolve` on a rule without `independent`, or the default, returns the same selection with or without authors.
+- [ ] The example marks exactly `independent-critique` and `plan-second-opinion` as independent, and resolves as the table of section 5.
+- [ ] For every independent rule of the example, every floor and every set of one or two adapter authors, the selection's vendor differs from every author's, or the result is `HOLD`.
+- [ ] The practice card passes the card checks, is indexed, and names no model ID, vendor value, adapter name or CLI read from the adapters.
+- [ ] No Core file names a vendor value read from the adapters.
+
+# 8. Engineering Check
+
+| Baseline                          | Status           | Application in this task | Evidence          |
+| --------------------------------- | ---------------- | ------------------------ | ----------------- |
+| EB-01 Deliberate complexity       | `REQUIRED`       | One fact key, one optional policy key and one resolver argument; no new command, file type or schema | `git diff --stat` against section 4; review |
+| EB-02 Correctness and contracts   | `REQUIRED`       | Independence holds for every author set the example can produce; an unknowable author refuses instead of guessing; schema 1 bytes hold | Golden and property tests; byte comparison of section 11 |
+| EB-03 Verification and tests      | `REQUIRED`       | Test-first, with failing-before runs and one mutation per regression test | Section 11; section 16 records |
+| EB-04 Security and privacy        | `N/A`            | No secret, network or permission boundary changes | - |
+| EB-05 Maintainability             | `REQUIRED`       | A new adapter or vendor arrives as data; the Core never lists vendors | Core vendor scan; `solid-ocp` review |
+| EB-06 Dependencies                | `REQUIRED`       | Standard library only | Diff review |
+| EB-07 Diagnosis                   | `REQUIRED`       | Each skipped candidate and each refusal names the rule, harness and author | Tests asserting the messages |
+| EB-08 Experience and efficiency   | `APPLICABLE`     | An operator learns from `routing.md` how to pass authors, and why a critique HOLDs | Readback against section 5 |
+
+### Practices
+
+| Practice | Serves | Why it applies here | Evidence |
+| --- | --- | --- | --- |
+| `test-strategy` | EB-03 | The rule is proven at the resolver, the validator, the command and the repository check | Section 11 |
+| `tdd` | EB-03 | Every expected selection and refusal is known before the code, in section 5 | Failing-before runs in section 16 |
+| `solid-ocp` | EB-05 | Vendors vary as adapter data on a fixed resolver | No vendor literal in `validators/` |
+| `adr` | EB-01 | A fact key and a policy key that consumers pin are costly to reverse | ADR-0007 |
+
+# 9. Project-specific constraints
+
+Taken from `AGENTS.md` and the earlier contracts:
+
+- Python 3.9+, standard library only.
+- English, plain hyphen, no em or en dash, no horizontal dividers in new text.
+- Model IDs only in `adapters/*/capabilities.json` and in reports; tests read
+  models and vendors from the adapters, never repeat them.
+- No absolute personal path in any Markdown file.
+- Commits follow Conventional Commits with no agent co-author and no
+  closing keyword; only the Build PR description finishes issue #64.
+
+# 10. Dependency policy
+
+### New runtime dependency allowed?
+
+`NO`
+
+# 11. Verification plan
+
+## Automated
+
+```text
+python3 validators/check_repository.py
+python3 -m unittest discover -s tests -v
+python3 validators/check_contract.py docs/plans/TC-0009-cross-vendor-verification.md
+python3 validators/check_dispatch.py units docs/plans/TC-0009-cross-vendor-verification.md
+python3 validators/check_dispatch.py routing docs/routing.example.json
+git diff --check
+git diff --cached --check
+```
+
+Every command exits 0. Stage new files with `git add` before the full test
+run (section 4).
+
+## Byte comparisons
+
+Saved at the entry commit, before the first change, outside the tree, and
+compared at the end with `cmp`; all must be identical:
+
+- `python3 validators/check_dispatch.py routing tests/fixtures/routing-schema1.json`
+  stdout (schema 1 protocol);
+- `python3 adapters/render_bootstrap.py --adapter codex --agents-dir <new dir>`
+  and the same for `claude-code`, compared with `diff -r`, and
+  `python3 adapters/render_bootstrap.py` alone (the new declaration key must
+  not reach a render).
+
+## Focused verification
+
+Each acceptance criterion of section 12 maps to named tests. For each test:
+
+1. **Failing-before.** Write the test first and run it against the code as
+   it stands; record the command and the failing line in section 16. A test
+   that passes before its code exists is rewritten until it fails for the
+   reason it names.
+2. **Mutation proof.** After the commit that makes it pass, apply the
+   mutation named below, one at a time; see the named test fail; restore
+   with `git checkout -- <file>`; see the suite pass. Commit before
+   mutating, and gate each step on the exit code, never on reading output
+   alone.
+
+| Criterion | Tests (file) | Failing before because | Mutation that must fail it |
+| --- | --- | --- | --- |
+| 1 Card | card exists, passes `validate_card`, is indexed and names no model ID, vendor value, adapter name or CLI read from the adapters (`test_practice_cards.py`) | The card file does not exist | Insert one adapter's `vendor` value into the card; then, separately, an adapter name; then delete the index row (the repository check must fail) |
+| 2 Vendor fact | missing, non-string, empty and non-kebab `vendor` refused with the key named (`test_dispatch_formats.py`); every adapter declares one; the two `cli`/`vendor` relations of section 7 (`test_adapter_facts.py`); fixture adapter passes with a vendor (`test_repository.py`) | The validator does not know the key; the declarations lack it | Drop `vendor` from the required keys; set `agy-claude`'s value equal to `agy`'s |
+| 3 Resolution refusal | same-vendor skip with its reason; `HOLD` when all are skipped; mixed authors; missing authors and unknown author raise; non-independent rules ignore authors (`test_routing_resolution.py`) | `resolve` takes no `authors` argument | Remove the vendor skip; compare harness names instead of vendors (the `agy-claude` author against a `claude-code` candidate must fail); check only the first author; accept an empty `authors`; apply the skip to non-independent rules |
+| 3 Rule key | `independent: true` accepted; `false`, `"true"`, `1` refused naming the rule; schema 1 refuses it as unknown; `fold` carries it (`test_dispatch_formats.py`, `test_routing_resolution.py`) | Schema 2 refuses the key as unknown | Accept any truthy value; drop `independent` from `fold` |
+| 4 Example | the golden table of section 5 through `fold` and through the command; the property test over every independent rule, floor and author set of size one and two; exactly the two marked rules (`test_routing_resolution.py`) | The example marks no rule and has no `plan-second-opinion` | Remove `independent` from `independent-critique`; put `agy` first in the `critique` profile |
+| 5 Article XIV | every vendor value read from the adapters is absent, case-insensitive and word-bounded, from `validators/`, `skills/`, `constitution/`, `engineering/` and `templates/` (`test_adapter_facts.py`) | No adapter has a `vendor` to read | Add a branch on one vendor literal to `routing_resolution.py` |
+| 6 Unchanged rest | every non-independent example row resolves as at the planning baseline; `test_fold_matches_baseline_except_schema_and_why` and the schema 1 golden table stay green unchanged | Not a new test: it passes before and after | Change the `implementation` profile's effort; the golden table must fail |
+
+The property test of criterion 4 enumerates authors from the discovered
+adapters, so a new adapter joins it without a test edit. Tests read vendor
+values and model IDs from the adapters and assert relations, never literal
+vendor values.
+
+## Readback
+
+After execution:
+
+- reopen every changed file and compare it with section 5 and the answers of
+  section 18;
+- run the example's two independent rules by hand through `resolve` for
+  each author of the table in section 5 and compare with it;
+- confirm that no path outside section 4 changed, against the entry commit,
+  including committed, staged, unstaged and untracked changes
+  (`git diff --name-only <entry>..HEAD` and `git status --porcelain`).
+
+## Independent critique
+
+`REQUIRED`
+
+- Unit TC-0009.2, `radiant-verifier` at `deep`, independent of the author as
+  [Article VIII](../../constitution/CONSTITUTION.md#article-viii---creation-and-critique-must-be-separated-when-that-increases-confidence)
+  requires: neither the Build session nor the session that wrote this
+  contract. It runs on a model from a vendor different from the Build's:
+  the orchestrator resolves `independent-critique` with the Build's harness
+  as author, which under the recommended answers selects `agy-claude:deep`
+  for a Codex Build. This is the first critique this contract's own rule
+  routes.
+- It checks the result against this contract, issue #64's done-when and the
+  owner's answers in section 18; re-runs the failing-before and mutation
+  steps it doubts; and searches the Core for any vendor value.
+- Launched and collected by the orchestrator, never by the Build. The
+  orchestrator records role, capability, harness, full model ID and command
+  in the Completion report's provenance.
+- External prerequisites: the chosen harness installed and authenticated on
+  the owner's machine, with quota.
+
+# 12. Acceptance criteria
+
+The task can only be declared `DONE` when:
+
+- [ ] `engineering/practices/cross-vendor-verification.md` states the rule for Builds and for plans and Task Contracts, passes the card checks, is indexed, and names no model ID, vendor value, adapter name or CLI read from the adapters (issue #64, criterion 1);
+- [ ] each of the five adapters declares a validated `vendor`, and the two relations of section 7 hold (criterion 2);
+- [ ] the reference resolver refuses, for a rule marked `independent`, every candidate sharing a vendor with any author, returns `HOLD` when none remains, and refuses to resolve such a rule without authors (issue #64, criterion 3);
+- [ ] `docs/routing.example.json` marks its critique and plan second-opinion rules as independent and resolves as the table of section 5, and the property test shows no independent rule of the example resolves to an author's vendor (issue #64, criterion 4);
+- [ ] no file under `validators/`, `skills/`, `constitution/`, `engineering/` or `templates/` names a vendor value, and the resolver compares vendors only by equality (issue #64, criterion 5, Article XIV);
+- [ ] every other example row, the schema 1 command output, and the `codex` and `claude-code` renders and global block are the entry commit's, byte for byte (criterion 6);
+- [ ] every new or changed test has its failing-before run and its mutation proof recorded in section 16;
+- [ ] `python3 validators/check_repository.py` and `python3 -m unittest discover -s tests -v` pass;
+- [ ] all applicable checks in section 11 pass;
+- [ ] there was no change outside the Allowed scope;
+- [ ] relevant limitations are recorded, including that schema 1 and Demerzel do not enforce `independent`;
+- [ ] the final evidence was read, not just presumed from the exit code.
+
+# 13. HOLD conditions
+
+Stop and ask for a decision when:
+
+- a question of section 18 has no recorded answer, or the Build would need
+  to depart from an answer;
+- an adapter cannot declare a single vendor, for example a capability map
+  that mixes vendors;
+- the change needs `validators/check_repository.py`, the renderer, a
+  `capabilities.json`, schema 1, the template or a consumer;
+- an existing test outside section 4's limits would have to change for
+  reasons other than the new key;
+- a card source cannot be confirmed and no confirmed source remains besides
+  Article VIII;
+- the agent would need to write outside the authorized paths;
+- the minimal solution no longer fits the contract.
+
+`HOLD` is a valid result.
+
+# 14. FAIL conditions
+
+Mark `FAIL` when:
+
+- acceptance criteria cannot be met;
+- an independent rule of the example resolves to an author's vendor in any
+  case the tests enumerate;
+- the schema 1 output, a render or the global block changes;
+- verification shows a material regression in the existing checks.
+
+Do not disguise `FAIL` as `DONE WITH NOTES`.
+
+# 15. Change budget
+
+The agent may:
+
+- apply the changes of section 5 within the limits of section 4;
+- update fixture declarations in tests that must gain `vendor`;
+- extend the golden table's row shape to carry authors.
+
+The agent may not, without HOLD:
+
+- change schema 1, the renderer, `check_repository.py`, a capability map or
+  the template;
+- add a vendor list, a vendor-to-name mapping or any vendor literal to the
+  Core;
+- add a command, a provenance field or a verdict check;
+- refactor validators or tests beyond what the new key and argument need.
+
+# 16. Completion report
+
+Filled by the Build and the orchestrator after activation.
+
+# 17. Completion rule
+
+> **Do not declare DONE because the code looks right. Declare DONE only when the observable criteria, the applicable engineering and the verification evidence converge.**
+
+# 18. Owner decisions
+
+No owner decision is recorded yet. Each question below is open; the
+recommended option is (A), with the reason. An answer is recorded here, with
+its date and the owner's own words, only from the owner's own message.
+
+### Open questions
+
+1. **Where the constraint is enforced: a refusal at resolution, or a check
+   that flags a rule.** Issue #64 accepts either ("Routing cannot resolve a
+   verifier from the writer's vendor, or a check flags it").
+   - (A) Refusal at resolution: a schema 2 rule marked `independent: true`
+     makes `resolve` skip candidates that share a vendor with any author
+     the orchestrator passes, `HOLD` when none remains, and refuse to
+     resolve without authors. Changes: `resolve` gains `authors`; the
+     operator must know who wrote the work, which provenance already
+     records; it covers escalations, such as a bug fix that moved from
+     `codex` to `claude-code`, because the authors are the real ones.
+   - (B) A static check: a rule names the rule it critiques
+     (`independent_of: build`), and the validator flags a candidate sharing
+     a vendor with any candidate of that rule. Changes: no resolver
+     argument and the repository check catches it before dispatch; but it
+     checks declared pairs, not the work that ran, so an escalation or
+     fallback slips past, and each Build rule needs its own critique rule.
+   - (C) Both. Changes: the cost of both and two keys to keep consistent,
+     for little gain over (A), since the example is checked by tests at
+     resolution anyway.
+   - Recommendation: (A). The author of a critique is known only at
+     dispatch; a static pairing would pass the escalation case of section 2.
+2. **Where the vendor fact lives.**
+   - (A) A required `vendor` key in each adapter's `provides.json`, an
+     opaque kebab-case token compared only by equality. Changes: five
+     declaration files, `validate_provides` and its tests; Demerzel's
+     reader ignores the key (section 3); a new adapter declares it like
+     `cli`.
+   - (B) The same key, optional: an adapter without it is treated as an
+     unknown vendor, which an independent rule skips. Changes: older or
+     third-party adapters keep validating, but a missing fact silently
+     removes a candidate instead of failing at the repository check.
+   - (C) A `vendors` map in the user's `routing.json`. Changes: no adapter
+     change, but a fact about the adapter's models moves to user
+     configuration, outside what TC-0005 made the adapters own, and each
+     machine could declare it differently.
+   - Recommendation: (A). It keeps one fact in one adapter file, the
+     property ADR-0004 set, and a missing fact fails loudly.
+3. **Whether the plan second opinion is a routing rule or only a practice.**
+   - (A) A rule and the practice: a new independent rule
+     `plan-second-opinion` resolves to the `wide-reading` profile, and
+     `second-opinion` stays for large reads, which have no author. Changes:
+     one more example rule and golden rows; a plan written on `claude-code`
+     gets `agy`, and one written on `agy` gets `HOLD`.
+   - (B) Mark the existing `second-opinion` rule `independent`. Changes: no
+     new rule, but every large read must then pass authors, though it
+     critiques nothing.
+   - (C) Only the practice card covers plans; no routing rule changes.
+     Changes: smallest diff, but nothing checks the second opinion, which
+     issue #64 names next to the Build.
+   - Recommendation: (A). It checks the plan second opinion as issue #64
+     asks, without forcing authors on reads.
+4. **Whether the example's critique rule gains a fallback for authors its
+   only candidate cannot serve.** Today it routes only to `agy-claude`, so
+   with the refusal of question 1 (A) the critique of a `claude-code` Build
+   (the `frontend` rule) or of an `agy-claude` author resolves to `HOLD`.
+   - (A) Add `agy` as a second candidate of the `critique` profile and make
+     the rule's `when` cover any Build. Changes: every author set of one
+     vendor gets a critic; the golden table of section 5 holds; this adds a
+     route the 2026-11-24 owner routing did not name, recorded as a dated
+     paragraph in `routing.md`.
+   - (B) Keep `agy-claude` alone and keep "Critique of a Codex Build".
+     Changes: the owner's routing stays as set; a `claude-code` Build's
+     critique holds until the owner adds a route, and the golden rows for
+     those authors become `HOLD`.
+   - (C) Add `agy`, then `codex`, so even two-vendor authors get a third
+     vendor. Changes: `codex` becomes a critic route, which the owner
+     routing has not used for critique.
+   - Recommendation: (A). It lets the example route a critique for every
+     Build rule it defines, while keeping `agy-claude` first for Codex
+     Builds as the owner chose.
