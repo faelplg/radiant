@@ -318,14 +318,19 @@ profile is registered with `access: write` in
 read-only; as [Access and boundaries](../../skills/radiant-delegation/SKILL.md#access-and-boundaries)
 says, a contract boundary on a `write` profile is a package instruction
 checked in the readback, not harness enforcement. The boundary here: the
-verifier changes no file and returns its verdict and findings; the
-orchestrator alone writes them into section 16. Its `writes` names this
+verifier changes no file in the checkout and returns its verdict and
+findings; the orchestrator alone writes them into section 16. When it
+re-runs a failing-before or mutation check it doubts, it does so only in a
+disposable copy outside the checkout (for example a fresh clone or
+`git worktree add` at the Build's head in a temporary directory), never
+in the checkout itself. Its `writes` names this
 contract only because the units format requires a non-empty list, and
 that entry is where the orchestrator records, not a permission for the
-verifier. Enforcement: the orchestrator records `git rev-parse HEAD` and
-`git status --porcelain` of the checkout the verifier runs in before
-launching it, and after it returns confirms the same head, an unchanged
-`git status --porcelain` and an empty `git diff`; any change is a finding,
+verifier. Enforcement: before launching it, the orchestrator requires a
+clean `git status --porcelain` in the checkout the verifier runs in and
+records `git rev-parse HEAD`; after it returns, the orchestrator confirms
+the same head, a still clean `git status --porcelain`, an empty
+`git diff` and an empty `git diff --cached`; any change is a finding,
 reported to Rafael, and the verdict is not accepted until it is resolved.
 
 ## 5. Required outputs
@@ -700,8 +705,8 @@ Each acceptance criterion of section 12 maps to named tests. For each test:
 | 3 Rule key | `independent: true` accepted; `false`, `"true"`, `1` refused naming the rule; `fold` carries it (`test_dispatch_formats.py`, `test_routing_resolution.py`) | Schema 2 refuses the key as unknown | Accept any truthy value; drop `independent` from `fold` |
 | 3 Schema 1 (preservation) | a schema 1 rule with `independent` is refused as an unknown key (`test_dispatch_formats.py`) | May pass before: schema 1 already refuses it | Add `independent` to schema 1's `RULE_KEYS` |
 | 4 Example | the golden table of section 5 through `fold` and through the command; the property test over every independent rule, every floor and every nonempty subset of the discovered adapters as authors (31 sets for five adapters), each passed in every order; exactly the two marked rules (`test_routing_resolution.py`) | The example marks no rule and has no `plan-second-opinion` | Remove `independent` from `independent-critique`; put `agy` first in the `critique` profile; make `resolve` ignore authors after the second (`authors[:2]`) |
-| 5 Article XIV | every vendor value read from the adapters is absent, case-insensitive and word-bounded, from `validators/`, `skills/`, `constitution/`, `engineering/` and `templates/` (`test_adapter_facts.py`) | No adapter has a `vendor` to read | Add a branch on one vendor literal to `routing_resolution.py` |
 | 4 Rule texts | in the example, `plan-second-opinion` has exactly the `when`, `capability: deep`, `independent: true` and `resolve: wide-reading` of section 5; `second-opinion` has exactly the narrowed `when` of section 5; `plans-and-contracts` keeps its baseline `when` and `resolve` (`test_routing_resolution.py`) | The example has no `plan-second-opinion` and `second-opinion` still names plans and Task Contracts | Restore the baseline `second-opinion` `when`; put "non-docs" back into the `plan-second-opinion` `when`; change `plans-and-contracts`' `when` |
+| 5 Article XIV | every vendor value read from the adapters is absent, case-insensitive and word-bounded, from `validators/`, `skills/`, `constitution/`, `engineering/` and `templates/` (`test_adapter_facts.py`) | No adapter has a `vendor` to read | Add a branch on one vendor literal to `routing_resolution.py` |
 | 6 Unchanged rest (preservation) | every non-independent example rule resolves (harness, capability, model, effort, approval) as at the planning baseline, `second-opinion` included, since only its `when` changes; `test_fold_matches_baseline_except_schema_and_why` and the schema 1 golden table stay green unchanged. That test compares only the rules of the schema 1 fixture other than `independent-critique` (`build`, `bug-fix`, `frontend`, `plans-and-contracts`), dropping `why`; `second-opinion` and `plan-second-opinion` are not in the fixture, so the intentionally changed `second-opinion` `when` is outside it and is asserted by the "4 Rule texts" row instead | May pass before: it asserts what must not change | Change the `implementation` profile's effort; the golden table must fail. Change `plans-and-contracts`' `when`; `test_fold_matches_baseline_except_schema_and_why` must fail |
 
 The property test of criterion 4 enumerates authors from the discovered
@@ -719,8 +724,9 @@ After execution:
 - run the example's two independent rules by hand through `resolve` for
   each author of the table in section 5 and compare with it;
 - confirm, as section 4 states, that the critique TC-0009.2 left the
-  checkout unchanged: same head, same `git status --porcelain`, empty
-  `git diff`;
+  checkout unchanged: clean `git status --porcelain` before the launch,
+  then the same head, a still clean `git status --porcelain`, an empty
+  `git diff` and an empty `git diff --cached`;
 - confirm that no path outside section 4 changed, against the entry commit,
   including committed, staged, unstaged and untracked changes
   (`git diff --name-only <entry>..HEAD` and `git status --porcelain`).
@@ -741,7 +747,9 @@ After execution:
   own.
 - It checks the result against this contract, issue #64's done-when and the
   owner's answers in section 18; re-runs the failing-before and mutation
-  steps it doubts; and searches the Core for any vendor value.
+  steps it doubts, only in a disposable copy outside the checkout, leaving
+  the checkout untouched (section 4); and searches the Core for any vendor
+  value.
 - Launched and collected by the orchestrator, never by the Build. The
   orchestrator records role, capability, harness, full model ID and command
   in the Completion report's provenance.
@@ -757,7 +765,7 @@ The task can only be declared `DONE` when:
 - [ ] the reference resolver refuses, for a rule marked `independent`, every candidate sharing a vendor with any author, returns `HOLD` when none remains, and refuses to resolve such a rule without authors (issue #64, criterion 3);
 - [ ] `docs/routing.example.json` marks its critique and plan second-opinion rules as independent, gives `plan-second-opinion` and `second-opinion` the `when` texts of section 5 so that every plan and Task Contract, docs-only ones included, has a second-opinion rule, and resolves as the table of section 5, and the property test shows no independent rule of the example resolves to an author's vendor for any nonempty author set in any order (issue #64, criterion 4);
 - [ ] no file under `validators/`, `skills/`, `constitution/`, `engineering/` or `templates/` names a vendor value, and the resolver compares vendors only by equality (issue #64, criterion 5, Article XIV);
-- [ ] every other example row, the schema 1 command output, and the `codex` and `claude-code` renders and global block are the entry commit's, byte for byte (criterion 6);
+- [ ] every non-independent example rule resolves (harness, capability, model, effort, approval) as at the entry commit, `second-opinion` included since only its `when` changes; `test_fold_matches_baseline_except_schema_and_why` stays green; and the schema 1 command output and the `codex` and `claude-code` renders and global block are the entry commit's, byte for byte (criterion 6);
 - [ ] every test of new or changed behavior has its failing-before run recorded in section 16, and every new or changed test, preservation tests included, has its mutation proof recorded there;
 - [ ] `python3 validators/check_repository.py` and `python3 -m unittest discover -s tests -v` pass;
 - [ ] all applicable checks in section 11 pass;
