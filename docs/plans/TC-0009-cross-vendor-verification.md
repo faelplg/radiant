@@ -4,35 +4,37 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `radiant v1.0 milestone, issue #64`\
-**Status:** `READY` - proposal, not activated; the Build needs the owner's answers to section 18 and the owner's explicit authorization\
+**Status:** `READY` - not activated: the owner answered all six questions of section 18 on 2026-12-04 at 17:46 BRT; the Build still needs this plan merged and the owner's explicit authorization\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change adds a required fact to every adapter's `provides.json`, a format that consumers pin and read; adds a policy key to routing schema 2 and its folded output; changes what the reference resolver returns for the rules it marks; and changes routes of the validated example and the Verifier text of the delegation skill. All work is offline and reversible by revert, and the schema 1 protocol, the renderer and the capability maps stay as they are\
 **Capability:** `default`\
 **Engineering Baseline:** `Radiant Engineering Baseline v0.1`\
 **Engineering Profile:** `none`\
-**Entry commit:** recorded at activation; the planning baseline is `33d3294b23d2f86b4b94f363a3065628498c373a`\
+**Entry commit:** recorded at activation; the planning baseline is `33d3294b23d2f86b4b94f363a3065628498c373a`. Main has since moved to `ff08dff`, which merges ADR-0007 (the family boundary, issue #65), so this contract's ADR is ADR-0008; the entry commit recorded at activation includes that merge\
 **Tracking:** [issue #64](https://github.com/faelplg/radiant/issues/64) (milestone radiant v1.0, due 2026-12-11), which blocks [#54](https://github.com/faelplg/radiant/issues/54) (the v1.0.0 tag); related epic [#30](https://github.com/faelplg/radiant/issues/30), [ADR-0004](../adrs/ADR-0004-routing-policy-and-resolution.md) and [ADR-0005](../adrs/ADR-0005-adapters-sharing-a-harness-cli.md), which both leave vendor constraints to #64; consumer follow-up in faelplg/demerzel, out of scope (section 6)
 
 Routing: the Build runs as `radiant-dev` at `standard`, the build tier, on
 the Codex harness. The independent critique runs as `radiant-verifier` at
 `deep`, on a model from a vendor different from the Build's, as section 11
-defines; under the current example that is the `independent-critique` rule,
-which selects `agy-claude:deep`. Dispatch follows ADR-0002 as corrected: the
+defines: the orchestrator resolves the `independent-critique` rule with
+`codex` as author, which selects `agy-claude:deep`. Dispatch follows ADR-0002 as corrected: the
 orchestrator dispatches directly through herdr today. This contract names no
 model ID: it writes `<adapter>:<capability>`, for example `agy:deep`, for the
 model an adapter maps that capability to, as
 [radiant-delegation](../../skills/radiant-delegation/SKILL.md#provenance)
-and TC-0005 require. Vendor values appear only in the proposed adapter
+and TC-0005 require. Vendor values appear only in the adapter
 declarations of section 5, which belong to the adapters (the edge), never in
 the Core.
 
-Activation: not activated. Activation requires the owner's answers to the
-questions of section 18, the owner's explicit authorization of the Build,
-and the real entry commit recorded above by the orchestrator. Under the
-owner routing of 2026-11-24, this contract, written on `claude-code:deep`,
-also gets a second opinion from a different vendor through the
-`second-opinion` rule before activation; that review is the orchestrator's
-and is not recorded here yet.
+Activation: not activated. The owner's answers to all six questions of
+section 18 are recorded there, from 2026-12-04 at 17:46 BRT; each chose
+option (A), and this contract's body follows them. The answers do not
+authorize the Build. Activation still requires this plan merged, the
+owner's explicit authorization of the Build, and the real entry commit
+recorded above by the orchestrator. This plan, written on
+`claude-code:deep`, received two read-only critique rounds on the Codex
+harness, a vendor different from its author's, before the answers; their
+findings were addressed in commits `907d0fe` and `1fab65f`.
 
 ## 1. Objective
 
@@ -119,7 +121,7 @@ The agent may assume as input:
   `tests/test_practice_cards.py`, as the test style to follow;
 - the source records for the practice card, confirmed by the orchestrator
   before the Build (section 5), since the Build has no network;
-- the owner's answers to the questions of section 18.
+- the owner's answers recorded in section 18.
 
 The owner's `~/.config/radiant/routing.json` is not an input: it lives in
 faelplg/dotfiles and is out of scope. Planning did not read it.
@@ -195,9 +197,7 @@ adopts it, which is Demerzel's change (section 6).
 
 ### Paths allowed to change
 
-This list assumes the recommended answers of section 18. An answer that
-differs narrows or widens it as the question states, and the orchestrator
-amends this list before activation.
+This list follows the owner's answers in section 18, all option (A).
 
 ```text
 engineering/practices/cross-vendor-verification.md
@@ -279,15 +279,16 @@ change there. A Build that needs to change it stops on HOLD.
 - After the Build PR merges, and with Prod's approval per lab planning, the
   orchestrator (Tecbot) opens the follow-up issue in faelplg/demerzel
   (section 5, standing decisions) through `gh`, assigned, labeled and added
-  to the `lab.fael.tech` project by the global rules. The living pages
-  follow question 6 of section 18.
+  to the `lab.fael.tech` project by the global rules. Under answer 6 (A),
+  the orchestrator (Tecbot) also opens, at the same time and with the same
+  approval, a tracking issue in `faelplg/design-systems` and updates the
+  living pages through a PR there (section 5, post-merge upkeep).
 
 ### Network
 
 `DENIED` for the Build. The only network use is the orchestrator's: the
 source confirmation, the authorized push and PR, and, after the Build PR
-merges and with Prod's approval, the follow-up issue and the living-page
-step of question 6.
+merges and with Prod's approval, the post-merge upkeep of section 5.
 
 ### Execution units
 
@@ -332,13 +333,16 @@ gets no write permission.
    finishing keyword of [delivery flow section 8](../delivery-flow.md#8-pull-request),
    carries the `feat` label and has `faelplg` as assignee.
 
+The post-merge upkeep below is not a contract output and does not hold the
+contract open.
+
 Do not create additional artifacts without an observed need.
 
 ### The vendor fact
 
-Under question 2 (A), each `provides.json` gains a required key:
+Under answer 2 (A), each `provides.json` gains a required key:
 
-| Adapter | Proposed `vendor` |
+| Adapter | `vendor` |
 | --- | --- |
 | `codex` | `openai` |
 | `claude-code` | `anthropic` |
@@ -361,7 +365,8 @@ vendor like its `cli`, with no Core edit.
   `approval` accepts only `"human"`. Its meaning: the rule routes a critique
   or second opinion, so its candidates must come from a vendor different
   from every author's. `policy.default` cannot be independent. Schema 1 is
-  unchanged (standing decision below).
+  unchanged (standing decision below). This is answer 1 (A): the constraint
+  is a refusal at resolution, not a static check.
 - `fold`: copies `independent` into the folded rule, as it copies
   `approval`.
 - `resolve(view, rule_id, floor, requires, adapters, authors=())`:
@@ -382,11 +387,12 @@ vendor like its `cli`, with no Core edit.
 
 ### The routing example
 
-Under the recommended answers to questions 3 and 4:
+Under answers 3 (A) and 4 (A):
 
 - `independent-critique` gains `"independent": true`; its `when` becomes a
   critique of any Build or other work product, and its `critique` profile
-  becomes `agy-claude`, then `agy`, both inheriting `deep`.
+  becomes `agy-claude`, then `agy`, both inheriting `deep`; `agy-claude`
+  stays first, so a Codex Build keeps the owner's 2026-11-24 critic.
 - A new rule `plan-second-opinion` (`when`: second opinion on a plan or a
   non-docs Task Contract; `capability: deep`; `independent: true`) resolves
   to the existing `wide-reading` profile.
@@ -434,13 +440,24 @@ and without `authors`.
   second opinion;
 - Does not apply when: the check is deterministic (tests, validators) or
   the critic is a human; both are Article VIII forms of independence that
-  involve no model critique. What happens when no model from a different
-  vendor can run, because resolution holds or dispatch fails, follows
-  question 5 of section 18; the card states that answer and no other
-  exception;
+  involve no model critique;
+- the one exception, under answer 5 (A), stated as the card's own
+  sentence, verbatim: "A model critique from an author's vendor is allowed
+  only when the owner approves it for one contract, recorded in that
+  contract with the reason." The card adds what precedes it: when no model
+  from a different vendor can run, either because resolution returns
+  `HOLD` (no viable candidate of another vendor is declared) or because
+  dispatch fails at run time (quota, outage), the orchestrator does not
+  dispatch a same-vendor critic and does not change a route on its own; it
+  takes the case to the owner, with the resolver's reasons or the dispatch
+  error, and the owner may also choose a human critique, waiting, or a new
+  route. An approved exception is recorded in that contract's owner
+  decisions and as a limitation in its Completion report. The card states
+  no other exception;
 - Violation signals: a verdict or second opinion whose provenance harness
-  declares the same `vendor` as an author's; an independent rule resolved
-  without authors; a critique rule without `independent`;
+  declares the same `vendor` as an author's, without an owner-approved
+  exception recorded in its contract; an independent rule resolved without
+  authors; a critique rule without `independent`;
 - Verification: the provenance lines of the author and the critic name
   adapters whose `vendor` facts differ; the routing rule used is marked
   `independent` and resolved with the authors;
@@ -477,13 +494,38 @@ speaks of "vendor", "harness" and "adapter facts" only in general.
 - ADR-0008, `vendor-independent-verification`: intent, the facts of section
   3, the options of section 18 with the chosen ones, consequences (schema 1
   unenforced, Demerzel follow-up, every new adapter declares a vendor) and
-  out of scope. ADR-0004 gains `Extended by: ADR-0008`.
+  out of scope. ADR-0004 gains `Extended by: ADR-0008`. ADR-0008 takes the
+  next free number: ADR-0007 is the family boundary of issue #65, merged
+  on main at `ff08dff`, which the entry commit includes.
+- `docs/routing.md`'s dated paragraph, under answer 4 (A), records on
+  2026-12-04 that `independent-critique` now covers the critique of any
+  Build, with `agy` as the second candidate after `agy-claude`, and that
+  the plan second opinion uses the new `plan-second-opinion` rule.
+- `skills/radiant-delegation/SKILL.md` and `docs/delivery-flow.md` point to
+  the card for the owner-approved exception of answer 5 (A) and repeat no
+  more of it.
+
+### Post-merge upkeep
+
+Outside the contract, after the Build PR merges, and with Prod's approval
+per lab planning, the orchestrator (Tecbot):
+
+- opens the follow-up issue in faelplg/demerzel to enforce `independent` in
+  its `route.ts` (standing decision below);
+- under answer 6 (A), opens a tracking issue in `faelplg/design-systems`
+  and updates the map, glossary and use case pages through a PR there that
+  cites it.
+
+Each issue is assigned to `faelplg`, carries its type label and is added to
+`lab.fael.tech`. The contract reaches `DONE` at Build acceptance, as
+[delivery flow section 7](../delivery-flow.md#7-contract-done) requires;
+this upkeep never holds it open.
 
 ### Standing decisions
 
-These are the author's proposals where the issue, the ADRs or the code
-already settle the choice. They are not owner decisions; each stands unless
-the owner overturns it in review.
+These are the author's choices where the issue, the ADRs or the code
+already settle the question. They are not owner decisions; each stands
+unless the owner overturns it in the review of this plan.
 
 | Decision | Choice | Basis |
 | --- | --- | --- |
@@ -491,7 +533,7 @@ the owner overturns it in review.
 | Vendor identity | Equality of opaque tokens; no list of vendors in the Core | Article XIV; issue #64's "without naming any model or vendor" |
 | Schema 1 | Unchanged: no `independent` key, no enforcement | ADR-0004: schema 1 keeps "their validation and output protocol"; its `check_dispatch.py routing` output stays byte for byte; the owner's file migrates to schema 2 |
 | Author source | The harnesses in the provenance lines of the work under critique, passed by the orchestrator | radiant-delegation: provenance records each delegation with harness in backend dispatch; rule 4 keeps acceptance with the orchestrator |
-| Rule key over role | The constraint follows a policy key, not the `radiant-verifier` role | Article VIII asks for independence "when that increases confidence"; the role also runs deterministic checks; what happens when no other vendor is available is question 5 of section 18 |
+| Rule key over role | The constraint follows a policy key, not the `radiant-verifier` role | Article VIII asks for independence "when that increases confidence"; the role also runs deterministic checks; what happens when no other vendor is available is answer 5 (A) |
 | ADR | A new ADR-0008 rather than an amendment | It adds a fact key and a policy key with consumer impact: the `adr` practice's "costly to reverse" |
 | Demerzel | No change here; after the Build PR merges, and with Prod's approval per lab planning, the orchestrator (Tecbot) opens a follow-up issue in faelplg/demerzel to enforce `independent` in its `route.ts` | ADR-0003 and AGENTS.md: a consumer's work is handled in its repository |
 
@@ -512,9 +554,9 @@ This task must **not**:
   check of past verdicts;
 - change the Task Contract template or its version;
 - route Copilot or `cursor-agent`, which stay non-adapter tools;
-- update the living pages in `faelplg/design-systems` other than as
-  question 6 of section 18 decides; the Build never touches that
-  repository.
+- update the living pages in `faelplg/design-systems` within the
+  contract: under answer 6 (A) they are post-merge upkeep (section 5), and
+  the Build never touches that repository.
 
 Finding an improvement outside this scope does not authorize implementing it.
 
@@ -531,7 +573,7 @@ Record it as an observation or a Learn Back candidate.
 - [ ] `resolve` on a rule without `independent`, or the default, returns the same selection with or without authors.
 - [ ] The example marks exactly `independent-critique` and `plan-second-opinion` as independent, and resolves as the table of section 5.
 - [ ] For every independent rule of the example, every floor and every nonempty set of discovered adapters as authors, passed in every order, the selection's vendor differs from every author's, or the result is `HOLD`.
-- [ ] The practice card passes the card checks, is indexed, and names no model ID, vendor value, adapter name or CLI read from the adapters.
+- [ ] The practice card passes the card checks, is indexed, states the summary sentence and the exception sentence of section 5, and names no model ID, vendor value, adapter name or CLI read from the adapters.
 - [ ] No Core file names a vendor value read from the adapters.
 
 # 8. Engineering Check
@@ -622,7 +664,7 @@ Each acceptance criterion of section 12 maps to named tests. For each test:
 
 | Criterion | Tests (file) | Failing before because | Mutation that must fail it |
 | --- | --- | --- | --- |
-| 1 Card | card exists, passes `validate_card`, is indexed and names no model ID, vendor value, adapter name or CLI read from the adapters; its summary sentence, compared after case folding and whitespace normalization, contains each obligation of section 5: "a build is verified", "a plan", "task contract", "second opinion" and "different from every vendor whose model wrote or changed it" (`test_practice_cards.py`) | The card file does not exist | Insert one adapter's `vendor` value into the card; then, separately, an adapter name; delete the index row (the repository check must fail); delete "A Build is verified, and"; delete "a plan or"; delete "or Task Contract"; replace "every vendor whose model wrote or changed it" with "the author's vendor"; replace "wrote or changed" with "wrote" |
+| 1 Card | card exists, passes `validate_card`, is indexed and names no model ID, vendor value, adapter name or CLI read from the adapters; its summary sentence, compared after case folding and whitespace normalization, contains each obligation of section 5: "a build is verified", "a plan", "task contract", "second opinion" and "different from every vendor whose model wrote or changed it"; the card also contains the exception sentence of section 5 (`test_practice_cards.py`) | The card file does not exist | Insert one adapter's `vendor` value into the card; then, separately, an adapter name; delete the index row (the repository check must fail); delete "A Build is verified, and"; delete "a plan or"; delete "or Task Contract"; replace "every vendor whose model wrote or changed it" with "the author's vendor"; replace "wrote or changed" with "wrote"; replace "only when the owner approves it for one contract" with "when needed" |
 | 2 Vendor fact | missing, non-string, empty and non-kebab `vendor` refused with the key named (`test_dispatch_formats.py`); every adapter declares one; the two `cli`/`vendor` relations of section 7 (`test_adapter_facts.py`); fixture adapter passes with a vendor (`test_repository.py`) | The validator does not know the key; the declarations lack it | Drop `vendor` from the required keys; set `agy-claude`'s value equal to `agy`'s |
 | 3 Resolution refusal | same-vendor skip with its reason; `HOLD` when all are skipped; mixed authors; missing authors and unknown author raise; non-independent rules ignore authors (`test_routing_resolution.py`) | `resolve` takes no `authors` argument | Remove the vendor skip; compare harness names instead of vendors (the `agy-claude` author against a `claude-code` candidate must fail); check only the first author; accept an empty `authors`; apply the skip to non-independent rules |
 | 3 Rule key | `independent: true` accepted; `false`, `"true"`, `1` refused naming the rule; `fold` carries it (`test_dispatch_formats.py`, `test_routing_resolution.py`) | Schema 2 refuses the key as unknown | Accept any truthy value; drop `independent` from `fold` |
@@ -658,9 +700,11 @@ After execution:
   requires: neither the Build session nor the session that wrote this
   contract. It runs on a model from a vendor different from the Build's:
   the orchestrator resolves `independent-critique` with the Build's harness
-  as author, which under the recommended answers selects `agy-claude:deep`
-  for a Codex Build. This is the first critique this contract's own rule
-  routes.
+  as author, which selects `agy-claude:deep` for a Codex Build. This is the
+  first critique this contract's own rule routes. If no model from a
+  different vendor can run it, the orchestrator follows answer 5 (A) and
+  takes the case to Rafael; it never dispatches a same-vendor critic on its
+  own.
 - It checks the result against this contract, issue #64's done-when and the
   owner's answers in section 18; re-runs the failing-before and mutation
   steps it doubts; and searches the Core for any vendor value.
@@ -674,7 +718,7 @@ After execution:
 
 The task can only be declared `DONE` when:
 
-- [ ] `engineering/practices/cross-vendor-verification.md` states the rule for Builds and for plans and Task Contracts, counting every contributing vendor, as the content test of section 11 shows; passes the card checks, is indexed, and names no model ID, vendor value, adapter name or CLI read from the adapters (issue #64, criterion 1);
+- [ ] `engineering/practices/cross-vendor-verification.md` states the rule for Builds and for plans and Task Contracts, counting every contributing vendor, and the owner-approved exception of answer 5 (A), as the content test of section 11 shows; passes the card checks, is indexed, and names no model ID, vendor value, adapter name or CLI read from the adapters (issue #64, criterion 1);
 - [ ] each of the five adapters declares a validated `vendor`, and the two relations of section 7 hold (criterion 2);
 - [ ] the reference resolver refuses, for a rule marked `independent`, every candidate sharing a vendor with any author, returns `HOLD` when none remains, and refuses to resolve such a rule without authors (issue #64, criterion 3);
 - [ ] `docs/routing.example.json` marks its critique and plan second-opinion rules as independent and resolves as the table of section 5, and the property test shows no independent rule of the example resolves to an author's vendor for any nonempty author set in any order (issue #64, criterion 4);
@@ -691,8 +735,10 @@ The task can only be declared `DONE` when:
 
 Stop and ask for a decision when:
 
-- a question of section 18 has no recorded answer, or the Build would need
-  to depart from an answer;
+- the Build would need to depart from an answer recorded in section 18;
+- no model from a different vendor can run the critique TC-0009.2, because
+  resolution holds or dispatch fails: the orchestrator takes it to Rafael
+  under answer 5 (A);
 - an adapter cannot declare a single vendor, for example a capability map
   that mixes vendors;
 - the change needs `validators/check_repository.py`, the renderer, a
@@ -745,16 +791,60 @@ Filled by the Build and the orchestrator after activation.
 
 # 18. Owner decisions
 
-No owner decision is recorded yet. Each question below is open; the
-recommended option is (A), with the reason. An answer is recorded here, with
-its date and the owner's own words, only from the owner's own message.
+Source of entries 1 to 6: Rafael's answers of 2026-12-04 at 17:46 BRT
+(America/Sao_Paulo), approved by Rafael via the Coo decision card and
+relayed to the planning session with his words quoted verbatim: "Q1: A"
+"Q2: A" "Q3: A" "Q4: A" "Q5: A" "Q6: A". Each chooses option (A), the
+recommended option of its question below, so the contract impact of each
+entry is the chosen option as the question states it. These answers do not
+authorize the Build and do not activate the contract; Build authorization
+and activation are recorded separately when the owner gives them.
 
-### Open questions
+1. **`2026-12-04`:** Where the constraint is enforced: option (A), a refusal
+   at resolution. "Q1: A". **Contract impact:** section 5 "The independent
+   rule and resolution": a schema 2 rule marked `independent: true` makes
+   `resolve` skip candidates sharing a vendor with any author, return
+   `HOLD` when none remains, and refuse without authors; no static
+   `independent_of` check is added.
+2. **`2026-12-04`:** Where the vendor fact lives: option (A), a required
+   `vendor` key in each adapter's `provides.json`, an opaque kebab-case
+   token compared only by equality. "Q2: A". **Contract impact:** section 5
+   "The vendor fact"; the five declarations and `validate_provides` in
+   section 4; a missing key fails the repository check.
+3. **`2026-12-04`:** Whether the plan second opinion is a routing rule:
+   option (A), a new independent rule `plan-second-opinion` plus the card;
+   `second-opinion` stays for large reads. "Q3: A". **Contract impact:**
+   section 5 "The routing example" and its golden rows; criterion 4 of
+   sections 11 and 12.
+4. **`2026-12-04`:** Whether the critique rule gains a fallback: option
+   (A), `agy` as the second candidate of the `critique` profile after
+   `agy-claude`, and a `when` covering any Build, recorded as a dated
+   paragraph in `routing.md`. "Q4: A". **Contract impact:** section 5 "The
+   routing example", its table and "Documentation".
+5. **`2026-12-04`:** What happens when no model from a different vendor is
+   available: option (A), Rafael may approve, for one contract, a model
+   critique from an author's vendor, recorded in that contract's section 18
+   with the reason; the orchestrator never dispatches a same-vendor critic
+   on its own and takes a resolver `HOLD` or a runtime dispatch failure to
+   Rafael. "Q5: A". **Contract impact:** section 5 "The practice card" (the
+   exception sentence), its content test in section 11, section 12 and the
+   HOLD condition of section 13.
+6. **`2026-12-04`:** When the living pages are updated: option (A), tracked
+   upkeep right after merge: with Prod's approval per lab planning, the
+   orchestrator (Tecbot) opens a tracking issue in `faelplg/design-systems`
+   and updates the pages through a PR there; the contract reaches `DONE` at
+   Build acceptance and is not held open. "Q6: A". **Contract impact:**
+   section 5 "Post-merge upkeep", sections 4 and 6.
+
+### Questions as asked
+
+The questions and options stay as the record of what was asked; the chosen
+option of each is marked, and its answer follows it.
 
 1. **Where the constraint is enforced: a refusal at resolution, or a check
    that flags a rule.** Issue #64 accepts either ("Routing cannot resolve a
    verifier from the writer's vendor, or a check flags it").
-   - (A) Refusal at resolution: a schema 2 rule marked `independent: true`
+   - (A) **Chosen on 2026-12-04.** Refusal at resolution: a schema 2 rule marked `independent: true`
      makes `resolve` skip candidates that share a vendor with any author
      the orchestrator passes, `HOLD` when none remains, and refuse to
      resolve without authors. Changes: `resolve` gains `authors`; the
@@ -776,8 +866,9 @@ its date and the owner's own words, only from the owner's own message.
    - Recommendation: (A). The author of a critique is known only at
      dispatch; a static pairing would miss the undeclared escalation case
      of section 2.
+   - **Answer:** option (A), "Q1: A", answered on 2026-12-04 at 17:46 BRT, approved by Rafael via the Coo decision card.
 2. **Where the vendor fact lives.**
-   - (A) A required `vendor` key in each adapter's `provides.json`, an
+   - (A) **Chosen on 2026-12-04.** A required `vendor` key in each adapter's `provides.json`, an
      opaque kebab-case token compared only by equality. Changes: five
      declaration files, `validate_provides` and its tests; Demerzel's
      reader ignores the key (section 3); a new adapter declares it like
@@ -792,8 +883,9 @@ its date and the owner's own words, only from the owner's own message.
      machine could declare it differently.
    - Recommendation: (A). It keeps one fact in one adapter file, the
      property ADR-0004 set, and a missing fact fails loudly.
+   - **Answer:** option (A), "Q2: A", answered on 2026-12-04 at 17:46 BRT, approved by Rafael via the Coo decision card.
 3. **Whether the plan second opinion is a routing rule or only a practice.**
-   - (A) A rule and the practice: a new independent rule
+   - (A) **Chosen on 2026-12-04.** A rule and the practice: a new independent rule
      `plan-second-opinion` resolves to the `wide-reading` profile, and
      `second-opinion` stays for large reads, which have no author. Changes:
      one more example rule and golden rows; a plan written on `claude-code`
@@ -806,11 +898,12 @@ its date and the owner's own words, only from the owner's own message.
      issue #64 names next to the Build.
    - Recommendation: (A). It checks the plan second opinion as issue #64
      asks, without forcing authors on reads.
+   - **Answer:** option (A), "Q3: A", answered on 2026-12-04 at 17:46 BRT, approved by Rafael via the Coo decision card.
 4. **Whether the example's critique rule gains a fallback for authors its
    only candidate cannot serve.** Today it routes only to `agy-claude`, so
    with the refusal of question 1 (A) the critique of a `claude-code` Build
    (the `frontend` rule) or of an `agy-claude` author resolves to `HOLD`.
-   - (A) Add `agy` as a second candidate of the `critique` profile and make
+   - (A) **Chosen on 2026-12-04.** Add `agy` as a second candidate of the `critique` profile and make
      the rule's `when` cover any Build. Changes: every author set of one
      vendor gets a critic; the golden table of section 5 holds; this adds a
      route the 2026-11-24 owner routing did not name, recorded as a dated
@@ -825,6 +918,7 @@ its date and the owner's own words, only from the owner's own message.
    - Recommendation: (A). It lets the example route a critique for every
      Build rule it defines, while keeping `agy-claude` first for Codex
      Builds as the owner chose.
+   - **Answer:** option (A), "Q4: A", answered on 2026-12-04 at 17:46 BRT, approved by Rafael via the Coo decision card.
 5. **What happens when no model from a different vendor is available.**
    This happens in two distinct ways. A resolver `HOLD`: the rule declares
    no viable candidate from a vendor other than the authors', so `resolve`
@@ -839,7 +933,7 @@ its date and the owner's own words, only from the owner's own message.
    and does not change a route on its own; it takes either case to Rafael,
    with the resolver's reasons or the dispatch error. The options differ
    in what Rafael may choose.
-   - (A) Rafael may approve, for one contract, a model critique from an
+   - (A) **Chosen on 2026-12-04.** Rafael may approve, for one contract, a model critique from an
      author's vendor, recorded in that contract's section 18 with the
      reason; the card states this owner-approved exception, and the
      Completion report records it as a limitation. Other choices stay
@@ -857,6 +951,7 @@ its date and the owner's own words, only from the owner's own message.
    - Recommendation: (A). It keeps the exception with Rafael, case by case,
      and on the record, while Article VIII asks for independence "when that
      increases confidence", a judgment the owner makes.
+   - **Answer:** option (A), "Q5: A", answered on 2026-12-04 at 17:46 BRT, approved by Rafael via the Coo decision card.
 6. **When the living pages are updated.** `AGENTS.md` says: "When you
    change the Constitution, the thesis, a skill, an adapter, a template or
    an ADR, update the affected page"; their source is in
@@ -866,7 +961,7 @@ its date and the owner's own words, only from the owner's own message.
    [delivery flow section 7](../delivery-flow.md#7-contract-done) requires
    before the PR and merge stages; the page update is post-merge upkeep
    tracked outside the contract and never holds it open.
-   - (A) Tracked upkeep right after merge: after the Build PR merges, and
+   - (A) **Chosen on 2026-12-04.** Tracked upkeep right after merge: after the Build PR merges, and
      with Prod's approval per lab planning, the orchestrator (Tecbot) opens
      a tracking issue in `faelplg/design-systems`, added to `lab.fael.tech`,
      and updates the map, glossary and use case pages through a PR there
@@ -885,3 +980,4 @@ its date and the owner's own words, only from the owner's own message.
    - Recommendation: (A). It meets `AGENTS.md` as closely as the
      cross-repository boundary allows, keeps the contract's `DONE` where
      delivery flow puts it, and describes only merged text.
+   - **Answer:** option (A), "Q6: A", answered on 2026-12-04 at 17:46 BRT, approved by Rafael via the Coo decision card.
