@@ -1304,7 +1304,7 @@ orchestrator; functional checkboxes reflect the recorded Build evidence.
 ### TC-0009.1 round 3: F1 fix (2026-12-05)
 
 TC-0009.1 round 3: radiant-dev, standard, full runtime model ID unavailable,
-Build in progress, no metric defined, harness codex, dispatch own-session.
+DONE, no metric defined, harness codex, dispatch own-session.
 
 Entry: `137ad8722f40c26fa8875094baacb1bde6c0108d`, clean worktree. The owner
 requested this fix round after the independent critique's F1: single-pass
@@ -1342,6 +1342,40 @@ Procedure: radiant-cycle v0.1.6, Execute a delivery mode, and
 conventional-commits. Runtime model ID and usage counters remain unavailable
 from this session interface, as recorded for the earlier rounds. All Build
 author harnesses remain `codex`. Mutation and final check evidence follow.
+
+Round 3 implementation commit: `79a801c3685b0c72148a25a77f63d30c218a47db`.
+The focused regression passed afterward (exit 0, `green-focused.log`).
+After that green commit, mutation removed only
+`authors = () if authors is None else tuple(authors)` from the resolver.
+The same focused command above exited 1 with both named subcases failing
+again (`mutation.log`, exact edit in `mutation.patch`).
+`git checkout -- validators/routing_resolution.py` exited 0, restored bytes
+matched the committed implementation, and
+`LC_ALL=C PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v`
+exited 0: 273 tests, OK with one skip (`restored-full.log`). Every step was
+gated on its exit code. Runner: `python3 /tmp/tc0009-round3-mutation.py`.
+
+All requested local checks used `LC_ALL=C` and exited 0:
+
+| Command | Result | Round 3 log |
+| --- | --- | --- |
+| `python3 validators/check_repository.py` | Exit 0; 84 documents, 717 local links | `final-check-1.log` |
+| `python3 validators/check_contract.py docs/plans/TC-0009-cross-vendor-verification.md` | Exit 0 | `final-check-2.log` |
+| `python3 validators/check_dispatch.py units docs/plans/TC-0009-cross-vendor-verification.md` | Exit 0 | `final-check-3.log` |
+| `python3 validators/check_dispatch.py routing docs/routing.example.json` | Exit 0 | `final-check-4.log` |
+| `python3 -m unittest discover -s tests -v` | Exit 0; 273 tests, OK with one skip | `final-check-5.log` |
+| `git diff --check origin/main...HEAD` | Exit 0 | `final-check-6.log` |
+| `git diff --check` | Exit 0 | `final-check-7.log` |
+| `git diff --cached --check` | Exit 0 | `final-check-8.log` |
+
+Round 3 return: F1's implementation and local regression/mutation verification
+are complete. Only `validators/routing_resolution.py`,
+`tests/test_routing_resolution.py` and this contract changed, all within
+section 4. W1 remains outside the permitted paragraph scope. No new file,
+dependency, network, push, PR, other checkout or delegated agent was used.
+There is no active HOLD. TC-0009.2 re-review and contract acceptance remain
+with the orchestrator; this fix round writes no independent-critique verdict.
+No additional Learn Back proposal was introduced by this bounded fix.
 
 # 17. Completion rule
 
