@@ -4,7 +4,7 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `radiant v1.0 milestone, issue #64`\
-**Status:** `activated` - authorized by the owner on 2026-12-05 at 00:00 America/Sao_Paulo; TC-0009.1 Build in progress\
+**Status:** `activated` - authorized by the owner on 2026-12-05 at 00:00 America/Sao_Paulo; TC-0009.1 Build complete, awaiting independent critique and acceptance\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change adds a required fact to every adapter's `provides.json`, a format that consumers pin and read; adds a policy key to routing schema 2 and its folded output; changes what the reference resolver returns for the rules it marks; and changes routes of the validated example and the Verifier text of the delegation skill. All work is offline and reversible by revert, and the schema 1 protocol, the renderer and the capability maps stay as they are\
 **Capability:** `default`\
@@ -710,18 +710,18 @@ Record it as an observation or a Learn Back candidate.
 
 # 7. Functional requirements
 
-- [ ] Each adapter's `provides.json` declares `vendor`; `validate_provides` refuses a missing key, a non-string, an empty value and a value outside the kebab-case pattern, naming the key.
-- [ ] `agy` and `agy-claude` share `cli` but differ in `vendor`; `agy-claude` and `claude-code` differ in `cli` but share `vendor`.
-- [ ] Schema 2 accepts `independent: true` on a rule and refuses any other value, naming the rule; schema 1 still refuses the key as unknown.
-- [ ] `fold` carries `independent` into the folded rule and `check_dispatch.py routing` prints it.
-- [ ] `resolve` on an independent rule skips each candidate sharing a vendor with any author, with its reason, and returns `HOLD` when none remains.
-- [ ] `resolve` on an independent rule raises `ValueError` without authors, and for an author that is not a discovered adapter.
-- [ ] `resolve` on a rule without `independent`, and on the default (`rule_id` `None`) with authors whose vendor matches the default candidate's, returns the same selection with or without authors.
-- [ ] The example marks exactly `independent-critique` and `plan-second-opinion` as independent, and resolves as the table of section 5.
-- [ ] In the example, `independent-critique` has the model-written `when` of section 5, `plan-second-opinion` has the `when`, `capability`, `independent` and `resolve` of section 5, `second-opinion` has the narrowed `when` of section 5, and `plans-and-contracts` keeps its `when` and profile.
-- [ ] For every independent rule of the example, every floor and every nonempty set of discovered adapters as authors, passed in every order, the selection's vendor differs from every author's, or the result is `HOLD`.
-- [ ] The practice card passes the card checks, is indexed, states the summary sentence, the exception sentence and the exception-path sentence of section 5, and names no model ID, vendor value, adapter name or CLI read from the adapters.
-- [ ] No Core file names a vendor value read from the adapters, and `resolve` treats two vendor tokens as the same vendor only when they are equal, with no case folding, whitespace normalization or prefix match.
+- [x] Each adapter's `provides.json` declares `vendor`; `validate_provides` refuses a missing key, a non-string, an empty value and a value outside the kebab-case pattern, naming the key.
+- [x] `agy` and `agy-claude` share `cli` but differ in `vendor`; `agy-claude` and `claude-code` differ in `cli` but share `vendor`.
+- [x] Schema 2 accepts `independent: true` on a rule and refuses any other value, naming the rule; schema 1 still refuses the key as unknown.
+- [x] `fold` carries `independent` into the folded rule and `check_dispatch.py routing` prints it.
+- [x] `resolve` on an independent rule skips each candidate sharing a vendor with any author, with its reason, and returns `HOLD` when none remains.
+- [x] `resolve` on an independent rule raises `ValueError` without authors, and for an author that is not a discovered adapter.
+- [x] `resolve` on a rule without `independent`, and on the default (`rule_id` `None`) with authors whose vendor matches the default candidate's, returns the same selection with or without authors.
+- [x] The example marks exactly `independent-critique` and `plan-second-opinion` as independent, and resolves as the table of section 5.
+- [x] In the example, `independent-critique` has the model-written `when` of section 5, `plan-second-opinion` has the `when`, `capability`, `independent` and `resolve` of section 5, `second-opinion` has the narrowed `when` of section 5, and `plans-and-contracts` keeps its `when` and profile.
+- [x] For every independent rule of the example, every floor and every nonempty set of discovered adapters as authors, passed in every order, the selection's vendor differs from every author's, or the result is `HOLD`.
+- [x] The practice card passes the card checks, is indexed, states the summary sentence, the exception sentence and the exception-path sentence of section 5, and names no model ID, vendor value, adapter name or CLI read from the adapters.
+- [x] No Core file names a vendor value read from the adapters, and `resolve` treats two vendor tokens as the same vendor only when they are equal, with no case folding, whitespace normalization or prefix match.
 
 # 8. Engineering Check
 
@@ -1014,7 +1014,7 @@ and relies on this supplied confirmation:
 TC-0009.1 round 1: radiant-dev, standard, full runtime model ID unavailable,
 HOLD, no metric defined, harness codex, dispatch own-session.
 TC-0009.1 round 2: radiant-dev, standard, full runtime model ID unavailable,
-Build in progress, no metric defined, harness codex, dispatch own-session.
+DONE, no metric defined, harness codex, dispatch own-session.
 
 The source prerequisite of round 1 was resolved by the confirmation above;
 its active HOLD write-up was discarded at the owner's request. No functional
@@ -1063,6 +1063,243 @@ Focused green logs: `green-dispatch.log` (49 tests), `green-facts.log` (11),
 checks before implementation were 250 tests with one skip and a passing
 repository, contract, units and routing check. Mutation proofs follow the
 implementation commit, as section 11 requires.
+
+### Mutation evidence
+
+Implementation commit: `ee808b8`; fixture and default preservation follow-up
+in `bce0293`. Each mutation was applied alone after its green commit. Every targeted command below exited 1, then
+`git checkout -- <mutated-path>` exited 0, then
+`LC_ALL=C PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -v`
+exited 0 (272 tests, OK with one skip). No mutation survived and no syntax
+or import error was accepted as a proof. Exit codes gated every step.
+
+Runners: `/tmp/tc0009-mutations.py --start 1 --end 53` and
+`/tmp/tc0009-mutations-final.py --start 54 --end 56`, executed with Python 3,
+with no network. Logs, `mutations.jsonl`, and exact `.patch` files are in the
+evidence directory above. For a row's file and each test named in its log,
+the targeted command was:
+
+```text
+LC_ALL=C PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s tests -p <file> -v -k <test>
+```
+
+Log prefix is `mutation-NN-<mutation>`; each tested method has
+`-<test>.log`, the exact edit has `.patch`, and the restored full suite has
+`-restored-full.log`. The index mutation additionally ran
+`LC_ALL=C python3 validators/check_repository.py`, exit 1, in
+`mutation-05-card-index-repository-check.log`. The mutation table is the
+mapping from every new or changed test to its proof, including fixture and
+preservation coverage. Schema 1's unchanged golden tests also ran in every
+restored suite.
+
+| NN | Mutation (one at a time) | Target test file and test filters, all exit 1 |
+| --- | --- | --- |
+| 01 | `card-vendor` in `engineering/practices/cross-vendor-verification.md` | `test_practice_cards.py`: `test_cross_vendor_card` |
+| 02 | `card-adapter` in `engineering/practices/cross-vendor-verification.md` | `test_practice_cards.py`: `test_cross_vendor_card` |
+| 03 | `card-model` in `engineering/practices/cross-vendor-verification.md` | `test_practice_cards.py`: `test_cross_vendor_card` |
+| 04 | `card-cli` in `engineering/practices/cross-vendor-verification.md` | `test_practice_cards.py`: `test_cross_vendor_card` |
+| 05 | `card-index` in `engineering/practices/README.md` | `test_practice_cards.py`: `test_cross_vendor_card` |
+| 06 | `card-build` in `engineering/practices/cross-vendor-verification.md` | `test_practice_cards.py`: `test_cross_vendor_card` |
+| 07 | `card-plan` in `engineering/practices/cross-vendor-verification.md` | `test_practice_cards.py`: `test_cross_vendor_card` |
+| 08 | `card-contract` in `engineering/practices/cross-vendor-verification.md` | `test_practice_cards.py`: `test_cross_vendor_card` |
+| 09 | `card-all-authors` in `engineering/practices/cross-vendor-verification.md` | `test_practice_cards.py`: `test_cross_vendor_card` |
+| 10 | `card-changed` in `engineering/practices/cross-vendor-verification.md` | `test_practice_cards.py`: `test_cross_vendor_card` |
+| 11 | `card-exception-approval` in `engineering/practices/cross-vendor-verification.md` | `test_practice_cards.py`: `test_cross_vendor_card` |
+| 12 | `card-exception-before` in `engineering/practices/cross-vendor-verification.md` | `test_practice_cards.py`: `test_cross_vendor_card` |
+| 13 | `card-exception-outside` in `engineering/practices/cross-vendor-verification.md` | `test_practice_cards.py`: `test_cross_vendor_card` |
+| 14 | `card-exception-marker` in `engineering/practices/cross-vendor-verification.md` | `test_practice_cards.py`: `test_cross_vendor_card` |
+| 15 | `card-exception-contract` in `engineering/practices/cross-vendor-verification.md` | `test_practice_cards.py`: `test_cross_vendor_card` |
+| 16 | `card-exception-record` in `engineering/practices/cross-vendor-verification.md` | `test_practice_cards.py`: `test_cross_vendor_card` |
+| 17 | `vendor-required` in `validators/dispatch_formats.py` | `test_dispatch_formats.py`: `test_vendor_is_required`, `test_missing_and_unknown_keys_fail`, `test_missing_keys_report_only_the_missing_key` |
+| 18 | `vendor-non-string` in `validators/dispatch_formats.py` | `test_dispatch_formats.py`: `test_vendor_rejects_non_string_empty_and_non_kebab` |
+| 19 | `vendor-empty` in `validators/dispatch_formats.py` | `test_dispatch_formats.py`: `test_vendor_rejects_non_string_empty_and_non_kebab` |
+| 20 | `vendor-pattern` in `validators/dispatch_formats.py` | `test_dispatch_formats.py`: `test_vendor_rejects_non_string_empty_and_non_kebab` |
+| 21 | `vendor-opaque-acceptance` in `validators/dispatch_formats.py` | `test_dispatch_formats.py`: `test_vendor_accepts_opaque_kebab_tokens` |
+| 22 | `vendor-differ-relation` in `adapters/agy-claude/provides.json` | `test_adapter_facts.py`: `test_vendor_declarations_and_cli_relations` |
+| 23 | `vendor-shared-relation` in `adapters/agy-claude/provides.json` | `test_adapter_facts.py`: `test_vendor_declarations_and_cli_relations` |
+| 24 | `fixture-dispatch` in `tests/test_dispatch_formats.py` | `test_dispatch_formats.py`: `test_known_requirement_passes`, `test_missing_keys_report_only_the_missing_key` |
+| 25 | `fixture-facts` in `tests/test_adapter_facts.py` | `test_adapter_facts.py`: `test_unmodified_fixture_reads` |
+| 26 | `fixture-repository` in `tests/test_repository.py` | `test_repository.py`: `FixtureAdapterTests` |
+| 27 | `same-vendor-skip` in `validators/routing_resolution.py` | `test_routing_resolution.py`: `test_same_vendor_skip_names_harness_author_and_rule`, `test_mixed_authors_skip_every_candidate` |
+| 28 | `harness-instead-of-vendor` in `validators/routing_resolution.py` | `test_routing_resolution.py`: `test_same_vendor_skip_names_harness_author_and_rule` |
+| 29 | `first-author-only` in `validators/routing_resolution.py` | `test_routing_resolution.py`: `test_mixed_authors_skip_every_candidate` |
+| 30 | `empty-authors` in `validators/routing_resolution.py` | `test_routing_resolution.py`: `test_missing_authors_refuses_with_rule` |
+| 31 | `unknown-author` in `validators/routing_resolution.py` | `test_routing_resolution.py`: `test_unknown_author_refuses_with_rule_and_author` |
+| 32 | `skip-reason-rule` in `validators/routing_resolution.py` | `test_routing_resolution.py`: `test_same_vendor_skip_names_harness_author_and_rule` |
+| 33 | `missing-authors-rule` in `validators/routing_resolution.py` | `test_routing_resolution.py`: `test_missing_authors_refuses_with_rule` |
+| 34 | `unknown-author-rule` in `validators/routing_resolution.py` | `test_routing_resolution.py`: `test_unknown_author_refuses_with_rule_and_author` |
+| 35 | `ordinary-rule-filter` in `validators/routing_resolution.py` | `test_routing_resolution.py`: `test_non_independent_ignores_authors`, `test_non_independent_example_rules_preserved_with_authors` |
+| 36 | `default-filter` in `validators/routing_resolution.py` | `test_routing_resolution.py`: `test_default_ignores_same_vendor_and_unknown_authors` |
+| 37 | `independent-truthy` in `validators/dispatch_formats.py` | `test_dispatch_formats.py`: `test_independent_other_values_are_refused` |
+| 38 | `independent-key-refused` in `validators/dispatch_formats.py` | `test_dispatch_formats.py`: `test_independent_true_is_accepted` |
+| 39 | `fold-omission` in `validators/routing_resolution.py` | `test_routing_resolution.py`: `test_fold_carries_independent` |
+| 40 | `schema1-accepts-independent` in `validators/dispatch_formats.py` | `test_dispatch_formats.py`: `test_schema1_refuses_independent_as_unknown` |
+| 41 | `example-unmark-critique` in `docs/routing.example.json` | `test_routing_resolution.py`: `test_every_author_subset_in_every_order`, `test_independent_golden_rows` |
+| 42 | `example-reorder-critique` in `docs/routing.example.json` | `test_routing_resolution.py`: `test_schema2_golden_table`, `test_schema2_command_golden_table`, `test_independent_golden_rows` |
+| 43 | `authors-after-second` in `validators/routing_resolution.py` | `test_routing_resolution.py`: `test_every_author_subset_in_every_order` |
+| 44 | `critique-text` in `docs/routing.example.json` | `test_routing_resolution.py`: `test_example_rule_texts_and_markers` |
+| 45 | `large-read-text` in `docs/routing.example.json` | `test_routing_resolution.py`: `test_example_rule_texts_and_markers` |
+| 46 | `plan-text` in `docs/routing.example.json` | `test_routing_resolution.py`: `test_example_rule_texts_and_markers` |
+| 47 | `writer-text` in `docs/routing.example.json` | `test_routing_resolution.py`: `test_example_rule_texts_and_markers`, `test_fold_matches_baseline_except_schema_and_why` |
+| 48 | `core-vendor-literal` in `validators/routing_resolution.py` | `test_adapter_facts.py`: `test_core_contains_no_declared_vendor_values` |
+| 49 | `equality-casefold` in `validators/routing_resolution.py` | `test_routing_resolution.py`: `test_vendor_equality_is_opaque` |
+| 50 | `equality-strip` in `validators/routing_resolution.py` | `test_routing_resolution.py`: `test_vendor_equality_is_opaque` |
+| 51 | `equality-prefix-candidate` in `validators/routing_resolution.py` | `test_routing_resolution.py`: `test_vendor_equality_is_opaque` |
+| 52 | `equality-prefix-author` in `validators/routing_resolution.py` | `test_routing_resolution.py`: `test_vendor_equality_is_opaque` |
+| 53 | `preserved-effort` in `docs/routing.example.json` | `test_routing_resolution.py`: `test_schema2_golden_table`, `test_schema2_command_golden_table`, `test_non_independent_example_rules_preserved_with_authors` |
+| 54 | `fixture-facts-derived` in `tests/test_adapter_facts.py` | `test_adapter_facts.py`: `test_unmodified_fixture_reads` |
+| 55 | `fixture-repository-derived` in `tests/test_repository.py` | `test_repository.py`: `FixtureAdapterTests` |
+| 56 | `default-singleton-filter` in `validators/routing_resolution.py` | `test_routing_resolution.py`: `test_default_ignores_same_vendor_and_unknown_authors` |
+
+Mutation meanings follow section 11 exactly: card rows remove the named
+summary or exception obligation, or insert a token read from adapter facts;
+index removes the catalog row. Vendor rows omit the required key, admit the
+named malformed value, refuse valid opaque values, or break one declared
+relation. Fixture rows remove the newly required key. Resolver rows disable
+the skip, compare harnesses instead, truncate authors, weaken refusals or
+remove rule IDs from diagnostics. Ordinary-rule and default rows wrongly
+activate the filter. The schema 1 row wrongly admits the new key. Example
+rows unmark or reorder critique and change the four required `when` texts.
+Equality rows normalize or use a prefix instead of equality. The Core row
+inserts a branch on a vendor value read from the adapters. The effort row
+changes `implementation` from `medium` to `high`.
+
+The final three rows repeat the fixture proofs after replacing invented
+vendor literals in disk-based fixtures with values read from adapter facts,
+and strengthen the default preservation case with exactly `authors=["codex"]`.
+These preservation refinements passed before mutation; no production behavior
+changed. `preservation-full.log` records the green 272-test run before their
+commit. The final default mutant filters only when authors are supplied, so
+the singleton case fails on a same-vendor HOLD against an ordinary selection.
+
+### Exact failing-before locations
+
+The following are test-source lines at the time of the red run, as captured
+in the traceback, not inferred from the final file. The full commands and
+failure descriptions are in the preceding failing-before table.
+
+| Log | Test | Failing source line |
+| --- | --- | --- |
+| `red-dispatch.log` | `test_vendor_accepts_opaque_kebab_tokens` | `test_dispatch_formats.py:84` |
+| `red-dispatch.log` | `test_vendor_is_required` | `test_dispatch_formats.py:73` |
+| `red-dispatch.log` | `test_vendor_rejects_non_string_empty_and_non_kebab` | `test_dispatch_formats.py:78` |
+| `red-dispatch.log` | `test_independent_other_values_are_refused` | `test_dispatch_formats.py:315` |
+| `red-dispatch.log` | `test_independent_true_is_accepted` | `test_dispatch_formats.py:309` |
+| `red-facts.log` | `test_core_contains_no_declared_vendor_values` | `test_adapter_facts.py:50` |
+| `red-facts.log` | `test_vendor_declarations_and_cli_relations` | `test_adapter_facts.py:43` |
+| `red-routing.log` | `test_independent_golden_rows` | `test_routing_resolution.py:265` |
+| `red-routing.log` | `test_non_independent_example_rules_preserved_with_authors` | `test_routing_resolution.py:322` |
+| `red-routing.log` | `test_default_ignores_same_vendor_and_unknown_authors` | `test_routing_resolution.py:229` |
+| `red-routing.log` | `test_fold_carries_independent` | `test_routing_resolution.py:193` |
+| `red-routing.log` | `test_mixed_authors_skip_every_candidate` | `test_routing_resolution.py:202` |
+| `red-routing.log` | `test_non_independent_ignores_authors` | `test_routing_resolution.py:222` |
+| `red-routing.log` | `test_same_vendor_skip_names_harness_author_and_rule` | `test_routing_resolution.py:196` |
+| `red-routing.log` | `test_unknown_author_refuses_with_rule_and_author` | `test_routing_resolution.py:215` |
+| `red-routing.log` | `test_vendor_equality_is_opaque` | `test_routing_resolution.py:238` |
+| `red-routing.log` | `test_schema2_command_golden_table` | `test_routing_resolution.py:90` |
+| `red-routing.log` | `test_schema2_golden_table` | `test_routing_resolution.py:76` |
+| `red-routing.log` | `test_every_author_subset_in_every_order` | `test_routing_resolution.py:283` |
+| `red-routing.log` | `test_example_rule_texts_and_markers` | `test_routing_resolution.py:297` |
+| `red-routing.log` | `test_missing_authors_refuses_with_rule` | `test_routing_resolution.py:209` |
+| `red-card.log` | `test_cross_vendor_card` | `test_practice_cards.py:66` |
+| `red-required-fixture-dispatch.log` | `test_efforts_refusals` | `test_dispatch_formats.py:95` |
+| `red-required-fixture-dispatch.log` | `test_known_requirement_passes` | `test_dispatch_formats.py:34` |
+| `red-required-fixture-dispatch.log` | `test_missing_keys_report_only_the_missing_key` | `test_dispatch_formats.py:56` |
+| `red-required-fixture-dispatch.log` | `test_missing_subagent_keys_report_only_the_missing_key` | `test_dispatch_formats.py:65` |
+| `red-required-fixture-dispatch.log` | `test_subagent_extension_accepts_simple_and_compound_suffixes` | `test_dispatch_formats.py:139` |
+| `red-required-fixture-dispatch.log` | `test_subagents_valid_shape_and_null` | `test_dispatch_formats.py:98` |
+| `red-required-fixture-facts.log` | `test_unmodified_fixture_reads` | `test_adapter_facts.py:35` |
+| `red-required-fixture-repository.log` | `test_fixture_passes_repository_routing_and_rendering` | `test_repository.py:231` |
+| `red-required-fixture-repository.log` | `test_fixture_schema2_routing_and_reference_resolution` | `test_repository.py:260` |
+| `red-required-fixture-repository.log` | `test_global_block_integration_supports_null_subagents` | `test_repository.py:312` |
+| `red-required-fixture-repository.log` | `test_global_block_is_neutral_and_names_every_adapter` | `test_integration.py:316` |
+| `red-required-fixture-repository.log` | `test_null_subagents_pass_repository_but_are_not_a_render_choice` | `test_repository.py:286` |
+
+### Build return
+
+**Status:** TC-0009.1 `DONE`; contract acceptance remains `VERIFY`, awaiting
+TC-0009.2 and the orchestrator's readback. No independent-critique verdict
+is written here. No active HOLD or owner exception remains.
+
+**Changed:** at implementation commit `ee808b8`,
+`validators/dispatch_formats.py:26` validates the required opaque vendor fact
+and schema 2's true-only key; `validators/routing_resolution.py:12` folds it
+and `:31` resolves with all authors. The five adapter declarations carry
+vendor facts. `docs/routing.example.json:1` marks exactly the critique and
+plan-second-opinion rules with the approved routes and texts.
+`engineering/practices/cross-vendor-verification.md:1` and its catalog row
+state the rule and single-contract exception; ADR-0008 records the six owner
+decisions. ADR-0004 has only its extension line; delivery flow and delegation
+have only the authorized wording/version edits. The five allowed test files
+cover the behavior and fixture migration. This contract records activation,
+supplied source confirmation, evidence and the Build return.
+
+**Verification evidence:** final commands and byte comparison results follow
+below. Every independent example rule was also resolved manually for each
+section 5 author row, including empty authors, saved in `manual-rows.log`.
+The exhaustive property test covers 31 nonempty subsets, 325 orders, two
+independent rules and three floors (1,950 resolutions). Both command output
+and in-memory folding pass the golden table. All other example routes keep
+their selection fields with and without authors.
+
+**Engineering notes:** standard library only; one required fact, one optional
+rule key, one optional resolver argument. Vendor values are adapter data,
+compared only by equality. Missing facts fail validation. Unknown/missing
+authors refuse independent resolution; an exhausted candidate list returns
+one diagnostic per candidate. Schema 1 is unchanged. No validator/test
+refactor or out-of-scope fix was needed.
+
+**Remaining limitations:** independent critique and final acceptance belong
+to TC-0009.2 and the orchestrator. Its clean-checkout before/after evidence is
+not claimed by the Build. Exact runtime model ID and usage counters are not
+exposed in this session; configured and effective model provenance remain
+distinct above. Vendor diversity is no correctness guarantee. Schema 1 and
+Demerzel's current resolver do not enforce the policy. The intentionally
+single-candidate plan-second-opinion profile can HOLD for its author's
+vendor. No availability or quota check occurs during resolution.
+
+**Learn Back candidate:** no new proposal beyond the already authorized
+post-merge consumer enforcement and living-page upkeep in section 5. Both
+remain with the orchestrator in their owning repositories, subject to the
+specified approval. No issue or external system was changed offline.
+
+**Boundary readback:** all 21 changed paths are allowed by section 4. The
+read-only paths, schema 1 fixture, renderer, capability maps, consumers and
+other checkouts are unchanged. All changed files were reopened against the
+contract and section 18; historical owner routing remains intact, followed by
+the dated update. Source confirmation was supplied, not independently
+browsed. No network, push, PR, merge or delegated agent was used.
+
+### Final local checks
+
+All commands used `LC_ALL=C`; all exited 0. Logs are in the evidence
+directory above, with the exact command/exit mapping in `final-checks.json`.
+
+| Command | Result | Log |
+| --- | --- | --- |
+| `python3 validators/check_repository.py` | Exit 0; 84 documents, 717 local links | `final-check-1.log` |
+| `python3 validators/check_contract.py docs/plans/TC-0009-cross-vendor-verification.md` | Exit 0 | `final-check-2.log` |
+| `python3 validators/check_dispatch.py units docs/plans/TC-0009-cross-vendor-verification.md` | Exit 0 | `final-check-3.log` |
+| `python3 validators/check_dispatch.py routing docs/routing.example.json` | Exit 0 | `final-check-4.log` |
+| `python3 -m unittest discover -s tests -v` | Exit 0; 272 tests, OK, one skip | `final-check-5.log` |
+| `git diff --check origin/main...HEAD` | Exit 0 | `final-check-6.log` |
+| `git diff --check` | Exit 0 | `final-check-7.log` |
+| `git diff --cached --check` | Exit 0 | `final-check-8.log` |
+
+Byte comparisons in `byte-comparisons.log`: `cmp` of entry/final schema 1
+stdout and the global bootstrap stdout, and `diff -r` of entry/final Codex
+and Claude Code subagent directories all exited 0, byte-identical. Their
+final outputs use `.final`, `codex-final/` and `claude-code-final/` in the
+evidence directory. `manual-rows.log` records 45 direct row/floor checks,
+all matching section 5.
+
+An AST comparison against the entry tests confirms that every new or changed
+test method has a mutation entry above. Fixture-only changes have their
+separate proofs. The boundary check against the entry commit lists exactly
+the 21 allowed paths in `boundary.log`; it also confirms no added en/em dash
+and no issue-closing keyword in this contract. No additional dependency or
+artifact was added to the repository. Acceptance checkboxes remain for the
+orchestrator; functional checkboxes reflect the recorded Build evidence.
 
 # 17. Completion rule
 
