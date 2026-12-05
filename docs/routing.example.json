@@ -25,15 +25,16 @@
         "when": "Planning and non-docs Task Contracts",
         "capability": "deep",
         "resolve": "judgment",
-        "why": "Owner routing (2026-11-24): Claude Code at high effort on its deep model; the second opinion is a separate unit, routed by second-opinion"
+        "why": "Owner routing (2026-11-24): Claude Code at high effort on its deep model; the second opinion is a separate unit, routed by plan-second-opinion"
       },
       {
         "id": "independent-critique",
-        "when": "Critique of a Codex Build",
+        "when": "Critique of any model-written Build or other model-written work product",
         "capability": "deep",
         "approval": "human",
         "resolve": "critique",
-        "why": "Owner routing (2026-11-24): Claude through agy, a vendor different from the Codex Build"
+        "why": "Cross-vendor verification: prefer agy-claude, then agy, excluding every contributing author vendor",
+        "independent": true
       },
       {
         "id": "docs-only",
@@ -50,10 +51,18 @@
       },
       {
         "id": "second-opinion",
-        "when": "Large reads and second opinions, including the second opinion on plans and Task Contracts",
+        "when": "Large reads and second opinions on work other than plans and Task Contracts",
         "capability": "deep",
         "resolve": "wide-reading",
         "why": "Owner routing (2026-11-24): agy on its deep model"
+      },
+      {
+        "id": "plan-second-opinion",
+        "when": "Second opinion on any model-written plan or Task Contract, docs-only ones included",
+        "capability": "deep",
+        "independent": true,
+        "resolve": "wide-reading",
+        "why": "A separate second-opinion unit excludes every contributing author vendor"
       }
     ],
     "default": "implementation"
@@ -87,6 +96,9 @@
     "critique": [
       {
         "harness": "agy-claude"
+      },
+      {
+        "harness": "agy"
       }
     ],
     "documentation": [

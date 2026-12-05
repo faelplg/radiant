@@ -25,8 +25,9 @@ check also reports incomplete adapter directories.
 | Source | Facts it owns |
 | --- | --- |
 | `adapters/<harness>/capabilities.json` | Exactly `deep`, `standard` and `light`, each mapped to a non-empty full model ID |
-| `adapters/<harness>/provides.json` | `provides`, `cli`, `efforts` and `subagents`, with no other keys |
+| `adapters/<harness>/provides.json` | `provides`, `cli`, `efforts`, `subagents` and `vendor`, with no other keys |
 | `provides` | Unique requirement terms from the [vocabulary](../skills/radiant-delegation/requirements.json) |
+| `vendor` | Required opaque token matching `^[a-z0-9]+(-[a-z0-9]+)*$`; the organization whose models the adapter maps, not the CLI publisher; compared only by equality |
 | `cli` | Non-empty command without whitespace; also the herdr launch kind |
 | `efforts` | Unique non-empty levels, ordered from lowest to highest; an empty list means no effort control |
 | `subagents` | `null`, or `{template, extension, read_access}` for rendering subagents |
@@ -50,35 +51,49 @@ effort lists are read there rather than copied into this guide.
 
 ## How they are applied
 
-1. The orchestrator chooses the rule whose `when` describes the unit. Without
-   a selected rule, the operator uses `default`. A requested unknown rule ID
+1. The orchestrator chooses the rule whose `when` describes the unit type.
+   A writing unit and its separate second-opinion unit use different rules.
+   Without a selected rule, the operator uses `default`. A requested unknown rule ID
    is an error, not a request for the default.
 2. The unit's capability, or its role default, sets the floor. Capabilities
    are ordered `deep`, `standard`, `light`; candidates cannot downgrade it.
 3. For schema 2, validation checks policy and resolution, then `fold` produces
    the `rules`/`use`/`default` shape described below. Schema 1 already has that
    shape.
-4. The operator walks candidates in order, skipping a harness without an
+4. For an `independent: true` rule, the orchestrator passes every model author
+   harness from the provenance of the work under critique, including escalation
+   rounds, as `authors` to
+   `resolve(view, rule_id, floor, requires, adapters, authors=())`. Missing
+   authors raise `ValueError` naming the rule; an unknown author raises `ValueError` naming the rule and author.
+   Human-only work has no model author: do not resolve an independent rule for
+   it; its review follows Article VIII by the owner or a human reviewer.
+5. The operator walks candidates in order, skipping a harness without an
    adapter, one whose `provides` does not cover the unit's `requires`, and
    one whose capability is below the floor. A candidate uses its own
-   capability when present, otherwise the floor.
-5. The first viable candidate wins. Its model is the adapter's
+   capability when present, otherwise the floor. An independent rule also
+   skips any candidate whose adapter's `vendor` equals any author's vendor,
+   naming the harness, matching author and rule in its reason. Non-independent
+   rules and the default ignore `authors`, including unknown authors.
+6. The first viable candidate wins. Its model is the adapter's
    `capabilities.json` value for the resolved capability. Without a viable
    candidate, resolution returns `HOLD` with one reason per candidate.
-6. An absent effort remains omitted. Schema 1 accepts any non-empty effort;
+7. An absent effort remains omitted. Schema 1 accepts any non-empty effort;
    resolution omits an unaccepted level with its reason. Schema 2 refuses an
    effort outside the adapter's list before resolution. A rule with
    `approval: human` requires explicit human approval before dispatch.
-7. The operator records the decision before launch and does not reread it
+8. The operator records the decision before launch and does not reread it
    afterwards. Backend support and launch mechanics remain the operator's.
 
 The [reference library](../validators/routing_resolution.py) implements
-`fold(data)` and `resolve(view, rule_id, floor, requires, adapters)` for tests.
-The resolver consumes a validated, folded view. It returns the selection's
-`harness`, `capability`, `model`, `effort` and `approval`; omitted optional
-values are `None`. An unaccepted schema 1 effort also has `omitted_reason`.
-There is no `resolve` command. The operator still chooses and enforces its
-launch and approval path.
+`fold(data)` and `resolve(view, rule_id, floor, requires, adapters, authors=())`
+for tests. The resolver consumes a validated, folded view. Independent rules
+use `authors` for vendor filtering and raise `ValueError` on missing or unknown
+authors as described in step 4; non-independent rules and `default` ignore
+`authors`. When a candidate is viable, `resolve` returns its `harness`,
+`capability`, `model`, `effort` and `approval` (with omitted optional values as
+`None`, plus `omitted_reason` for an unaccepted schema 1 effort); otherwise it
+returns `HOLD` with one reason per candidate. There is no `resolve` command.
+The operator still chooses and enforces its launch and approval path.
 
 ## Schema 1
 
@@ -112,8 +127,9 @@ may need different harnesses or efforts.
 | Root | Exactly `schema`, `policy`, `resolution`; `schema` is `2` |
 | `policy` | Exactly `rules` and `default` |
 | `policy.rules` | List of rules, possibly empty |
-| Rule | Required `id`, `when`, `resolve`; optional `capability`, `approval`, `why`; no other keys |
+| Rule | Required `id`, `when`, `resolve`; optional `capability`, `approval`, `why`, `independent`; no other keys |
 | `id`, `when`, `approval`, `why` | Same rules as schema 1 |
+| Rule `independent` | Optional; accepts only `true`; excludes every author vendor at resolution; never applies to `policy.default`, which names a profile |
 | Rule `capability` | Optional policy constraint, one of the three tiers; inherited by candidates without their own capability |
 | Rule `resolve`, `policy.default` | Name of an existing resolution profile |
 | `resolution` | Kebab-case profile names to non-empty candidate lists; every profile must be referenced by a rule or default |
@@ -129,17 +145,17 @@ For schema 2, `check_dispatch.py routing` prints a derived view:
 `{"schema": 2, "rules": [...], "default": [...]}`. This is the consumer's
 schema 1 shape with a schema 2 marker, not the parsed policy document.
 
-Each policy rule becomes `{id, when, use, approval?, why?}`. Its profile's
-candidates become `use`; candidates without a capability inherit the rule's
+Each policy rule becomes `{id, when, use, approval?, why?, independent?}`.
+Its profile's candidates become `use`; candidates without a capability inherit the rule's
 capability if it has one. Explicit candidate capabilities are preserved.
 `default` takes its profile's candidates without a rule-level constraint.
-The fold retains `when`, `why`, approval and candidate order, and does not
-mutate the input.
+The fold retains `when`, `why`, `approval`, `independent` and candidate order,
+and does not mutate the input.
 
 In the example, build and bug investigation resolve at the unit floor;
 front end sets a candidate capability; plans and critique set a policy
-capability. This preserves the previous routing at every floor. The
-[golden tests](../tests/test_routing_resolution.py) cover both files and both
+capability. Independent rules additionally filter author vendors at every floor.
+The [golden tests](../tests/test_routing_resolution.py) cover both files and both
 commands' parsed stdout. The [schema 1 baseline](../tests/fixtures/routing-schema1.json)
 is immutable historical test evidence, not a source for current model facts.
 
@@ -217,7 +233,11 @@ orchestrator dispatches agy directly through herdr.
 The existing readers remain compatible after a pin bump: `catalog.ts` reads
 unchanged string model maps and ignores extra declaration keys;
 `validators.ts` reads `rules`, `use`, `default` and optional approval from the
-folded output. The error phrase `harness without an adapter` is preserved.
+folded output. These readers ignore the new `vendor` and `independent` keys;
+Demerzel's `route.ts` does not enforce independence until its own follow-up
+adopts it. The reference resolver here enforces the rule, but a pin bump alone
+does not change consumer resolution. The error phrase
+`harness without an adapter` is preserved.
 An existing pin sees no change until explicitly updated.
 
 Backend flags in `modelArgs`, per-harness launch branches, backend support
@@ -238,7 +258,12 @@ The approved routing is expressed as harness, capability and effort:
 - **Front end:** `claude-code` at `deep`, `medium` effort.
 - **Plans and Task Contracts:** `claude-code` at `deep`, `high` effort;
   the second opinion is a separate unit using the `second-opinion` rule,
-  `agy` at `deep`, with no separate effort.
+  `agy` at `deep`, with no separate effort. (Superseded for plan and Task
+  Contract second opinions by the
+  [2026-12-04 update](#cross-vendor-verification-update-2026-12-04): use the
+  independent `plan-second-opinion` rule for any model-written plan or Task
+  Contract, while `second-opinion` covers large reads and second opinions on
+  other work.)
 - **Docs-only and small units:** `docs-only` selects `agy` at the unit floor;
   its `standard` capability serves docs, with no separate effort.
 - **Large multi-file refactors:** `large-refactor` selects `agy-orchestrator`
@@ -261,3 +286,22 @@ fixture retains its original critique route; the schema 2 example selects
 confirmed that a full agy model ID fixes its effort and resolved effort is
 `None`; see [TC-0007 section 18](plans/TC-0007-agy-adapter.md#18-owner-decisions).
 No agy rule has a fallback candidate.
+
+### Cross-vendor verification update (2026-12-04)
+
+The owner approved [TC-0009](plans/TC-0009-cross-vendor-verification.md)'s
+example changes: `independent-critique` covers any model-written Build or
+other model-written work product and is marked `independent: true`. Its
+`critique` profile prefers `agy-claude`, then `agy`, both at `deep`; every
+contributing author vendor is excluded. `approval: human` remains. The new
+independent `plan-second-opinion` rule uses `wide-reading` at `deep` for any
+model-written plan or Task Contract, docs-only ones included. `second-opinion`
+now covers large reads and second opinions on other work. Writing still uses
+`plans-and-contracts` or `docs-only`; the plan second opinion is a separate unit.
+
+These changes extend the dated routing above. A plan authored on `agy` holds
+because `wide-reading` offers only `agy`; no fallback is inferred. A resolver
+`HOLD` is distinct from a selected harness failing at dispatch. Take either
+to the owner and follow the [practice card](../engineering/practices/cross-vendor-verification.md)
+for its single-contract owner-approved exception. Never bypass the resolver
+or change a route on the orchestrator's own authority.

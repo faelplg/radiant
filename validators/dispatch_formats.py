@@ -23,9 +23,9 @@ def load_requirements(path):
 
 
 def validate_provides(data, requirements, adapter=None):
-    keys = {"provides", "cli", "efforts", "subagents"}
+    keys = {"provides", "cli", "efforts", "subagents", "vendor"}
     if not isinstance(data, dict):
-        return ["expected {provides, cli, efforts, subagents}"]
+        return ["expected {provides, cli, efforts, subagents, vendor}"]
     errors = [f"missing {key!r}" for key in sorted(keys - set(data))]
     errors += [f"unknown key {key!r}" for key in sorted(set(data) - keys)]
     if "provides" in data:
@@ -41,6 +41,10 @@ def validate_provides(data, requirements, adapter=None):
                 if term in seen:
                     errors.append(f"provides: repeated requirement {term!r}")
                 seen.add(term)
+    if "vendor" in data:
+        vendor = data["vendor"]
+        if not isinstance(vendor, str) or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", vendor):
+            errors.append("vendor must be a non-empty kebab-case token")
     if "cli" in data:
         cli = data["cli"]
         if not isinstance(cli, str) or not cli or any(char.isspace() for char in cli):
@@ -301,7 +305,7 @@ def validate_schema2_routing(data, adapters):
             continue
         rule_id = rule.get("id")
         where = f"rule {rule_id!r}"
-        errors += routing_keys(rule, {"id", "when", "resolve"}, {"capability", "approval", "why"}, where)
+        errors += routing_keys(rule, {"id", "when", "resolve"}, {"capability", "approval", "why", "independent"}, where)
         if "id" in rule:
             if not isinstance(rule_id, str) or not RULE_ID.fullmatch(rule_id):
                 errors.append(f"{where}: id is not kebab-case")
@@ -314,6 +318,8 @@ def validate_schema2_routing(data, adapters):
                 errors.append(f"{where}: {key} must be non-empty text")
         if "approval" in rule and rule["approval"] != "human":
             errors.append(f"{where}: approval only accepts 'human'")
+        if "independent" in rule and rule["independent"] is not True:
+            errors.append(f"{where}: independent only accepts true")
         if "capability" in rule and (not isinstance(rule["capability"], str)
                                      or rule["capability"] not in CAPABILITIES):
             errors.append(f"{where}: unknown capability {rule['capability']!r}")

@@ -6,7 +6,7 @@ description:
   Design, Dev, Verification or Maintenance, when assembling a delegation
   package or when evaluating the return of a delegated role.
 metadata:
-  version: "0.2.3"
+  version: "0.2.4"
 ---
 
 # Radiant delegation and roles
@@ -62,7 +62,9 @@ proposals; approval is human, mediated by the orchestrator.
 Plan, Contract and Build stages. The orchestrator proposes the Plan and
 contracts; the Build of an active contract is delegated in `standard`
 (`radiant-dev`), and mechanical tasks may use `light`. The contract is the
-package and its `Completion report` is the return.
+package and its `Completion report` is the return. The separate second
+opinion on a model-written plan or Task Contract follows the
+[cross-vendor verification card](../../engineering/practices/cross-vendor-verification.md).
 
 ### Verifier
 
@@ -72,8 +74,9 @@ consumer. Deterministic checks may run in `light`. It does not fix what it
 verifies: it returns findings with evidence. In a round after fixes, the
 package points to the previous round's return, and the verifier confirms each
 fix before looking for new findings. If the verifier's harness becomes
-unavailable, the human chooses another one, different from the one that did
-the Build. The judgment uses the [verdict format](../../docs/output-formats.md#verdict):
+unavailable, the human chooses another one from a vendor different from every
+author's, following the [cross-vendor verification card](../../engineering/practices/cross-vendor-verification.md)
+and its owner-approved exception. The judgment uses the [verdict format](../../docs/output-formats.md#verdict):
 `PASS`, `HOLD` or `FAIL` with reasons. Work needing fixes is `FAIL` until
 confirmed; warnings alone permit `PASS`. No gate requires a verdict.
 

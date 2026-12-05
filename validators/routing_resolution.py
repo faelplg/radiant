@@ -20,7 +20,7 @@ def fold(data):
             if "capability" not in candidate and "capability" in policy:
                 candidate["capability"] = policy["capability"]
         rule = {"id": policy["id"], "when": policy["when"], "use": candidates}
-        for key in ("approval", "why"):
+        for key in ("approval", "why", "independent"):
             if key in policy:
                 rule[key] = policy[key]
         rules.append(rule)
@@ -28,15 +28,18 @@ def fold(data):
             "default": deepcopy(data["resolution"][data["policy"]["default"]])}
 
 
-def resolve(view, rule_id, floor, requires, adapters):
+def resolve(view, rule_id, floor, requires, adapters, authors=()):
     """Return the first viable selection or HOLD with one reason per candidate.
 
     Missing effort and approval are None. A schema 1 effort the adapter does
     not accept is None with omitted_reason, mirroring the consumer's prepare.
+    Independent rules require known author adapters and skip vendors equal to
+    any author's. Non-independent rules and the default ignore authors.
     """
     if floor not in CAPABILITIES:
         raise ValueError(f"unknown capability floor {floor!r}")
     approval = None
+    independent = False
     if rule_id is None:
         candidates = view["default"]
     else:
@@ -45,6 +48,14 @@ def resolve(view, rule_id, floor, requires, adapters):
             raise ValueError(f"unknown rule {rule_id!r}")
         candidates = rule["use"]
         approval = rule.get("approval")
+        independent = rule.get("independent", False)
+    if independent:
+        authors = () if authors is None else tuple(authors)
+        if not authors:
+            raise ValueError(f"rule '{rule_id}' is independent and requires authors")
+        for author in authors:
+            if author not in adapters:
+                raise ValueError(f"rule '{rule_id}': author '{author}' has no adapter")
     reasons = []
     for candidate in candidates:
         harness = candidate["harness"]
@@ -56,6 +67,13 @@ def resolve(view, rule_id, floor, requires, adapters):
         if missing:
             reasons.append(f"{harness}: provides.json does not cover {', '.join(missing)}")
             continue
+        if independent:
+            matching_author = next((author for author in authors
+                                    if adapter["vendor"] == adapters[author]["vendor"]), None)
+            if matching_author is not None:
+                reasons.append(f"{harness}: same vendor as author {matching_author} "
+                               f"in independent rule {rule_id}")
+                continue
         capability = candidate.get("capability", floor)
         if capability not in CAPABILITIES or CAPABILITIES.index(capability) > CAPABILITIES.index(floor):
             reasons.append(f"{harness}: capability {capability} below floor {floor}")

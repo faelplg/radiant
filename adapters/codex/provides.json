@@ -12,5 +12,6 @@
     "template": "agent.template.toml",
     "extension": ".toml",
     "read_access": "sandbox_mode = \"read-only\"\n"
-  }
+  },
+  "vendor": "openai"
 }

@@ -12,5 +12,6 @@
     "template": "agent.template.md",
     "extension": ".md",
     "read_access": "tools: Read, Grep, Glob, WebFetch, WebSearch\n"
-  }
+  },
+  "vendor": "anthropic"
 }

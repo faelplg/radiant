@@ -59,10 +59,11 @@ when `Risk tier` >= 2 or `Independent critique: REQUIRED` (see
   justification (rule 3);
 - independence follows
   [Constitution Article VIII](../constitution/CONSTITUTION.md#article-viii---creation-and-critique-must-be-separated-when-that-increases-confidence)
-  and the contract's `Independent critique` field; a different-vendor critic is
-  a routing choice set by [routing rules](routing.md), not a Core mandate (a
-  practice for cross-vendor critique is tracked in
-  [issue #64](https://github.com/faelplg/radiant/issues/64)).
+  and the contract's `Independent critique` field; model critiques follow
+  the [cross-vendor verification card](../engineering/practices/cross-vendor-verification.md),
+  including its owner-approved exception. An `independent: true`
+  [routing rule](routing.md) excludes every contributing author vendor when
+  resolved with the authors from provenance.
 
 ## 6. Owner decisions
 

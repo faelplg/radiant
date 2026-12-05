@@ -1,6 +1,7 @@
 """Exercise adapter discovery and fact reading without a harness name table."""
 
 import json
+import re
 from pathlib import Path
 import sys
 import subprocess
@@ -27,8 +28,37 @@ class AdapterFactsTests(unittest.TestCase):
         (path / "capabilities.json").write_text(json.dumps(
             {tier: "fixture-" + tier for tier in ("deep", "standard", "light")}))
         (path / "provides.json").write_text(json.dumps(
-            {"provides": [], "cli": "fixture", "efforts": [], "subagents": None}))
+            {"provides": [], "cli": "fixture", "efforts": [], "subagents": None,
+             "vendor": json.loads((SOURCE / "adapters/codex/provides.json").read_text())["vendor"]}))
         return path
+
+    def test_unmodified_fixture_reads(self):
+        data = read_adapter(self.adapter(), set())
+        self.assertEqual(data["cli"], "fixture")
+        self.assertEqual(set(data["models"]), {"deep", "standard", "light"})
+
+    def test_vendor_declarations_and_cli_relations(self):
+        facts = {name: read_adapter(path, {"browser"})
+                 for name, path in discover_adapters(SOURCE).items()}
+        for data in facts.values():
+            self.assertRegex(data["vendor"], r"^[a-z0-9]+(-[a-z0-9]+)*$")
+        self.assertEqual(facts["agy"]["cli"], facts["agy-claude"]["cli"])
+        self.assertNotEqual(facts["agy"]["vendor"], facts["agy-claude"]["vendor"])
+        self.assertNotEqual(facts["agy-claude"]["cli"], facts["claude-code"]["cli"])
+        self.assertEqual(facts["agy-claude"]["vendor"], facts["claude-code"]["vendor"])
+
+    def test_core_contains_no_declared_vendor_values(self):
+        vendors = {read_adapter(path, {"browser"})["vendor"]
+                   for path in discover_adapters(SOURCE).values()}
+        self.assertTrue(vendors)
+        for directory in ("validators", "skills", "constitution", "engineering", "templates"):
+            for path in (SOURCE / directory).rglob("*"):
+                if not path.is_file() or "__pycache__" in path.parts:
+                    continue
+                text = path.read_text(encoding="utf-8")
+                for vendor in vendors:
+                    with self.subTest(path=path.relative_to(SOURCE), vendor=vendor):
+                        self.assertIsNone(re.search(r"\b" + re.escape(vendor) + r"\b", text, re.I))
 
     def test_discovery_requires_all_three_files(self):
         complete = self.adapter()
