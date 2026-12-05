@@ -10,11 +10,22 @@
 **Capability:** `default`\
 **Engineering Baseline:** `Radiant Engineering Baseline v0.1`\
 **Engineering Profile:** `none`\
-**Entry commit:** recorded at activation; the planning baseline is `33d3294b23d2f86b4b94f363a3065628498c373a`. Main has since moved to `ff08dff`, which merges ADR-0007 (the family boundary, issue #65), so this contract's ADR is ADR-0008; the entry commit recorded at activation includes that merge\
+**Entry commit:** recorded at activation; the planning baseline is `33d3294b23d2f86b4b94f363a3065628498c373a`. Main has since moved to `ff08dff1d8bdb764efb26d2591daf3e62c9a866e`, which merges ADR-0007 (the family boundary, issue #65), so this contract's ADR is ADR-0008; the entry commit recorded at activation includes that merge\
 **Tracking:** [issue #64](https://github.com/faelplg/radiant/issues/64) (milestone radiant v1.0, due 2026-12-11), which blocks [#54](https://github.com/faelplg/radiant/issues/54) (the v1.0.0 tag); related epic [#30](https://github.com/faelplg/radiant/issues/30), [ADR-0004](../adrs/ADR-0004-routing-policy-and-resolution.md) and [ADR-0005](../adrs/ADR-0005-adapters-sharing-a-harness-cli.md), which both leave vendor constraints to #64; consumer follow-up in faelplg/demerzel, out of scope (section 6)
 
-Routing: the Build runs as `radiant-dev` at `standard`, the build tier, on
-the Codex harness. The independent critique runs as `radiant-verifier` at
+Routing: the Build, unit TC-0009.1, runs as `radiant-dev` at `standard`,
+the build tier, in the orchestrator's own session under that session's
+permissions, not as a delegated subagent or a backend dispatch. This is
+risk tier 2 with `Network: DENIED`, and
+[Access and boundaries](../../skills/radiant-delegation/SKILL.md#access-and-boundaries)
+says such a Build runs "in an isolated environment offered by the harness"
+or stays "in the orchestrator's session under its permissions". No
+document in this repository defines a harness isolation that enforces a
+denied network for a `write` profile: the Codex adapter README says
+`write` profiles "inherit the session's sandbox". So the second applies.
+The intended harness is Codex, so the orchestrator's session for the
+Build is a Codex session. The provenance records the harness that
+actually ran, and the critique's `authors` follow it. The independent critique runs as `radiant-verifier` at
 `deep`, on a model from a vendor different from every vendor that wrote
 or changed the Build, as section 11 defines: the orchestrator resolves the
 `independent-critique` rule with every contributing Build harness in
@@ -38,7 +49,7 @@ owner's explicit authorization of the Build, and the real entry commit
 recorded above by the orchestrator. This plan, written on
 `claude-code:deep`, received two read-only critique rounds on the Codex
 harness, a vendor different from its author's, before the answers; their
-findings were addressed in commits `907d0fe` and `1fab65f`.
+findings were addressed in commits `907d0fe57292bdabe43fd8505260d1ce8ab7bdcf` and `1fab65f469f218eeb3a1cb3ce3278e5919c4556d`.
 
 ## 1. Objective
 
@@ -189,7 +200,7 @@ fixture `tests/fixtures/routing-schema1.json` still routes it to
 already cross-vendor for the authors they name, but nothing checks it, and
 no route covers the critique of a `claude-code` Build.
 
-Consumer reading, inspected read-only in faelplg/demerzel at `de1d2eb`:
+Consumer reading, inspected read-only in faelplg/demerzel at `de1d2ebb1981c08414f2e15e1be14e294fadda02`:
 `src/radiant/catalog.ts:46-48` reads only `provides` from `provides.json`,
 and `src/radiant/validators.ts:158-169` reads only `id`, `use` and
 `approval` from each folded rule. Both ignore extra keys, so a new
@@ -317,7 +328,7 @@ units:
   - id: TC-0009.1
     role: radiant-dev
     requires: []
-    objective: Add the vendor fact, the independent rule key and author-aware resolution, mark the example, and write the practice card, ADR-0008 and the documentation changes of section 5, test-first.
+    objective: Run in the orchestrator's own session under its permissions, never as a delegated subagent or backend dispatch, because no documented harness isolation enforces this contract's denied network. Add the vendor fact, the independent rule key and author-aware resolution, mark the example, and write the practice card, ADR-0008 and the documentation changes of section 5, test-first.
     writes: [engineering/practices/cross-vendor-verification.md, engineering/practices/README.md, adapters/codex/provides.json, adapters/claude-code/provides.json, adapters/agy/provides.json, adapters/agy-claude/provides.json, adapters/agy-orchestrator/provides.json, validators/dispatch_formats.py, validators/routing_resolution.py, docs/routing.example.json, docs/routing.md, docs/delivery-flow.md, docs/adrs/ADR-0008-vendor-independent-verification.md, docs/adrs/ADR-0004-routing-policy-and-resolution.md, skills/radiant-delegation/SKILL.md, tests/test_dispatch_formats.py, tests/test_routing_resolution.py, tests/test_adapter_facts.py, tests/test_repository.py, tests/test_practice_cards.py, docs/plans/TC-0009-cross-vendor-verification.md]
     depends_on: []
     done_when: The suite and the repository check pass, every test of new or changed behavior has its failing-before run and every new or changed test, preservation tests included, has its mutation proof recorded in section 16, as sections 11 and 12 define, and the diff stays inside section 4.
@@ -329,6 +340,11 @@ units:
     depends_on: [TC-0009.1]
     done_when: The verdict and findings are recorded in section 16 by the orchestrator, with role, capability, harness, full model ID and command in the provenance.
 ```
+
+TC-0009.1 is declared with the `radiant-dev` profile to state its role and
+capability. The orchestrator runs it in its own session under its
+permissions, as the routing paragraph explains, so no dispatch operator
+or backend receives it.
 
 TC-0009.2 uses the `radiant-verifier` profile at its default `deep`. It is
 listed only to declare its role and capability for the orchestrator, who
@@ -400,7 +416,9 @@ vendor like its `cli`, with no Core edit.
 - Schema 2 rule: optional `independent`, accepting only `true`, like
   `approval` accepts only `"human"`. Its meaning: the rule routes a critique
   or second opinion, so its candidates must come from a vendor different
-  from every author's. `policy.default` cannot be independent. Schema 1 is
+  from every author's. Only a rule in `policy.rules` may carry the key;
+  `policy.default` names a resolution profile, not a rule, so the default
+  path is always non-independent. Schema 1 is
   unchanged (standing decision below). This is answer 1 (A): the constraint
   is a refusal at resolution, not a static check.
 - `fold`: copies `independent` into the folded rule, as it copies
@@ -409,24 +427,33 @@ vendor like its `cli`, with no Core edit.
   `authors` names the adapters (harnesses) that wrote the work under
   critique, one or more, because a Build may span harnesses after an
   escalation. For a rule with `independent: true`:
-  - `authors` empty raises `ValueError` naming the rule, as an unknown rule
-    does today: the constraint cannot be checked, so resolution refuses
-    rather than guessing;
-  - an author that is not a discovered adapter raises `ValueError` naming it;
+  - `authors` empty raises `ValueError` with the message
+    `rule '<rule-id>' is independent and requires authors`, as an unknown
+    rule does today: the constraint cannot be checked, so resolution
+    refuses rather than guessing;
+  - an author that is not a discovered adapter raises `ValueError` with
+    the message `rule '<rule-id>': author '<author>' has no adapter`;
   - a candidate whose adapter's `vendor` equals any author's `vendor` is
-    skipped with the reason `<harness>: same vendor as author <author>`;
+    skipped with the reason
+    `<harness>: same vendor as author <author> in independent rule <rule-id>`,
+    so each skip names the harness, the author and the rule, as EB-07 of
+    section 8 requires;
   - with no viable candidate the result is `HOLD` with one reason per
     candidate, as today.
-  For a rule without `independent`, and for the default, `authors` is
-  accepted and ignored, so an operator may always pass it. The returned
+  For a rule without `independent`, and for the default (`rule_id`
+  `None`), `authors` is accepted and ignored, so an operator may always
+  pass it. The returned
   selection keeps its current keys.
 
 ### The routing example
 
 Under answers 3 (A) and 4 (A):
 
-- `independent-critique` gains `"independent": true`; its `when` becomes a
-  critique of any Build or other work product, and its `critique` profile
+- `independent-critique` gains `"independent": true`; its `when` becomes
+  "Critique of any model-written Build or other model-written work
+  product". Work written by a human alone is outside the rule, as for
+  plans below: it has no model author, and `resolve` raises on empty
+  `authors`. Its `critique` profile
   becomes `agy-claude`, then `agy`, both inheriting `deep`; `agy-claude`
   stays first, so a Codex Build keeps the owner's 2026-11-24 critic.
 - A new rule `plan-second-opinion`, with `when` "Second opinion on any
@@ -606,7 +633,7 @@ on its own. The path:
   unenforced, Demerzel follow-up, every new adapter declares a vendor) and
   out of scope. ADR-0004 gains `Extended by: ADR-0008`. ADR-0008 takes the
   next free number: ADR-0007 is the family boundary of issue #65, merged
-  on main at `ff08dff`, which the entry commit includes.
+  on main at `ff08dff1d8bdb764efb26d2591daf3e62c9a866e`, which the entry commit includes.
 - `docs/routing.md`'s dated paragraph, under answer 4 (A), records on
   2026-12-04 that `independent-critique` now covers the critique of any
   Build, with `agy` as the second candidate after `agy-claude`, and that
@@ -683,9 +710,9 @@ Record it as an observation or a Learn Back candidate.
 - [ ] `fold` carries `independent` into the folded rule and `check_dispatch.py routing` prints it.
 - [ ] `resolve` on an independent rule skips each candidate sharing a vendor with any author, with its reason, and returns `HOLD` when none remains.
 - [ ] `resolve` on an independent rule raises `ValueError` without authors, and for an author that is not a discovered adapter.
-- [ ] `resolve` on a rule without `independent`, or the default, returns the same selection with or without authors.
+- [ ] `resolve` on a rule without `independent`, and on the default (`rule_id` `None`) with authors whose vendor matches the default candidate's, returns the same selection with or without authors.
 - [ ] The example marks exactly `independent-critique` and `plan-second-opinion` as independent, and resolves as the table of section 5.
-- [ ] In the example, `plan-second-opinion` has the `when`, `capability`, `independent` and `resolve` of section 5, `second-opinion` has the narrowed `when` of section 5, and `plans-and-contracts` keeps its `when` and profile.
+- [ ] In the example, `independent-critique` has the model-written `when` of section 5, `plan-second-opinion` has the `when`, `capability`, `independent` and `resolve` of section 5, `second-opinion` has the narrowed `when` of section 5, and `plans-and-contracts` keeps its `when` and profile.
 - [ ] For every independent rule of the example, every floor and every nonempty set of discovered adapters as authors, passed in every order, the selection's vendor differs from every author's, or the result is `HOLD`.
 - [ ] The practice card passes the card checks, is indexed, states the summary sentence, the exception sentence and the exception-path sentence of section 5, and names no model ID, vendor value, adapter name or CLI read from the adapters.
 - [ ] No Core file names a vendor value read from the adapters.
@@ -781,11 +808,11 @@ Each acceptance criterion of section 12 maps to named tests. For each test:
 | 1 Card | card exists, passes `validate_card`, is indexed and names no model ID, vendor value, adapter name or CLI value read from the adapters; its summary sentence, compared after case folding and whitespace normalization, contains each obligation of section 5: "a build is verified", "a plan", "task contract", "second opinion" and "different from every vendor whose model wrote or changed it"; the card also contains the exception sentence and the exception-path sentence of section 5, each compared after whitespace normalization (`test_practice_cards.py`) | The card file does not exist | Insert one adapter's `vendor` value into the card; then, separately, an adapter name; one model ID read from a `capabilities.json`; and a `cli` value that is no adapter name (`claude-code`'s); delete the index row (the repository check must fail); delete "A Build is verified, and"; delete "a plan or"; delete "or Task Contract"; replace "every vendor whose model wrote or changed it" with "the author's vendor"; replace "wrote or changed" with "wrote"; replace "only when the owner approves it for one contract" with "when needed"; delete "before dispatch"; delete "outside routing resolution"; delete "carries `owner-exception:` naming that contract and the owner-decision entry that records the harness and the reason"; replace "naming that contract" with "naming a contract"; delete "that records the harness and the reason" |
 | 2 Vendor fact | missing, non-string, empty and non-kebab `vendor` refused with the key named (`test_dispatch_formats.py`); every adapter declares one; the two `cli`/`vendor` relations of section 7 (`test_adapter_facts.py`); fixture adapter passes with a vendor (`test_repository.py`) | The validator does not know the key; the declarations lack it | Drop `vendor` from the required keys; accept a non-string value; accept an empty value; drop the kebab-case pattern check (each fails its own refusal test); set `agy-claude`'s value equal to `agy`'s (the differ relation fails); set `agy-claude`'s value to a token no other adapter uses (the shared relation with `claude-code` fails) |
 | 2 Fixtures | `test_known_requirement_passes` with `self.valid` including `vendor` (`test_dispatch_formats.py`); a new test that the unmodified fixture adapter of `AdapterFactsTests.adapter()` reads with no error (`test_adapter_facts.py`); `FixtureAdapterTests` passes with `vendor` in its facts (`test_repository.py`) | Once the key is required, each fixture lacks it and its test fails | Delete `vendor` from `self.valid`; from the `adapter()` fixture; from the `FixtureAdapterTests` facts (each named test fails) |
-| 3 Resolution refusal | same-vendor skip with its reason; `HOLD` when all are skipped; mixed authors; missing authors and unknown author raise; non-independent rules ignore authors (`test_routing_resolution.py`) | `resolve` takes no `authors` argument | Remove the vendor skip; compare harness names instead of vendors (the `agy-claude` author against a `claude-code` candidate must fail); check only the first author; accept an empty `authors`; skip an unknown author instead of raising (the unknown-author test fails); apply the skip to non-independent rules |
+| 3 Resolution refusal | same-vendor skip with its exact reason of section 5, which names the harness, the author and the rule ID; `HOLD` when all are skipped; mixed authors; missing authors and unknown author raise with their exact messages of section 5, each naming the rule ID; non-independent rules ignore authors; the default, called as `resolve(view, None, floor, [], adapters, authors=[<adapter of the default candidate>])`, returns the same selection as without authors, though the author shares the candidate's vendor (`test_routing_resolution.py`) | `resolve` takes no `authors` argument | Remove the vendor skip; compare harness names instead of vendors (the `agy-claude` author against a `claude-code` candidate must fail); check only the first author; accept an empty `authors`; skip an unknown author instead of raising (the unknown-author test fails); drop the rule ID from the skip reason, then from each `ValueError` message (each message test fails); apply the skip to non-independent rules; apply the independent filter to the default path (the default test fails) |
 | 3 Rule key | `independent: true` accepted; `false`, `"true"`, `1` refused naming the rule; `fold` carries it (`test_dispatch_formats.py`, `test_routing_resolution.py`) | Schema 2 refuses the key as unknown | Accept any truthy value; drop `independent` from `fold` |
 | 3 Schema 1 (preservation) | a schema 1 rule with `independent` is refused as an unknown key (`test_dispatch_formats.py`) | May pass before: schema 1 already refuses it | Add `independent` to schema 1's `RULE_KEYS` |
 | 4 Example | the golden table of section 5 through `fold` and through the command; the property test over every independent rule, every floor and every nonempty subset of the discovered adapters as authors (31 sets for five adapters), each passed in every order; exactly the two marked rules (`test_routing_resolution.py`) | The example marks no rule and has no `plan-second-opinion` | Remove `independent` from `independent-critique`; put `agy` first in the `critique` profile; make `resolve` ignore authors after the second (`authors[:2]`) |
-| 4 Rule texts | in the example, `plan-second-opinion` has exactly the `when`, `capability: deep`, `independent: true` and `resolve: wide-reading` of section 5; `second-opinion` has exactly the narrowed `when` of section 5; `plans-and-contracts` keeps its baseline `when` and `resolve` (`test_routing_resolution.py`) | The example has no `plan-second-opinion` and `second-opinion` still names plans and Task Contracts | Restore the baseline `second-opinion` `when`; put "non-docs" back into the `plan-second-opinion` `when`; change `plans-and-contracts`' `when` |
+| 4 Rule texts | in the example, `independent-critique` has exactly the model-written `when` of section 5; `plan-second-opinion` has exactly the `when`, `capability: deep`, `independent: true` and `resolve: wide-reading` of section 5; `second-opinion` has exactly the narrowed `when` of section 5; `plans-and-contracts` keeps its baseline `when` and `resolve` (`test_routing_resolution.py`) | The example has no `plan-second-opinion`, `second-opinion` still names plans and Task Contracts, and `independent-critique` still says "Critique of a Codex Build" | Delete "model-written" from the `independent-critique` `when`; restore the baseline `second-opinion` `when`; put "non-docs" back into the `plan-second-opinion` `when`; change `plans-and-contracts`' `when` |
 | 5 Article XIV | every vendor value read from the adapters is absent, case-insensitive and word-bounded, from `validators/`, `skills/`, `constitution/`, `engineering/` and `templates/` (`test_adapter_facts.py`) | No adapter has a `vendor` to read | Add a branch on one vendor literal to `routing_resolution.py` |
 | 6 Unchanged rest (preservation) | every non-independent example rule resolves (harness, capability, model, effort, approval) as at the planning baseline, `second-opinion` included, since only its `when` changes; `test_fold_matches_baseline_except_schema_and_why` and the schema 1 golden table stay green unchanged. That test compares only the rules of the schema 1 fixture other than `independent-critique` (`build`, `bug-fix`, `frontend`, `plans-and-contracts`), dropping `why`; `second-opinion` and `plan-second-opinion` are not in the fixture, so the intentionally changed `second-opinion` `when` is outside it and is asserted by the "4 Rule texts" row instead | May pass before: it asserts what must not change | Change the `implementation` profile's effort; the golden table must fail. Change `plans-and-contracts`' `when`; `test_fold_matches_baseline_except_schema_and_why` must fail |
 
@@ -866,6 +893,10 @@ The task can only be declared `DONE` when:
 Stop and ask for a decision when:
 
 - the Build would need to depart from an answer recorded in section 18;
+- the Build would run as a delegated subagent or a backend dispatch instead
+  of in the orchestrator's own session, or would need network: no
+  documented harness isolation enforces this contract's denied network
+  (routing paragraph);
 - no model from a different vendor can run the critique TC-0009.2, because
   resolution holds or dispatch fails: the orchestrator takes it to Rafael
   under answer 5 (A), and dispatches a same-vendor critic only by the path
