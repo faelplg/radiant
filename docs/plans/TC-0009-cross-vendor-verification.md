@@ -754,7 +754,11 @@ Taken from `AGENTS.md` and the earlier contracts:
 - Python 3.9+, standard library only.
 - English, plain hyphen, no em or en dash, no horizontal dividers in new text.
 - Model IDs only in `adapters/*/capabilities.json` and in reports; tests read
-  models and vendors from the adapters, never repeat them.
+  models and vendors from the adapters and never copy a model ID, vendor
+  value or vendor name that an adapter declares. Invented tokens that no
+  adapter declares and that name no real vendor, such as `acme`, are
+  allowed in in-memory fixture adapters only, as the Article XIV row of
+  section 11 uses them.
 - No absolute personal path in any Markdown file.
 - Commits follow Conventional Commits with no agent co-author and no
   closing keyword; only the Build PR description finishes issue #64.
@@ -830,8 +834,11 @@ the readback, not by tests. For each test:
 The property test of criterion 4 enumerates authors from the discovered
 adapters, every nonempty subset in every order, so no author position is
 privileged and a new adapter joins it without a test edit. Tests read vendor
-values and model IDs from the adapters and assert relations, never literal
-vendor values.
+values and model IDs from the adapters and assert relations; they never
+copy a vendor value, vendor name or model ID that an adapter declares. The
+only literal tokens are the invented ones of the Article XIV row, which no
+adapter declares, name no real vendor and live in in-memory fixture
+adapters only (section 9).
 
 ## Readback
 
