@@ -2,5 +2,6 @@
   "provides": [],
   "cli": "agy",
   "efforts": [],
-  "subagents": null
+  "subagents": null,
+  "vendor": "google"
 }

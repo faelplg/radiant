@@ -6,6 +6,7 @@
 - Originating Radiant revision: `ee7f40d044e1910e3b90a249ced25695be96b4a1`
 - Implementation: [TC-0005](../plans/TC-0005-single-source-harness-facts.md), units .1 to .3
 - Extended by: [ADR-0005](ADR-0005-adapters-sharing-a-harness-cli.md), adapters sharing a harness CLI
+- Extended by: [ADR-0008](ADR-0008-vendor-independent-verification.md), vendor-independent verification
 - Partly supersedes: [ADR-0002](ADR-0002-backend-dispatch-demerzel.md), "Routing rules format"
 
 The owner chose all seven options recorded in TC-0005 section 18 and

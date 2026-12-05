@@ -21,7 +21,7 @@ class ProvidesTests(unittest.TestCase):
         self.adapter.mkdir()
         (self.adapter / "profile.txt").write_text("{{ACCESS}}")
         self.valid = {"provides": ["browser"], "cli": "fixture",
-                      "efforts": ["low", "high"], "subagents": None}
+                      "efforts": ["low", "high"], "subagents": None, "vendor": "acme"}
 
     def errors(self, data):
         return validate_provides(data, {"browser"}, self.adapter)
@@ -66,6 +66,22 @@ class ProvidesTests(unittest.TestCase):
                                  [f"subagents: missing {key!r}"])
         self.assertEqual(self.errors(dict(self.valid, subagents={})),
                          [f"subagents: missing {key!r}" for key in sorted(valid)])
+
+    def test_vendor_is_required(self):
+        data = dict(self.valid)
+        data.pop("vendor", None)
+        self.assertEqual(self.errors(data), ["missing 'vendor'"])
+
+    def test_vendor_rejects_non_string_empty_and_non_kebab(self):
+        for value in (None, [], 1, "", "Acme", "acme ", "acme_labs", "acme--labs", "-acme", "acme\n"):
+            with self.subTest(value=value):
+                self.assertEqual(self.errors(dict(self.valid, vendor=value)),
+                                 ["vendor must be a non-empty kebab-case token"])
+
+    def test_vendor_accepts_opaque_kebab_tokens(self):
+        for value in ("acme", "acme-labs", "7-labs"):
+            with self.subTest(value=value):
+                self.assertEqual(self.errors(dict(self.valid, vendor=value)), [])
 
     def test_cli_refusals(self):
         for value in (None, [], "", " ", "two words", "cli\n", "cli\targ"):
@@ -287,6 +303,24 @@ class RoutingSchema2Tests(unittest.TestCase):
         self.assertTrue(errors, data)
         for fragment in fragments:
             self.assertTrue(any(fragment in error for error in errors), (fragment, errors))
+
+    def test_independent_true_is_accepted(self):
+        self.data["policy"]["rules"][0]["independent"] = True
+        self.assertEqual(validate_routing(self.data, self.adapters), [])
+
+    def test_independent_other_values_are_refused(self):
+        for value in (False, "true", 1, None, [], {}):
+            with self.subTest(value=value):
+                self.data["policy"]["rules"][0]["independent"] = value
+                self.assertEqual(validate_routing(self.data, self.adapters),
+                                 ["rule 'build': independent only accepts true"])
+
+    def test_schema1_refuses_independent_as_unknown(self):
+        data = {"schema": 1, "rules": [{"id": "critic", "when": "Critique",
+            "independent": True, "use": [{"harness": "codex"}]}],
+            "default": [{"harness": "codex"}]}
+        self.assertEqual(validate_routing(data, self.adapters),
+                         ["rule 'critic': unknown key 'independent'"])
 
     def test_schema2_validates(self):
         self.assertEqual(validate_routing(self.data, self.adapters), [])

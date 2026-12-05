@@ -1,5 +1,7 @@
 """Check practice card structure and table readers without repository paths."""
 
+import json
+import re
 from pathlib import Path
 import sys
 import unittest
@@ -59,6 +61,32 @@ CONTRACT = """# 8. Engineering Check
 
 
 class PracticeCardTests(unittest.TestCase):
+    def test_cross_vendor_card(self):
+        path = SOURCE / "engineering/practices/cross-vendor-verification.md"
+        text = path.read_text(encoding="utf-8")
+        self.assertEqual(validate_card(text, path.stem, {"EB-02", "EB-03"}), [])
+        ids, errors = index_ids((path.parent / "README.md").read_text())
+        self.assertEqual(errors, [])
+        self.assertEqual(ids.count(path.stem), 1)
+        summary = " ".join(text.split("## Applies when")[0].casefold().split())
+        for obligation in ("a build is verified", "a plan", "task contract", "second opinion",
+                           "different from every vendor whose model wrote or changed it"):
+            self.assertIn(obligation, summary)
+        normalized = " ".join(text.split())
+        self.assertIn("A model critique from an author's vendor is allowed only when the owner "
+                      "approves it for one contract, recorded in that contract with the reason.", normalized)
+        self.assertIn("The owner names the harness, the contract and the reason before dispatch; "
+                      "the orchestrator dispatches that harness for that contract only, outside routing "
+                      "resolution, and its provenance line carries `owner-exception:` naming that "
+                      "contract and the owner-decision entry that records the harness and the reason.", normalized)
+        for adapter in (SOURCE / "adapters").iterdir():
+            if not (adapter / "provides.json").is_file():
+                continue
+            facts = json.loads((adapter / "provides.json").read_text())
+            models = json.loads((adapter / "capabilities.json").read_text())
+            for token in (adapter.name, facts["vendor"], facts["cli"], *models.values()):
+                self.assertIsNone(re.search(r"\b" + re.escape(token) + r"\b", text, re.I), token)
+
     def test_valid_card_passes(self):
         self.assertEqual(validate_card(VALID, "solid-srp", {"EB-05"}), [])
         self.assertEqual(validate_card(VALID.replace("# Single responsibility", "# X"), "solid-srp", {"EB-05"}), [])

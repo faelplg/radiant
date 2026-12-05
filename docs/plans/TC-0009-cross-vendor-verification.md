@@ -4,7 +4,7 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `radiant v1.0 milestone, issue #64`\
-**Status:** `activated` - authorized by the owner on 2026-12-05 at 00:00 America/Sao_Paulo; TC-0009.1 is on HOLD pending the source records required by sections 3 and 13\
+**Status:** `activated` - authorized by the owner on 2026-12-05 at 00:00 America/Sao_Paulo; TC-0009.1 Build in progress\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change adds a required fact to every adapter's `provides.json`, a format that consumers pin and read; adds a policy key to routing schema 2 and its folded output; changes what the reference resolver returns for the rules it marks; and changes routes of the validated example and the Verifier text of the delegation skill. All work is offline and reversible by revert, and the schema 1 protocol, the renderer and the capability maps stay as they are\
 **Capability:** `default`\
@@ -987,47 +987,82 @@ line with that harness. The critique's `authors` are the deduplicated
 `harness` values of all TC-0009.1 lines, in any order; a round without a
 line is not resolved, and the critique waits until it is recorded.
 
-### TC-0009.1 round 1: prerequisite HOLD (2026-12-05)
+### Source confirmation (2026-12-05)
 
-- State: `HOLD`, under section 13's source-confirmation condition. Section 3
-  requires source records confirmed by the orchestrator before the Build;
-  section 5 lists four candidates but supplies no confirmation record. No
-  confirmed external source was supplied with activation. The Build has
-  requested the confirmed records and has made no implementation or test
-  change. This is missing evidence, not a claim that the candidates are
-  invalid.
-- Next input: the orchestrator's confirmed citation record for at least one
-  external source, identifying which candidates were confirmed. Network
-  remains denied; the Build cannot perform that confirmation itself.
-- Scope: only this contract changed, recording activation, the entry commit
-  and this report. No independent-critique verdict was written. All functional
-  and acceptance checkboxes remain pending.
-- Procedure: `skills/radiant-cycle/SKILL.md` v0.1.6 at entry commit
-  `b0a905a943161d46f187a01614bc919d2cdac92d`, Execute a delivery mode.
-- Provenance: TC-0009.1 round 1: radiant-dev, standard, full model ID
-  unavailable from the session interface, HOLD, no metric defined, harness
-  codex, dispatch own-session. The session identifies the model as GPT-6;
-  an exact runtime ID and usage counters were not exposed. The orchestrator
-  must complete the exact ID from runtime evidence before critique routing.
-- Entry snapshots: saved outside the tree in temporary directory
-  `tc0009-entry-uirua294`: schema 1 routing stdout (`schema1.stdout`), global
-  bootstrap stdout (`global.stdout`), and rendered `codex/` and `claude-code/`
-  directories. All four entry commands exited 0 with `LC_ALL=C`, before the
-  first edit. Final byte comparisons are pending implementation.
-- Failing-before and mutation proofs: not started; no new or changed test
-  exists in this round. Implementation and its proof matrix await the
-  prerequisite above.
-- Local checks, all with `LC_ALL=C`, all exit 0:
-  `python3 validators/check_repository.py` (82 documents, 702 local links);
-  `python3 validators/check_contract.py docs/plans/TC-0009-cross-vendor-verification.md`;
-  `python3 validators/check_dispatch.py units docs/plans/TC-0009-cross-vendor-verification.md`;
-  `python3 validators/check_dispatch.py routing docs/routing.example.json`;
-  `python3 -m unittest discover -s tests -v` (250 tests, OK, one skip);
-  `git diff --check origin/main...HEAD`; `git diff --check`;
-  `git diff --cached --check`. Logs are `check-1.log` through `check-8.log`
-  in the entry snapshot directory above, in that order. There are no new
-  files to stage before the full suite. These are baseline checks and do
-  not demonstrate delivery of the pending functionality.
+Tecbot confirmed all four candidates on 2026-12-05 America/Sao_Paulo,
+relayed by the owner in this Build session. None was left out. This resolves
+the source prerequisite; no source HOLD remains. The Build has no network
+and relies on this supplied confirmation:
+
+1. Algirdas Avizienis, "The N-Version Approach to Fault-Tolerant Software",
+   IEEE TSE SE-11(12), 1491-1501, December 1985,
+   DOI `10.1109/TSE.1985.231893`; IEEE/ACM bibliographic record.
+2. John C. Knight and Nancy G. Leveson, "An Experimental Evaluation of the
+   Assumption of Independence in Multiversion Programming", IEEE TSE
+   SE-12(1), 96-109, January 1986, DOI `10.1109/TSE.1986.6312924`;
+   IEEE/ACM bibliographic record.
+3. Lianmin Zheng et al., "Judging LLM-as-a-Judge with MT-Bench and Chatbot
+   Arena", NeurIPS 2023 Datasets and Benchmarks Track, arXiv `2306.05685`,
+   DOI `10.48550/arXiv.2306.05685`; arXiv and NeurIPS records.
+4. Arjun Panickssery, Samuel R. Bowman and Shi Feng, "LLM Evaluators Recognize
+   and Favor Their Own Generations", NeurIPS 2024, arXiv `2404.13076`,
+   DOI `10.48550/arXiv.2404.13076`, proceedings DOI `10.52202/079017-2197`;
+   arXiv and NeurIPS 2024 records.
+
+### Build execution and failing-before evidence
+
+TC-0009.1 round 1: radiant-dev, standard, full runtime model ID unavailable,
+HOLD, no metric defined, harness codex, dispatch own-session.
+TC-0009.1 round 2: radiant-dev, standard, full runtime model ID unavailable,
+Build in progress, no metric defined, harness codex, dispatch own-session.
+
+The source prerequisite of round 1 was resolved by the confirmation above;
+its active HOLD write-up was discarded at the owner's request. No functional
+code was written in round 1. The session identifies the model as GPT-6 but
+exposes no exact runtime model ID or counters. The adapter's configured
+`standard` ID is `gpt-6.1-sol`; that is configuration evidence, not a claim
+about the effective runtime. All contributing Build harnesses so far: `codex`.
+No delegation or backend dispatch occurred.
+
+Procedure: `skills/radiant-cycle/SKILL.md` v0.1.6 at entry commit
+`b0a905a943161d46f187a01614bc919d2cdac92d`, Execute a delivery mode;
+`conventional-commits` for commit messages. Source records are supplied
+evidence; no network confirmation was performed by this Build.
+
+Evidence directory outside the tree: `/tmp/tc0009-entry-uirua294`. Before
+any edit, four commands with `LC_ALL=C` exited 0: schema 1 routing stdout
+saved in `schema1.stdout`, default bootstrap stdout in `global.stdout`,
+and `render_bootstrap.py --adapter <adapter> --agents-dir <new-dir>` for
+`codex` and `claude-code`, saved in the corresponding directories.
+
+Every test below was written before its implementation. Commands used
+`LC_ALL=C python3 -m unittest discover -s tests -p '<file>' -v`, saving the
+combined stdout/stderr in the named log. Each red command exited 1; the
+subsequent focused green commands exited 0. Fixture migration was a second
+red stage after making `vendor` required, before changing fixture facts.
+
+| Log | Failing assertion or exception | Tests covered |
+| --- | --- | --- |
+| `red-dispatch.log` | Expected `missing 'vendor'`, got no errors; expected vendor-shape diagnostic, got unknown key | `test_vendor_is_required`, `test_vendor_rejects_non_string_empty_and_non_kebab`, `test_vendor_accepts_opaque_kebab_tokens` |
+| `red-dispatch.log` | Schema 2 reports unknown `independent`, rather than accepting true or returning the value diagnostic | `test_independent_true_is_accepted`, `test_independent_other_values_are_refused` |
+| `red-dispatch.log` | Preservation: already passed before implementation | `test_schema1_refuses_independent_as_unknown` |
+| `red-facts.log` | `KeyError: 'vendor'` in declarations | `test_vendor_declarations_and_cli_relations`, `test_core_contains_no_declared_vendor_values` |
+| `red-required-fixture-dispatch.log` | `missing 'vendor'` prevents valid fixture acceptance | `test_known_requirement_passes`, `test_missing_keys_report_only_the_missing_key`; fixture-only changes also reach existing refusal tests |
+| `red-required-fixture-facts.log` | `ValueError: adapters/fixture-harness/provides.json: missing 'vendor'` | `test_unmodified_fixture_reads` initially passed as preservation, then failed once the key was required |
+| `red-required-fixture-repository.log` | `missing 'vendor'`; expected exit 0, got 1 | `FixtureAdapterTests` valid fixture; run used the additional `-k FixtureAdapterTests` |
+| `red-routing.log` | Missing `plan-second-opinion` in rule IDs | Both changed schema 2 golden-table tests |
+| `red-routing.log` | `KeyError: 'independent'` | `test_fold_carries_independent` |
+| `red-routing.log` | `ValueError not raised` | `test_missing_authors_refuses_with_rule` |
+| `red-routing.log` | Unexpected `authors` keyword | Same-vendor exact reason, mixed authors, unknown author, ordinary-rule and default preservation with authors, opaque equality, independent golden rows, non-independent example preservation with authors |
+| `red-routing.log` | Independent rule set is empty | `test_every_author_subset_in_every_order`, `test_example_rule_texts_and_markers` |
+| `red-card.log` | `FileNotFoundError` reading the new card | `test_cross_vendor_card` |
+
+Focused green logs: `green-dispatch.log` (49 tests), `green-facts.log` (11),
+`green-routing.log` (29), `green-card.log` (28). `green-full.log` records
+272 tests, OK with one skip, exit 0, after staging both new files. Baseline
+checks before implementation were 250 tests with one skip and a passing
+repository, contract, units and routing check. Mutation proofs follow the
+implementation commit, as section 11 requires.
 
 # 17. Completion rule
 
