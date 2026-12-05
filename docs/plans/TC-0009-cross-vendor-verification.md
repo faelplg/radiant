@@ -4,13 +4,13 @@
 **Template version:** `0.4`\
 **Project:** `radiant`\
 **Iteration:** `radiant v1.0 milestone, issue #64`\
-**Status:** `READY` - not activated: the owner answered all six questions of section 18 on 2026-12-04 at 17:46 BRT; the Build still needs this plan merged and the owner's explicit authorization\
+**Status:** `activated` - authorized by the owner on 2026-12-05 at 00:00 America/Sao_Paulo; TC-0009.1 is on HOLD pending the source records required by sections 3 and 13\
 **Owner:** `Fael (human); Build by an authorized agent`\
 **Risk tier:** `2` - the change adds a required fact to every adapter's `provides.json`, a format that consumers pin and read; adds a policy key to routing schema 2 and its folded output; changes what the reference resolver returns for the rules it marks; and changes routes of the validated example and the Verifier text of the delegation skill. All work is offline and reversible by revert, and the schema 1 protocol, the renderer and the capability maps stay as they are\
 **Capability:** `default`\
 **Engineering Baseline:** `Radiant Engineering Baseline v0.1`\
 **Engineering Profile:** `none`\
-**Entry commit:** recorded at activation; the planning baseline is `33d3294b23d2f86b4b94f363a3065628498c373a`. Main has since moved to `ff08dff1d8bdb764efb26d2591daf3e62c9a866e`, which merges ADR-0007 (the family boundary, issue #65), so this contract's ADR is ADR-0008; the entry commit recorded at activation includes that merge\
+**Entry commit:** `b0a905a943161d46f187a01614bc919d2cdac92d` - dedicated worktree and branch `feat/64-cross-vendor-verification`; includes the plan merge and ADR-0007\
 **Tracking:** [issue #64](https://github.com/faelplg/radiant/issues/64) (milestone radiant v1.0, due 2026-12-11), which blocks [#54](https://github.com/faelplg/radiant/issues/54) (the v1.0.0 tag); related epic [#30](https://github.com/faelplg/radiant/issues/30), [ADR-0004](../adrs/ADR-0004-routing-policy-and-resolution.md) and [ADR-0005](../adrs/ADR-0005-adapters-sharing-a-harness-cli.md), which both leave vendor constraints to #64; consumer follow-up in faelplg/demerzel, out of scope (section 6)
 
 Routing: the Build, unit TC-0009.1, runs as `radiant-dev` at `standard`,
@@ -49,12 +49,10 @@ and TC-0005 require. Vendor values appear only in the adapter
 declarations of section 5, which belong to the adapters (the edge), never in
 the Core.
 
-Activation: not activated. The owner's answers to all six questions of
-section 18 are recorded there, from 2026-12-04 at 17:46 BRT; each chose
-option (A), and this contract's body follows them. The answers do not
-authorize the Build. Activation still requires this plan merged, the
-owner's explicit authorization of the Build, and the real entry commit
-recorded above by the orchestrator. This plan, written on
+Activation: authorized by the owner on 2026-12-05 at 00:00
+America/Sao_Paulo, as relayed in the own-session Build instruction. The
+plan is merged and the real entry commit is recorded above. The section 18
+answers remain the record of the earlier planning decisions. This plan, written on
 `claude-code:deep`, received two read-only critique rounds on the Codex
 harness, a vendor different from its author's, before the answers; their
 findings were addressed in commits `907d0fe57292bdabe43fd8505260d1ce8ab7bdcf` and `1fab65f469f218eeb3a1cb3ce3278e5919c4556d`.
@@ -988,6 +986,48 @@ another harness, in the orchestrator's session or delegated, gets its own
 line with that harness. The critique's `authors` are the deduplicated
 `harness` values of all TC-0009.1 lines, in any order; a round without a
 line is not resolved, and the critique waits until it is recorded.
+
+### TC-0009.1 round 1: prerequisite HOLD (2026-12-05)
+
+- State: `HOLD`, under section 13's source-confirmation condition. Section 3
+  requires source records confirmed by the orchestrator before the Build;
+  section 5 lists four candidates but supplies no confirmation record. No
+  confirmed external source was supplied with activation. The Build has
+  requested the confirmed records and has made no implementation or test
+  change. This is missing evidence, not a claim that the candidates are
+  invalid.
+- Next input: the orchestrator's confirmed citation record for at least one
+  external source, identifying which candidates were confirmed. Network
+  remains denied; the Build cannot perform that confirmation itself.
+- Scope: only this contract changed, recording activation, the entry commit
+  and this report. No independent-critique verdict was written. All functional
+  and acceptance checkboxes remain pending.
+- Procedure: `skills/radiant-cycle/SKILL.md` v0.1.6 at entry commit
+  `b0a905a943161d46f187a01614bc919d2cdac92d`, Execute a delivery mode.
+- Provenance: TC-0009.1 round 1: radiant-dev, standard, full model ID
+  unavailable from the session interface, HOLD, no metric defined, harness
+  codex, dispatch own-session. The session identifies the model as GPT-6;
+  an exact runtime ID and usage counters were not exposed. The orchestrator
+  must complete the exact ID from runtime evidence before critique routing.
+- Entry snapshots: saved outside the tree in temporary directory
+  `tc0009-entry-uirua294`: schema 1 routing stdout (`schema1.stdout`), global
+  bootstrap stdout (`global.stdout`), and rendered `codex/` and `claude-code/`
+  directories. All four entry commands exited 0 with `LC_ALL=C`, before the
+  first edit. Final byte comparisons are pending implementation.
+- Failing-before and mutation proofs: not started; no new or changed test
+  exists in this round. Implementation and its proof matrix await the
+  prerequisite above.
+- Local checks, all with `LC_ALL=C`, all exit 0:
+  `python3 validators/check_repository.py` (82 documents, 702 local links);
+  `python3 validators/check_contract.py docs/plans/TC-0009-cross-vendor-verification.md`;
+  `python3 validators/check_dispatch.py units docs/plans/TC-0009-cross-vendor-verification.md`;
+  `python3 validators/check_dispatch.py routing docs/routing.example.json`;
+  `python3 -m unittest discover -s tests -v` (250 tests, OK, one skip);
+  `git diff --check origin/main...HEAD`; `git diff --check`;
+  `git diff --cached --check`. Logs are `check-1.log` through `check-8.log`
+  in the entry snapshot directory above, in that order. There are no new
+  files to stage before the full suite. These are baseline checks and do
+  not demonstrate delivery of the pending functionality.
 
 # 17. Completion rule
 
