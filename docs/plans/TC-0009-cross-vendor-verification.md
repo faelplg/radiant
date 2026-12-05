@@ -1408,6 +1408,23 @@ Verdict: `PASS`. F1 is resolved. W1 carries forward as non-blocking. The
 checkout remained at `02ec609`, clean. This recording leaves section 12's
 acceptance checkboxes unchanged.
 
+### Tecbot readback of the docs-only delta after PASS
+
+- **Who:** Tecbot readback
+- **Date:** 2026-12-05 America/Sao_Paulo
+- **Range read back:** `02ec6097f0044bffa73ee4d9958eaf67c5c4c5cf..1078b3ee5a8fe752f16e3ed53850271611d4bbab`
+- **Commands used:** `git diff 02ec609..HEAD --stat` and the full `git diff 02ec609..HEAD`
+- **Commits in the range:**
+  - `9e4db9f19ada7c6d9bee94e184c1bedd95add79f` `docs(contract): record tc-0009 independent critique results`
+  - `1078b3ee5a8fe752f16e3ed53850271611d4bbab` `docs(routing): document authors param and superseded plan rule`
+- **Files changed:** only `docs/plans/TC-0009-cross-vendor-verification.md` and `docs/routing.md`
+- **Stat:** `2 files changed, 46 insertions, 7 deletions`
+- **Scope check:** no path outside `docs/` changed; no code, tests, validators, or adapters changed.
+- **Commit notes:**
+  - `9e4db9f` adds the orchestrator record of TC-0009.2 rounds 1-3 (`agy-claude` quota with no verdict; `agy` `gemini-4-neon-high` FAIL on F1 at `137ad87`; same critic PASS at `02ec609`). It does not change behavior.
+  - `1078b3e` updates the reference-library `resolve()` signature and return-path wording to include `authors=()`, and marks the 2026-11-24 Plans and Task Contracts second-opinion bullet as superseded by the 2026-12-04 `plan-second-opinion` update.
+- **Verdict:** the delta is docs-only. The recorded PASS at `02ec609` is not invalidated by this delta. No code or tests changed after the PASS head.
+
 # 17. Completion rule
 
 > **Do not declare DONE because the code looks right. Declare DONE only when the observable criteria, the applicable engineering and the verification evidence converge.**
