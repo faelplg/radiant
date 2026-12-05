@@ -198,6 +198,19 @@ class IndependentResolutionTests(RoutingFixture):
         self.assertEqual(actual, {"status": "HOLD", "reasons": [
             "claude-code: same vendor as author agy-claude in independent rule critic"]})
 
+    def test_single_pass_authors_preserve_skip_and_empty_refusal(self):
+        view = self.independent_view(("agy-claude",))
+        with self.subTest(authors="nonempty generator"):
+            actual = resolve(view, "critic", "deep", [], self.adapters,
+                             authors=(author for author in ["claude-code"]))
+            self.assertEqual(actual, {"status": "HOLD", "reasons": [
+                "agy-claude: same vendor as author claude-code in independent rule critic"]})
+        with self.subTest(authors="empty generator"):
+            with self.assertRaises(ValueError) as caught:
+                resolve(view, "critic", "deep", [], self.adapters,
+                        authors=(author for author in []))
+            self.assertEqual(str(caught.exception), "rule 'critic' is independent and requires authors")
+
     def test_mixed_authors_skip_every_candidate(self):
         actual = resolve(self.independent_view(), "critic", "deep", [], self.adapters,
                          authors=["codex", "agy-claude", "agy-orchestrator"])

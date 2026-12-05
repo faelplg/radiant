@@ -50,6 +50,7 @@ def resolve(view, rule_id, floor, requires, adapters, authors=()):
         approval = rule.get("approval")
         independent = rule.get("independent", False)
     if independent:
+        authors = () if authors is None else tuple(authors)
         if not authors:
             raise ValueError(f"rule '{rule_id}' is independent and requires authors")
         for author in authors:

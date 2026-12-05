@@ -1301,6 +1301,48 @@ and no issue-closing keyword in this contract. No additional dependency or
 artifact was added to the repository. Acceptance checkboxes remain for the
 orchestrator; functional checkboxes reflect the recorded Build evidence.
 
+### TC-0009.1 round 3: F1 fix (2026-12-05)
+
+TC-0009.1 round 3: radiant-dev, standard, full runtime model ID unavailable,
+Build in progress, no metric defined, harness codex, dispatch own-session.
+
+Entry: `137ad8722f40c26fa8875094baacb1bde6c0108d`, clean worktree. The owner
+requested this fix round after the independent critique's F1: single-pass
+`authors` iterables were exhausted by adapter validation before vendor
+comparison, and empty generators bypassed the emptiness guard. This quotes
+the supplied finding as the reason for the fix; it records no critique
+verdict or independent acceptance. The earlier round's Build return and
+checks do not establish correctness for generator authors.
+
+The new `test_single_pass_authors_preserve_skip_and_empty_refusal` in
+`tests/test_routing_resolution.py` covers a nonempty generator naming
+`claude-code` against the single `agy-claude` candidate, requiring the exact
+same-vendor HOLD reason, and an empty generator requiring the exact missing
+authors `ValueError`. Before the implementation edit, this command exited 1
+with two assertion failures at test-source lines 206 and 209: a same-vendor
+selection instead of HOLD, and `ValueError not raised`:
+
+```text
+LC_ALL=C python3 -m unittest discover -s tests -p test_routing_resolution.py -v -k test_single_pass_authors_preserve_skip_and_empty_refusal
+```
+
+Raw round 3 evidence is outside the tree in `/tmp/tc0009-round3-fkau__hq`;
+`failing-before.log` contains both failures. The implementation materializes
+`authors` to a tuple inside the independent branch, before the emptiness
+check, treating `None` as empty. Adapter validation and every candidate's
+vendor comparison then share that sequence. Ordinary rules and default still
+ignore authors. No other behavior or file is changed for F1.
+
+W1 is left unchanged: the standalone reference-library signature paragraph
+in `docs/routing.md` follows the numbered steps, while section 4 permits
+only the steps of "How they are applied", not that paragraph. Step 4 already
+documents `authors=()`. The owner requested no scope expansion for W1.
+
+Procedure: radiant-cycle v0.1.6, Execute a delivery mode, and
+conventional-commits. Runtime model ID and usage counters remain unavailable
+from this session interface, as recorded for the earlier rounds. All Build
+author harnesses remain `codex`. Mutation and final check evidence follow.
+
 # 17. Completion rule
 
 > **Do not declare DONE because the code looks right. Declare DONE only when the observable criteria, the applicable engineering and the verification evidence converge.**
