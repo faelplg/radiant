@@ -24,8 +24,16 @@ document in this repository defines a harness isolation that enforces a
 denied network for a `write` profile: the Codex adapter README says
 `write` profiles "inherit the session's sandbox". So the second applies.
 The intended harness is Codex, so the orchestrator's session for the
-Build is a Codex session. The provenance records the harness that
-actually ran, and the critique's `authors` follow it. The independent critique runs as `radiant-verifier` at
+Build is a Codex session. That session works in a dedicated git worktree
+and feature branch for TC-0009.1, created at the entry commit, as
+[delivery flow section 4](../delivery-flow.md#4-build-in-a-git-worktree)
+requires; it never builds in the orchestrator's coordinating checkout.
+Readback, the byte comparisons and the critique's clean-checkout check all
+use that worktree. Each Build round, the first and each fix round, gets
+one provenance line in section 16 (section 16 defines it), and the
+critique's `authors` are the harnesses those lines record.
+
+The independent critique runs as `radiant-verifier` at
 `deep`, on a model from a vendor different from every vendor that wrote
 or changed the Build, as section 11 defines: the orchestrator resolves the
 `independent-critique` rule with every contributing Build harness in
@@ -715,7 +723,7 @@ Record it as an observation or a Learn Back candidate.
 - [ ] In the example, `independent-critique` has the model-written `when` of section 5, `plan-second-opinion` has the `when`, `capability`, `independent` and `resolve` of section 5, `second-opinion` has the narrowed `when` of section 5, and `plans-and-contracts` keeps its `when` and profile.
 - [ ] For every independent rule of the example, every floor and every nonempty set of discovered adapters as authors, passed in every order, the selection's vendor differs from every author's, or the result is `HOLD`.
 - [ ] The practice card passes the card checks, is indexed, states the summary sentence, the exception sentence and the exception-path sentence of section 5, and names no model ID, vendor value, adapter name or CLI read from the adapters.
-- [ ] No Core file names a vendor value read from the adapters.
+- [ ] No Core file names a vendor value read from the adapters, and `resolve` treats two vendor tokens as the same vendor only when they are equal, with no case folding, whitespace normalization or prefix match.
 
 # 8. Engineering Check
 
@@ -788,7 +796,10 @@ compared at the end with `cmp`; all must be identical:
 
 ## Focused verification
 
-Each acceptance criterion of section 12 maps to named tests. For each test:
+Criteria 1 to 6 of section 12 map to the named tests below. The other
+items of section 12 are process and evidence gates, verified by the
+commands of "Automated", the byte comparisons, the section 16 records and
+the readback, not by tests. For each test:
 
 1. **Failing-before, for new or changed behavior.** Write the test first
    and run it against the code as it stands; record the command and the
@@ -813,7 +824,7 @@ Each acceptance criterion of section 12 maps to named tests. For each test:
 | 3 Schema 1 (preservation) | a schema 1 rule with `independent` is refused as an unknown key (`test_dispatch_formats.py`) | May pass before: schema 1 already refuses it | Add `independent` to schema 1's `RULE_KEYS` |
 | 4 Example | the golden table of section 5 through `fold` and through the command; the property test over every independent rule, every floor and every nonempty subset of the discovered adapters as authors (31 sets for five adapters), each passed in every order; exactly the two marked rules (`test_routing_resolution.py`) | The example marks no rule and has no `plan-second-opinion` | Remove `independent` from `independent-critique`; put `agy` first in the `critique` profile; make `resolve` ignore authors after the second (`authors[:2]`) |
 | 4 Rule texts | in the example, `independent-critique` has exactly the model-written `when` of section 5; `plan-second-opinion` has exactly the `when`, `capability: deep`, `independent: true` and `resolve: wide-reading` of section 5; `second-opinion` has exactly the narrowed `when` of section 5; `plans-and-contracts` keeps its baseline `when` and `resolve` (`test_routing_resolution.py`) | The example has no `plan-second-opinion`, `second-opinion` still names plans and Task Contracts, and `independent-critique` still says "Critique of a Codex Build" | Delete "model-written" from the `independent-critique` `when`; restore the baseline `second-opinion` `when`; put "non-docs" back into the `plan-second-opinion` `when`; change `plans-and-contracts`' `when` |
-| 5 Article XIV | every vendor value read from the adapters is absent, case-insensitive and word-bounded, from `validators/`, `skills/`, `constitution/`, `engineering/` and `templates/` (`test_adapter_facts.py`) | No adapter has a `vendor` to read | Add a branch on one vendor literal to `routing_resolution.py` |
+| 5 Article XIV | every vendor value read from the adapters is absent, case-insensitive and word-bounded, from `validators/`, `skills/`, `constitution/`, `engineering/` and `templates/` (`test_adapter_facts.py`); equality only, black-box: `resolve` over in-memory fixture adapters whose opaque `vendor` tokens are invented, with an independent rule and one author of vendor `acme`, skips a candidate of vendor `acme` and selects, each in its own case, candidates of vendor `Acme`, `acme ` (trailing space), `acme-labs` and `ac`, since none equals `acme` (`test_routing_resolution.py`) | No adapter has a `vendor` to read; `resolve` takes no `authors` argument | Add a branch on one vendor literal to `routing_resolution.py`; compare vendors after case folding (the `Acme` case fails); after stripping whitespace (the `acme ` case fails); by prefix in either direction (the `acme-labs` and `ac` cases fail) |
 | 6 Unchanged rest (preservation) | every non-independent example rule resolves (harness, capability, model, effort, approval) as at the planning baseline, `second-opinion` included, since only its `when` changes; `test_fold_matches_baseline_except_schema_and_why` and the schema 1 golden table stay green unchanged. That test compares only the rules of the schema 1 fixture other than `independent-critique` (`build`, `bug-fix`, `frontend`, `plans-and-contracts`), dropping `why`; `second-opinion` and `plan-second-opinion` are not in the fixture, so the intentionally changed `second-opinion` `when` is outside it and is asserted by the "4 Rule texts" row instead | May pass before: it asserts what must not change | Change the `implementation` profile's effort; the golden table must fail. Change `plans-and-contracts`' `when`; `test_fold_matches_baseline_except_schema_and_why` must fail |
 
 The property test of criterion 4 enumerates authors from the discovered
@@ -848,8 +859,8 @@ After execution:
   contract. It runs on a model from a vendor different from every vendor
   that wrote or changed the Build: the orchestrator resolves
   `independent-critique` with every contributing Build harness in
-  `authors`, read from the Build's provenance lines and the orchestrator's
-  own record of who ran each fix round. For a Build run only on Codex that
+  `authors`: the deduplicated harness values of every TC-0009.1
+  provenance line in section 16, the first round and each fix round. For a Build run only on Codex that
   is `codex`, which selects `agy-claude:deep`; with `codex` and
   `claude-code`, it selects `agy:deep`. This is the
   first critique this contract's own rule routes. If no model from a
@@ -949,6 +960,27 @@ The agent may not, without HOLD:
 # 16. Completion report
 
 Filled by the Build and the orchestrator after activation.
+
+### Provenance of the own-session Build
+
+[radiant-delegation, Provenance](../../skills/radiant-delegation/SKILL.md#provenance)
+records each delegation, one line per round, with role, capability, full
+model ID, state and the usage metric, and adds the harness and the dispatch
+identifier in backend dispatch. TC-0009.1 is neither a delegation nor a
+dispatch, so the orchestrator records it with those same fields and no
+new one, one line per round, the first Build round and each fix round:
+
+```text
+TC-0009.1 round <n>: radiant-dev, <capability>, <full model ID>, <DONE|HOLD|FAIL>, <usage metric or "no metric defined">, harness <adapter name>, dispatch own-session
+```
+
+`harness` is the adapter name of the orchestrator's session for that
+round, for example `codex`; `own-session` stands in the dispatch
+identifier's place because no dispatch happened. A fix round run in
+another harness, in the orchestrator's session or delegated, gets its own
+line with that harness. The critique's `authors` are the deduplicated
+`harness` values of all TC-0009.1 lines, in any order; a round without a
+line is not resolved, and the critique waits until it is recorded.
 
 # 17. Completion rule
 
