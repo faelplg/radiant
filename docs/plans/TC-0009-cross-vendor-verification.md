@@ -1377,6 +1377,37 @@ There is no active HOLD. TC-0009.2 re-review and contract acceptance remain
 with the orchestrator; this fix round writes no independent-critique verdict.
 No additional Learn Back proposal was introduced by this bounded fix.
 
+### TC-0009.2 independent critique: orchestrator record
+
+Source: the orchestrator's critique record supplied in this session.
+Usage metrics, dispatch identifiers and launch commands were not supplied.
+The provenance below records their absence rather than reconstructing them.
+
+TC-0009.2 round 1: radiant-verifier, deep, claude-opus-5-5-high,
+no verdict (third-party quota), usage metric not supplied, harness agy-claude,
+dispatch identifier not supplied.
+
+The `agy-claude:deep` review hit a third-party quota mid-review and returned
+no verdict. The checkout was left unchanged.
+
+TC-0009.2 round 2: radiant-verifier, deep, gemini-4-neon-high,
+FAIL, usage metric not supplied, harness agy, dispatch identifier not supplied.
+
+The critique ran on head `137ad87` with `authors: codex`. Blocking F1:
+`resolve()` failed open on single-pass authors iterables in
+`validators/routing_resolution.py`. Non-blocking W1:
+`docs/routing.md:87-88` still documents `resolve` without `authors=()`;
+that paragraph was left unchanged as outside section 4.
+
+TC-0009.2 round 3: radiant-verifier, deep, gemini-4-neon-high,
+PASS, usage metric not supplied, harness agy, dispatch identifier not supplied.
+
+After TC-0009.1 round 3 (`79a801c`, `02ec609`), the same critic re-reviewed
+head `02ec6097f0044bffa73ee4d9958eaf67c5c4c5cf`, with `authors: codex`.
+Verdict: `PASS`. F1 is resolved. W1 carries forward as non-blocking. The
+checkout remained at `02ec609`, clean. This recording leaves section 12's
+acceptance checkboxes unchanged.
+
 # 17. Completion rule
 
 > **Do not declare DONE because the code looks right. Declare DONE only when the observable criteria, the applicable engineering and the verification evidence converge.**
