@@ -514,16 +514,25 @@ decision, not taken here.
   dispatch a same-vendor critic and does not change a route on its own; it
   takes the case to the owner, with the resolver's reasons or the dispatch
   error, and the owner may also choose a human critique, waiting, or a new
-  route. An approved exception is recorded in that contract's owner
-  decisions and as a limitation in its Completion report. The card states
-  no other exception;
+  route. The card then states the path of the exception, as its second
+  own sentence, verbatim: "The owner names the harness, the contract and
+  the reason before dispatch; the orchestrator dispatches that harness for
+  that contract only, outside routing resolution, and its provenance line
+  carries `owner-exception:` with the contract and its owner-decision
+  entry." It adds the rest of "The owner-approved exception" below in general
+  terms. The card states no other exception;
 - Violation signals: a verdict or second opinion whose provenance harness
-  declares the same `vendor` as an author's, without an owner-approved
-  exception recorded in its contract; an independent rule resolved without
-  authors; a critique rule without `independent`;
+  declares the same `vendor` as an author's, unless its provenance line
+  carries the `owner-exception:` marker and the contract it names records
+  that decision; a marker that points to no recorded decision; an
+  independent rule resolved without authors; a critique rule without
+  `independent`;
 - Verification: the provenance lines of the author and the critic name
-  adapters whose `vendor` facts differ; the routing rule used is marked
-  `independent` and resolved with the authors;
+  adapters whose `vendor` facts differ, and the routing rule used is marked
+  `independent` and resolved with the authors; or, for a same-vendor
+  critic, the provenance line carries the `owner-exception:` marker and
+  the named owner-decision entry exists in that contract with its reason.
+  With only one of the two, the check fails;
 - Source: Constitution Article VIII, plus external records the orchestrator
   confirms before the Build. Candidates: Algirdas Avizienis, "The N-Version
   Approach to Fault-Tolerant Software", IEEE Transactions on Software
@@ -537,6 +546,33 @@ decision, not taken here.
 
 The card names no specific model, vendor, adapter, harness or CLI. Its text
 speaks of "vendor", "harness" and "adapter facts" only in general.
+
+### The owner-approved exception
+
+Answer 5 (A) keeps one exception. Resolution never grants it: `resolve`
+gets no override argument and keeps refusing every same-vendor candidate
+of an independent rule, and the orchestrator never chooses the exception
+on its own. The path:
+
+1. **Approval.** After a resolver `HOLD` or a runtime dispatch failure
+   that the orchestrator took to the owner, the owner, before any dispatch,
+   names one contract, one reason and the same-vendor harness to use. The
+   orchestrator records it as a dated entry in that contract's owner
+   decisions (section 18), from the owner's own message, with the reason.
+2. **Dispatch.** For that contract only, the orchestrator dispatches the
+   named harness directly, outside `resolve`, at the role's capability. It
+   changes no routing rule, no `routing.json`, no `docs/routing.example.json`
+   and no adapter file; the next contract resolves as before.
+3. **Record.** The critique's or second opinion's provenance line carries,
+   after its usual fields, the marker `owner-exception: <contract ID>
+   section 18 entry <n>`, pointing at that decision. The Completion report
+   states the same-vendor critique as a limitation. The marker is text in
+   the existing provenance line, defined by the card; it changes no record
+   format, validator or `docs/output-formats.md`.
+4. **Verification.** A same-vendor provenance line passes the card's check
+   only when it carries the marker and the named entry exists in that
+   contract with its reason; with neither, or only one, it is a violation,
+   as before.
 
 ### Documentation
 
@@ -637,7 +673,7 @@ Record it as an observation or a Learn Back candidate.
 - [ ] The example marks exactly `independent-critique` and `plan-second-opinion` as independent, and resolves as the table of section 5.
 - [ ] In the example, `plan-second-opinion` has the `when`, `capability`, `independent` and `resolve` of section 5, `second-opinion` has the narrowed `when` of section 5, and `plans-and-contracts` keeps its `when` and profile.
 - [ ] For every independent rule of the example, every floor and every nonempty set of discovered adapters as authors, passed in every order, the selection's vendor differs from every author's, or the result is `HOLD`.
-- [ ] The practice card passes the card checks, is indexed, states the summary sentence and the exception sentence of section 5, and names no model ID, vendor value, adapter name or CLI read from the adapters.
+- [ ] The practice card passes the card checks, is indexed, states the summary sentence, the exception sentence and the exception-path sentence of section 5, and names no model ID, vendor value, adapter name or CLI read from the adapters.
 - [ ] No Core file names a vendor value read from the adapters.
 
 # 8. Engineering Check
@@ -728,7 +764,7 @@ Each acceptance criterion of section 12 maps to named tests. For each test:
 
 | Criterion | Tests (file) | Failing before because | Mutation that must fail it |
 | --- | --- | --- | --- |
-| 1 Card | card exists, passes `validate_card`, is indexed and names no model ID, vendor value, adapter name or CLI value read from the adapters; its summary sentence, compared after case folding and whitespace normalization, contains each obligation of section 5: "a build is verified", "a plan", "task contract", "second opinion" and "different from every vendor whose model wrote or changed it"; the card also contains the exception sentence of section 5 (`test_practice_cards.py`) | The card file does not exist | Insert one adapter's `vendor` value into the card; then, separately, an adapter name; one model ID read from a `capabilities.json`; and a `cli` value that is no adapter name (`claude-code`'s); delete the index row (the repository check must fail); delete "A Build is verified, and"; delete "a plan or"; delete "or Task Contract"; replace "every vendor whose model wrote or changed it" with "the author's vendor"; replace "wrote or changed" with "wrote"; replace "only when the owner approves it for one contract" with "when needed" |
+| 1 Card | card exists, passes `validate_card`, is indexed and names no model ID, vendor value, adapter name or CLI value read from the adapters; its summary sentence, compared after case folding and whitespace normalization, contains each obligation of section 5: "a build is verified", "a plan", "task contract", "second opinion" and "different from every vendor whose model wrote or changed it"; the card also contains the exception sentence and the exception-path sentence of section 5 (`test_practice_cards.py`) | The card file does not exist | Insert one adapter's `vendor` value into the card; then, separately, an adapter name; one model ID read from a `capabilities.json`; and a `cli` value that is no adapter name (`claude-code`'s); delete the index row (the repository check must fail); delete "A Build is verified, and"; delete "a plan or"; delete "or Task Contract"; replace "every vendor whose model wrote or changed it" with "the author's vendor"; replace "wrote or changed" with "wrote"; replace "only when the owner approves it for one contract" with "when needed"; delete "before dispatch"; delete "outside routing resolution"; delete "carries `owner-exception:` with the contract and its owner-decision entry" |
 | 2 Vendor fact | missing, non-string, empty and non-kebab `vendor` refused with the key named (`test_dispatch_formats.py`); every adapter declares one; the two `cli`/`vendor` relations of section 7 (`test_adapter_facts.py`); fixture adapter passes with a vendor (`test_repository.py`) | The validator does not know the key; the declarations lack it | Drop `vendor` from the required keys; accept a non-string value; accept an empty value; drop the kebab-case pattern check (each fails its own refusal test); set `agy-claude`'s value equal to `agy`'s (the differ relation fails); set `agy-claude`'s value to a token no other adapter uses (the shared relation with `claude-code` fails) |
 | 2 Fixtures | `test_known_requirement_passes` with `self.valid` including `vendor` (`test_dispatch_formats.py`); a new test that the unmodified fixture adapter of `AdapterFactsTests.adapter()` reads with no error (`test_adapter_facts.py`); `FixtureAdapterTests` passes with `vendor` in its facts (`test_repository.py`) | Once the key is required, each fixture lacks it and its test fails | Delete `vendor` from `self.valid`; from the `adapter()` fixture; from the `FixtureAdapterTests` facts (each named test fails) |
 | 3 Resolution refusal | same-vendor skip with its reason; `HOLD` when all are skipped; mixed authors; missing authors and unknown author raise; non-independent rules ignore authors (`test_routing_resolution.py`) | `resolve` takes no `authors` argument | Remove the vendor skip; compare harness names instead of vendors (the `agy-claude` author against a `claude-code` candidate must fail); check only the first author; accept an empty `authors`; skip an unknown author instead of raising (the unknown-author test fails); apply the skip to non-independent rules |
@@ -778,7 +814,11 @@ After execution:
   first critique this contract's own rule routes. If no model from a
   different vendor can run it, the orchestrator follows answer 5 (A) and
   takes the case to Rafael; it never dispatches a same-vendor critic on its
-  own.
+  own. Only if Rafael approves the exception for TC-0009, recorded in
+  section 18 with the reason and the harness, does the orchestrator
+  dispatch that harness directly, outside `resolve`, with the
+  `owner-exception:` marker in the provenance line and the limitation in
+  section 16, as section 5 "The owner-approved exception" defines.
 - It checks the result against this contract, issue #64's done-when and the
   owner's answers in section 18; re-runs the failing-before and mutation
   steps it doubts, only in a disposable copy outside the checkout, leaving
@@ -794,7 +834,7 @@ After execution:
 
 The task can only be declared `DONE` when:
 
-- [ ] `engineering/practices/cross-vendor-verification.md` states the rule for Builds and for plans and Task Contracts, counting every contributing vendor, and the owner-approved exception of answer 5 (A), as the content test of section 11 shows; passes the card checks, is indexed, and names no model ID, vendor value, adapter name or CLI read from the adapters (issue #64, criterion 1);
+- [ ] `engineering/practices/cross-vendor-verification.md` states the rule for Builds and for plans and Task Contracts, counting every contributing vendor, and the owner-approved exception of answer 5 (A) with its path (approval before dispatch, direct dispatch outside resolution, `owner-exception:` marker), as the content test of section 11 shows; passes the card checks, is indexed, and names no model ID, vendor value, adapter name or CLI read from the adapters (issue #64, criterion 1);
 - [ ] each of the five adapters declares a validated `vendor`, and the two relations of section 7 hold (criterion 2);
 - [ ] the reference resolver refuses, for a rule marked `independent`, every candidate sharing a vendor with any author, returns `HOLD` when none remains, and refuses to resolve such a rule without authors (issue #64, criterion 3);
 - [ ] `docs/routing.example.json` marks its critique and plan second-opinion rules as independent, gives `plan-second-opinion` and `second-opinion` the `when` texts of section 5 so that every model-written plan and Task Contract, docs-only ones included, has a second-opinion rule, and resolves as the table of section 5, and the property test shows no independent rule of the example resolves to an author's vendor for any nonempty author set in any order (issue #64, criterion 4);
@@ -814,7 +854,8 @@ Stop and ask for a decision when:
 - the Build would need to depart from an answer recorded in section 18;
 - no model from a different vendor can run the critique TC-0009.2, because
   resolution holds or dispatch fails: the orchestrator takes it to Rafael
-  under answer 5 (A);
+  under answer 5 (A), and dispatches a same-vendor critic only by the path
+  of section 5 "The owner-approved exception";
 - an adapter cannot declare a single vendor, for example a capability map
   that mixes vendors;
 - the change needs `validators/check_repository.py`, the renderer, a
@@ -903,8 +944,10 @@ and activation are recorded separately when the owner gives them.
    with the reason; the orchestrator never dispatches a same-vendor critic
    on its own and takes a resolver `HOLD` or a runtime dispatch failure to
    Rafael. "Q5: A". **Contract impact:** section 5 "The practice card" (the
-   exception sentence), its content test in section 11, section 12 and the
-   HOLD condition of section 13.
+   exception and exception-path sentences) and "The owner-approved
+   exception" (approval before dispatch, direct dispatch of the named
+   harness outside `resolve`, the `owner-exception:` marker, verification),
+   their content test in section 11, sections 12 and 13.
 6. **`2026-12-04`:** When the living pages are updated: option (A), tracked
    upkeep right after merge: with Prod's approval per lab planning, the
    orchestrator (Tecbot) opens a tracking issue in `faelplg/design-systems`
