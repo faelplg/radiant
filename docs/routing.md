@@ -85,12 +85,15 @@ effort lists are read there rather than copied into this guide.
    afterwards. Backend support and launch mechanics remain the operator's.
 
 The [reference library](../validators/routing_resolution.py) implements
-`fold(data)` and `resolve(view, rule_id, floor, requires, adapters)` for tests.
-The resolver consumes a validated, folded view. It returns the selection's
-`harness`, `capability`, `model`, `effort` and `approval`; omitted optional
-values are `None`. An unaccepted schema 1 effort also has `omitted_reason`.
-There is no `resolve` command. The operator still chooses and enforces its
-launch and approval path.
+`fold(data)` and `resolve(view, rule_id, floor, requires, adapters, authors=())`
+for tests. The resolver consumes a validated, folded view. Independent rules
+use `authors` for vendor filtering and raise `ValueError` on missing or unknown
+authors as described in step 4; non-independent rules and `default` ignore
+`authors`. When a candidate is viable, `resolve` returns its `harness`,
+`capability`, `model`, `effort` and `approval` (with omitted optional values as
+`None`, plus `omitted_reason` for an unaccepted schema 1 effort); otherwise it
+returns `HOLD` with one reason per candidate. There is no `resolve` command.
+The operator still chooses and enforces its launch and approval path.
 
 ## Schema 1
 
@@ -255,7 +258,12 @@ The approved routing is expressed as harness, capability and effort:
 - **Front end:** `claude-code` at `deep`, `medium` effort.
 - **Plans and Task Contracts:** `claude-code` at `deep`, `high` effort;
   the second opinion is a separate unit using the `second-opinion` rule,
-  `agy` at `deep`, with no separate effort.
+  `agy` at `deep`, with no separate effort. (Superseded for plan and Task
+  Contract second opinions by the
+  [2026-12-04 update](#cross-vendor-verification-update-2026-12-04): use the
+  independent `plan-second-opinion` rule for any model-written plan or Task
+  Contract, while `second-opinion` covers large reads and second opinions on
+  other work.)
 - **Docs-only and small units:** `docs-only` selects `agy` at the unit floor;
   its `standard` capability serves docs, with no separate effort.
 - **Large multi-file refactors:** `large-refactor` selects `agy-orchestrator`
