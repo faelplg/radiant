@@ -210,7 +210,8 @@ class FixtureAdapterTests(RepositoryFixture):
         (self.adapter / "README.md").write_text("# Fixture adapter\n")
         # Read model values from an adapter instead of duplicating model IDs.
         shutil.copy2(self.root / "adapters/codex/capabilities.json", self.adapter / "capabilities.json")
-        self.facts = {"provides": [], "cli": "fixture", "efforts": ["first", "last"], "vendor": "acme",
+        self.facts = {"provides": [], "cli": "fixture", "efforts": ["first", "last"],
+                      "vendor": json.loads((self.root / "adapters/codex/provides.json").read_text())["vendor"],
                       "subagents": {"template": "profile.txt", "extension": ".fixture",
                                     "read_access": "fixture read access\n"}}
         (self.adapter / "profile.txt").write_text("{{NAME_JSON}}\n{{MODEL_JSON}}\n{{ACCESS}}{{INSTRUCTIONS}}\n")

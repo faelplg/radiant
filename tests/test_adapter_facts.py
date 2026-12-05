@@ -28,7 +28,8 @@ class AdapterFactsTests(unittest.TestCase):
         (path / "capabilities.json").write_text(json.dumps(
             {tier: "fixture-" + tier for tier in ("deep", "standard", "light")}))
         (path / "provides.json").write_text(json.dumps(
-            {"provides": [], "cli": "fixture", "efforts": [], "subagents": None, "vendor": "acme"}))
+            {"provides": [], "cli": "fixture", "efforts": [], "subagents": None,
+             "vendor": json.loads((SOURCE / "adapters/codex/provides.json").read_text())["vendor"]}))
         return path
 
     def test_unmodified_fixture_reads(self):

@@ -226,8 +226,9 @@ class IndependentResolutionTests(RoutingFixture):
     def test_default_ignores_same_vendor_and_unknown_authors(self):
         view = self.independent_view()
         for floor in CAPABILITIES:
-            self.assertEqual(resolve(view, None, floor, [], self.adapters, authors=["codex", "missing"]),
-                             resolve(view, None, floor, [], self.adapters))
+            for authors in (["codex"], ["codex", "missing"]):
+                self.assertEqual(resolve(view, None, floor, [], self.adapters, authors=authors),
+                                 resolve(view, None, floor, [], self.adapters))
 
     def test_vendor_equality_is_opaque(self):
         for token in ("Acme", "acme ", "acme-labs", "ac"):
