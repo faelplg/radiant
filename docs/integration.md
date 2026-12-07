@@ -215,9 +215,16 @@ started with; material changes follow
 [contract integrity](../contracts/README.md). Reports keep the applied commit,
 even after the project updates its pin.
 
-Future tags may be convenience names, resolved to a full commit. A branch,
-`HEAD`, or a standalone version of the Constitution or the thesis are not
-valid pins.
+A release tag, starting with `v1.0.0`, is a convenience name for one reviewed
+commit, not a pin. Consumers - Demerzel
+([demerzel#52](https://github.com/faelplg/demerzel/issues/52)), aikm
+([aikm#76](https://github.com/faelplg/aikm/issues/76)), and quota-pill
+([quota-pill#21](https://github.com/faelplg/quota-pill/issues/21)) - record the
+full commit that the tag resolves to in `radiant_revision` (40 or 64
+hexadecimal digits), never the tag name. Moving or re-creating a tag does not
+change a recorded pin; a pin changes only by an explicit cycle decision. A
+branch, `HEAD`, or a standalone version of the Constitution or the thesis are
+not valid pins.
 
 ## Source and generated configuration
 
