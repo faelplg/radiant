@@ -16,6 +16,8 @@ concurrency:
 
 jobs:
   release-deployment:
+    # Rafael's 2026-12-08 decision: prereleases are not production deployments.
+    if: ${{ github.event.release.prerelease == false }}
     # Reserve this check name for this workflow; the filter also checks its app.
     name: release-deployment
     runs-on: ubuntu-latest
