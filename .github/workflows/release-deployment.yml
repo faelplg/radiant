@@ -46,27 +46,44 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Bypass commit-status gates: this workflow evaluates check runs itself.
-          # Disable merging and explicitly classify this as persistent production.
-          deployment_id=$(jq -n \
-            --arg ref "$RELEASE_TAG" \
-            --arg description 'Evaluating check runs for the tagged commit.' \
-            '{ref: $ref, environment: "production", description: $description,
-              required_contexts: [], auto_merge: false,
-              production_environment: true, transient_environment: false}' | \
-            gh api --method POST "repos/$GITHUB_REPOSITORY/deployments" \
-              --input - --jq '.id')
+          # Reuse the first recording to preserve deployment frequency and time.
+          # Fail before any write if lookup or parsing fails; never create blindly.
+          tag_query=$(jq -rn --arg tag "$RELEASE_TAG" '$tag | @uri')
+          deployments=$(gh api --paginate --slurp \
+            "repos/$GITHUB_REPOSITORY/deployments?environment=production&ref=$tag_query&per_page=100")
+          deployment=$(jq -ec --arg tag "$RELEASE_TAG" --arg sha "$RELEASE_SHA" '
+            [.[][] | select(.environment == "production" and .ref == $tag and .sha == $sha)] |
+            sort_by(.created_at, .id) | .[0] // {}
+          ' <<< "$deployments")
+          if [ "$deployment" = '{}' ]; then
+            # Bypass commit-status gates: this workflow evaluates check runs itself.
+            # Disable merging and explicitly classify this as persistent production.
+            deployment=$(jq -n \
+              --arg ref "$RELEASE_TAG" \
+              --arg description 'Evaluating check runs for the tagged commit.' \
+              '{ref: $ref, environment: "production", description: $description,
+                required_contexts: [], auto_merge: false,
+                production_environment: true, transient_environment: false}' | \
+              gh api --method POST "repos/$GITHUB_REPOSITORY/deployments" --input -)
+          fi
+          deployment_id=$(jq -er '.id' <<< "$deployment")
           [[ "$deployment_id" =~ ^[0-9]+$ ]]
+          deployment_sha=$(jq -r '.sha // ""' <<< "$deployment")
 
           state=failure
           exit_code=0
-          # Include every page and every run, including earlier attempts.
+          # Keep filter=all: the contract requires every run, including earlier attempts.
           # Guard fetch and evaluation errors so the deployment gets a final
           # failure status before the job fails visibly.
           # GitHub Actions uses the explicit job name as the check-run name.
           # Exclude the reserved name only for the github-actions app, so our
           # own in-progress check cannot force every deployment to failure.
-          if pages=$(gh api --paginate --slurp \
+          # A bare tag may resolve differently during creation if it moved or
+          # collides with a branch name. Never accept checks for a different SHA.
+          if [ "$deployment_sha" != "$RELEASE_SHA" ]; then
+            description='Deployment SHA differs from the resolved release tag; check evidence does not apply.'
+            exit_code=1
+          elif pages=$(gh api --paginate --slurp \
             "repos/$GITHUB_REPOSITORY/commits/$RELEASE_SHA/check-runs?filter=all&per_page=100") && \
             verdict=$(jq -er '
               [.[].check_runs[] | select(
@@ -87,6 +104,10 @@ jobs:
               failure)
                 description='At least one check run is not completed/success (excluding this workflow).'
                 ;;
+              *)
+                description='Unexpected check verdict; check evidence could not be evaluated.'
+                exit_code=1
+                ;;
             esac
           else
             description='Check evidence could not be retrieved or evaluated.'
@@ -94,9 +115,18 @@ jobs:
           fi
 
           # A negative verdict is data; evidence errors fail only after posting.
-          # A status API error still fails visibly under errexit/pipefail.
-          jq -n --arg state "$state" --arg description "$description" \
-            '{state: $state, description: $description}' | \
-            gh api --method POST \
-              "repos/$GITHUB_REPOSITORY/deployments/$deployment_id/statuses" --input -
+          # Retry transient status errors with bounded backoff, then fail visibly.
+          status_body=$(jq -n --arg state "$state" --arg description "$description" \
+            '{state: $state, description: $description}')
+          for attempt in 1 2 3; do
+            if gh api --method POST \
+              "repos/$GITHUB_REPOSITORY/deployments/$deployment_id/statuses" \
+              --input - <<< "$status_body"; then
+              break
+            fi
+            if [ "$attempt" -eq 3 ]; then
+              exit 1
+            fi
+            sleep "$attempt"
+          done
           exit "$exit_code"
