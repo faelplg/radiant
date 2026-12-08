@@ -46,30 +46,11 @@ jobs:
         run: |
           set -euo pipefail
 
-          # Include every page and every run, including earlier attempts.
-          pages=$(gh api --paginate --slurp \
-            "repos/$GITHUB_REPOSITORY/commits/$RELEASE_SHA/check-runs?filter=all&per_page=100")
-          # GitHub Actions uses the explicit job name as the check-run name.
-          # Exclude the reserved name only for the github-actions app, so our
-          # own in-progress check cannot force every deployment to failure.
-          runs=$(jq '[.[].check_runs[] | select(
-            .name != "release-deployment" or .app.slug != "github-actions"
-          )]' <<< "$pages")
-          count=$(jq 'length' <<< "$runs")
-          state=failure
-          if [ "$count" -eq 0 ]; then
-            description='No check runs found after excluding this workflow; missing evidence is failure.'
-          elif jq -e 'all(.[]; .status == "completed" and .conclusion == "success")' <<< "$runs" > /dev/null; then
-            state=success
-            description='Every check run completed successfully (excluding this workflow).'
-          else
-            description='At least one check run is not completed/success (excluding this workflow).'
-          fi
-
           # Bypass commit-status gates: this workflow evaluates check runs itself.
           # Disable merging and explicitly classify this as persistent production.
           deployment_id=$(jq -n \
-            --arg ref "$RELEASE_TAG" --arg description "$description" \
+            --arg ref "$RELEASE_TAG" \
+            --arg description 'Evaluating check runs for the tagged commit.' \
             '{ref: $ref, environment: "production", description: $description,
               required_contexts: [], auto_merge: false,
               production_environment: true, transient_environment: false}' | \
@@ -77,9 +58,45 @@ jobs:
               --input - --jq '.id')
           [[ "$deployment_id" =~ ^[0-9]+$ ]]
 
-          # A negative check verdict is data, not a shell failure: always post
-          # its final status. API errors still fail visibly under errexit/pipefail.
+          state=failure
+          exit_code=0
+          # Include every page and every run, including earlier attempts.
+          # Guard fetch and evaluation errors so the deployment gets a final
+          # failure status before the job fails visibly.
+          # GitHub Actions uses the explicit job name as the check-run name.
+          # Exclude the reserved name only for the github-actions app, so our
+          # own in-progress check cannot force every deployment to failure.
+          if pages=$(gh api --paginate --slurp \
+            "repos/$GITHUB_REPOSITORY/commits/$RELEASE_SHA/check-runs?filter=all&per_page=100") && \
+            verdict=$(jq -er '
+              [.[].check_runs[] | select(
+                .name != "release-deployment" or .app.slug != "github-actions"
+              )] |
+              if length == 0 then "missing"
+              elif all(.[]; .status == "completed" and .conclusion == "success") then "success"
+              else "failure" end
+            ' <<< "$pages"); then
+            case "$verdict" in
+              missing)
+                description='No check runs found after excluding this workflow; missing evidence is failure.'
+                ;;
+              success)
+                state=success
+                description='Every check run completed successfully (excluding this workflow).'
+                ;;
+              failure)
+                description='At least one check run is not completed/success (excluding this workflow).'
+                ;;
+            esac
+          else
+            description='Check evidence could not be retrieved or evaluated.'
+            exit_code=1
+          fi
+
+          # A negative verdict is data; evidence errors fail only after posting.
+          # A status API error still fails visibly under errexit/pipefail.
           jq -n --arg state "$state" --arg description "$description" \
             '{state: $state, description: $description}' | \
             gh api --method POST \
               "repos/$GITHUB_REPOSITORY/deployments/$deployment_id/statuses" --input -
+          exit "$exit_code"
