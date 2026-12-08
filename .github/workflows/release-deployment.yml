@@ -1,0 +1,85 @@
+name: Release deployment
+
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+  checks: read
+  deployments: write
+
+# Serialize each tag without cancelling a deployment before its final status.
+concurrency:
+  group: release-deployment-${{ github.event.release.tag_name }}
+  cancel-in-progress: false
+
+jobs:
+  release-deployment:
+    # Reserve this check name for this workflow; the filter also checks its app.
+    name: release-deployment
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Resolve release tag
+        id: tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # A full tag ref resolves lightweight and annotated tags to a commit;
+          # target_commitish may name a branch and is not trustworthy as a SHA.
+          tag_ref=$(jq -rn --arg tag "$RELEASE_TAG" '"refs/tags/" + $tag | @uri')
+          sha=$(gh api "repos/$GITHUB_REPOSITORY/commits/$tag_ref" --jq '.sha')
+          [[ "$sha" =~ ^[0-9a-f]{40}$ ]]
+          printf 'sha=%s\n' "$sha" >> "$GITHUB_OUTPUT"
+
+      - name: Record production deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+          RELEASE_SHA: ${{ steps.tag.outputs.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          # Include every page and every run, including earlier attempts.
+          pages=$(gh api --paginate --slurp \
+            "repos/$GITHUB_REPOSITORY/commits/$RELEASE_SHA/check-runs?filter=all&per_page=100")
+          # GitHub Actions uses the explicit job name as the check-run name.
+          # Exclude the reserved name only for the github-actions app, so our
+          # own in-progress check cannot force every deployment to failure.
+          runs=$(jq '[.[].check_runs[] | select(
+            .name != "release-deployment" or .app.slug != "github-actions"
+          )]' <<< "$pages")
+          count=$(jq 'length' <<< "$runs")
+          state=failure
+          if [ "$count" -eq 0 ]; then
+            description='No check runs found after excluding this workflow; missing evidence is failure.'
+          elif jq -e 'all(.[]; .status == "completed" and .conclusion == "success")' <<< "$runs" > /dev/null; then
+            state=success
+            description='Every check run completed successfully (excluding this workflow).'
+          else
+            description='At least one check run is not completed/success (excluding this workflow).'
+          fi
+
+          # Bypass commit-status gates: this workflow evaluates check runs itself.
+          # Disable merging and explicitly classify this as persistent production.
+          deployment_id=$(jq -n \
+            --arg ref "$RELEASE_TAG" --arg description "$description" \
+            '{ref: $ref, environment: "production", description: $description,
+              required_contexts: [], auto_merge: false,
+              production_environment: true, transient_environment: false}' | \
+            gh api --method POST "repos/$GITHUB_REPOSITORY/deployments" \
+              --input - --jq '.id')
+          [[ "$deployment_id" =~ ^[0-9]+$ ]]
+
+          # A negative check verdict is data, not a shell failure: always post
+          # its final status. API errors still fail visibly under errexit/pipefail.
+          jq -n --arg state "$state" --arg description "$description" \
+            '{state: $state, description: $description}' | \
+            gh api --method POST \
+              "repos/$GITHUB_REPOSITORY/deployments/$deployment_id/statuses" --input -
