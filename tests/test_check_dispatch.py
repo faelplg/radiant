@@ -211,6 +211,39 @@ class RoutingCommandTests(unittest.TestCase):
                 for phrase in ("not listed in adapter efforts", "documentation", name, "high"):
                     self.assertIn(phrase, result.stdout)
 
+    def test_codex_minimal_effort_never_reaches_a_launch(self):
+        # Fails if provides.json lists `minimal` again: Codex CLI 0.175.0
+        # refuses it for every mapped model (#101). Schema 2 refuses the rule;
+        # schema 1 keeps its protocol and drops the effort at resolution.
+        from adapter_facts import load_adapters
+        from dispatch_formats import load_requirements
+        from routing_resolution import resolve
+        from test_dispatch_formats import schema2_fixture
+        schema2 = schema2_fixture()
+        schema2["resolution"]["implementation"][0].update(harness="codex", effort="minimal")
+        result = run("routing", "-", stdin=json.dumps(schema2))
+        self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
+        for phrase in ("not listed in adapter efforts", "codex", "minimal"):
+            self.assertIn(phrase, result.stdout)
+        schema1 = {"schema": 1, "rules": [], "default": [{"harness": "codex", "effort": "minimal"}]}
+        result = run("routing", "-", stdin=json.dumps(schema1))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        adapters = load_adapters(SOURCE, load_requirements(
+            SOURCE / "skills/radiant-delegation/requirements.json"))
+        actual = resolve(json.loads(result.stdout), None, "deep", [], adapters)
+        self.assertIsNone(actual["effort"])
+        self.assertIn("minimal", actual["omitted_reason"])
+
+    def test_codex_max_effort_is_accepted(self):
+        # Fails if provides.json drops `max`, which Codex CLI 0.175.0 lists as
+        # supported for every mapped model and the owner chose to offer (#101).
+        from test_dispatch_formats import schema2_fixture
+        data = schema2_fixture()
+        data["resolution"]["implementation"][0].update(harness="codex", effort="max")
+        result = run("routing", "-", stdin=json.dumps(data))
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual(json.loads(result.stdout)["rules"][0]["use"], [{"harness": "codex", "effort": "max"}])
+
     def test_agy_resolves_full_model_at_each_floor_and_omits_schema1_effort(self):
         from adapter_facts import load_adapters
         from dispatch_formats import load_requirements
