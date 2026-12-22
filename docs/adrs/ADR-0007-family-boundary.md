@@ -49,7 +49,7 @@ Approved by Rafael on 2026-11-17:
 | --- | --- | --- | --- |
 | Radiant | Process and standard | Constitution, cycle, templates, engineering baseline and stack packs, skills, validators, routing policy schema, adapter-owned harness facts | Dispatch runtime, execution state, per-project native harness file generation |
 | Demerzel | Judgment-free executor | Dispatching contract units into harness sessions, backend launch mechanics, dispatch log, execution state | Routing policy format, harness facts catalog, work split, acceptance, merge, push, scope changes |
-| aikm | Distribution to harnesses | Generating, per project, each harness's native files for skills, context and MCP servers | Radiant bodies, cycle evidence or learning storage (v1 knowledge layer is a non-goal), dispatch or execution state |
+| aikm | Distribution to harnesses | Generating, per project, each harness's native files for skills, context and MCP servers, and keeping a pointer index of fleet definitions in the AIKM catalog | Radiant bodies, bodies of fleet definitions, cycle evidence or learning storage (v1 knowledge layer is a non-goal), dispatch or execution state |
 | Consumer products | Domain repositories (for example, the recipes platform) | Their own `.radiant.json` pin, Frame, Spec, Plan, Profile, Contracts and verification evidence | Radiant Core bodies; they adopt only Radiant |
 
 Key rules:
@@ -99,4 +99,9 @@ Key rules:
 
 ## Amendments
 
-None.
+- 2026-12-22 - Rafael approved the AIKM catalog (`faelplg/aikm-catalog`)
+  keeping a pointer index of fleet definitions covering Grok Bot profiles,
+  herdr profiles, products, language and parent document. The catalog stores
+  only pointers and provides no capture, search or retrieval layer. The
+  definition bodies stay with their current owners.
+  [Approved spec](https://github.com/faelplg/aikm-catalog/issues/7).
