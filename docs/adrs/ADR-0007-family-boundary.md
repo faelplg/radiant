@@ -31,6 +31,9 @@ responsibility and consumers know what they adopt.
   ("one canonical source, pointers everywhere else"), the family boundary
   belongs in one authoritative record rather than being repeated across
   multiple documents.
+- On 2026-12-24 Rafael reinstated the AIKM knowledge layer: the AIKM catalog
+  stores the canonical text of fleet knowledge and provides capture, search and
+  MCP access, so definitions stop being repeated across projects.
 
 ## Options considered
 
@@ -49,7 +52,7 @@ Approved by Rafael on 2026-11-17:
 | --- | --- | --- | --- |
 | Radiant | Process and standard | Constitution, cycle, templates, engineering baseline and stack packs, skills, validators, routing policy schema, adapter-owned harness facts | Dispatch runtime, execution state, per-project native harness file generation |
 | Demerzel | Judgment-free executor | Dispatching contract units into harness sessions, backend launch mechanics, dispatch log, execution state | Routing policy format, harness facts catalog, work split, acceptance, merge, push, scope changes |
-| aikm | Distribution to harnesses | Generating, per project, each harness's native files for skills, context and MCP servers, and keeping a pointer index of fleet definitions in the AIKM catalog | Radiant bodies, bodies of fleet definitions, cycle evidence or learning storage (v1 knowledge layer is a non-goal), dispatch or execution state |
+| aikm | Knowledge layer and distribution to harnesses | The canonical text of fleet knowledge in the AIKM catalog (Grok Bot definitions, herdr profiles, product definitions, shared rules); capture, search and read access over MCP for that knowledge; generating, per project, each harness's native files for skills, context and MCP servers | Radiant bodies, cycle evidence, dispatch or execution state |
 | Consumer products | Domain repositories (for example, the recipes platform) | Their own `.radiant.json` pin, Frame, Spec, Plan, Profile, Contracts and verification evidence | Radiant Core bodies; they adopt only Radiant |
 
 Key rules:
@@ -63,9 +66,11 @@ Key rules:
    harness facts from Radiant (adapters and the routing schema). Usage, cost
    and quota data collected by Demerzel is a record only and never changes
    routing on its own; any change to routing policy is made in Radiant.
-3. **aikm handles distribution to the harnesses.** Distributing a pointer or
-   generated native file does not transfer ownership of Radiant bodies or
-   authorize egress from the destination.
+3. **aikm is the knowledge layer and distributes it.** The AIKM catalog is the
+   single body for the fleet knowledge it holds; Grok Bot profiles and project
+   files are generated from it. Distributing a pointer or generated file does
+   not transfer ownership of Radiant bodies or authorize egress from the
+   destination.
 4. **Ownership and pointers (one body rule).** This ADR is the canonical owner
    of the family-level boundary between Radiant, Demerzel, aikm and consumer
    products. [ADR-0002 section 1](ADR-0002-backend-dispatch-demerzel.md#1-boundaries)
@@ -105,3 +110,8 @@ Key rules:
   only pointers and provides no capture, search or retrieval layer. The
   definition bodies stay with their current owners.
   [Approved spec](https://github.com/faelplg/aikm-catalog/issues/7).
+- 2026-12-24 - Rafael approved the AIKM catalog storing the full text of fleet
+  knowledge as the single source, with capture, search and MCP access,
+  superseding the pointer-only scope of the 2026-12-22 amendment. Grok Bot
+  profiles are generated from the catalog. Radiant keeps its own bodies;
+  `brain/voice.md` remains the voice source and the catalog points to it.
