@@ -113,6 +113,17 @@ Key rules:
 | R6 | Usage, cost, credit and quota data informs Radiant's policy and never changes routing on its own. | A profile or route changes because of this data without a decision under Radiant's policy. |
 | R7 | Harness Gauge only measures usage, cost, time and quota locks. | Its output recommends an action or a profile. |
 
+#### Transition
+
+R1-R7 define the target boundary. Until the migration lands, the operational
+contract in `docs/routing.md` and `docs/integration.md` and the current Demerzel
+consumer still pass an ordered candidate list and allow different harnesses per
+unit. Demerzel resolves the list to the first viable candidate. R1-R7 supersede
+that behavior. Follow-up issues track the migration and come after Harness Gauge
+v1.1.
+
+<!-- follow-up issues: TBD -->
+
 ## Consequences
 
 - One canonical document defines how Radiant, Demerzel, aikm and consumer
