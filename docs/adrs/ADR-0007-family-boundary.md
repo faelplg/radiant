@@ -55,9 +55,10 @@ Approved by Rafael on 2026-11-17:
 
 | Piece | Role in the family | Owns | Does not own |
 | --- | --- | --- | --- |
-| Radiant | Process, standard, and task and routing authority | Constitution, cycle, templates, engineering baseline and stack packs, skills, validators, task organization and breakdown, delivery advancement decisions, routing policy schema, profile selection (resolved profile or deterministic rule per execution class), adapter-owned harness facts | Dispatch runtime, technical execution slicing, execution state, per-project native harness file generation |
-| Demerzel | Technical executor without scope or routing judgment | Dispatching authorized units into harness sessions, slicing their technical execution within authorized limits, running each swarm in a single harness using the resolved profile or deterministic rule handed by Radiant, backend launch mechanics, dispatch log, execution state | Task organization and breakdown, routing policy format, profile or harness selection, harness facts catalog, acceptance, merge, push, scope changes |
+| Radiant | Process, standard, and task and routing authority | Constitution, cycle, templates, engineering baseline and stack packs, skills, validators, task organization and breakdown, delivery advancement decisions, routing policy schema, execution class assignment and profile selection (resolved profile or deterministic rule per execution class), adapter-owned harness facts | Dispatch runtime, technical execution slicing, execution state, per-project native harness file generation |
+| Demerzel | Technical executor without scope or routing judgment | Dispatching authorized units into harness sessions, slicing their technical execution within authorized limits, running each swarm in a single harness using the resolved profile or deterministic rule handed by Radiant, backend launch mechanics, dispatch log, execution state | Task organization and breakdown, routing policy format, execution class assignment, profile or harness selection, harness facts catalog, acceptance, merge, push, scope changes |
 | Harness Guard | Credit and quota reporter; approved configuration manager | Reporting credit and quota availability to Radiant; recommending harness configuration and applying it with Rafael's approval | Routing policy, profile selection, automatic routing changes, execution dispatch |
+| Harness Gauge | Usage, cost and quota meter | Measuring usage, cost, time and quota locks, showing usage, and reporting those measurements to Radiant as a policy input | Routing policy, profile selection, recommendations, acting on quotas, execution dispatch |
 | aikm | Knowledge layer and distribution to harnesses | The canonical text of fleet knowledge in the AIKM catalog (Grok Bot definitions, herdr profiles, product definitions, shared rules); capture, search and read access over MCP for that knowledge; generating, per project, each harness's native files for skills, context and MCP servers | Radiant bodies, cycle evidence, dispatch or execution state |
 | Consumer products | Domain repositories (for example, the recipes platform) | Their own `.radiant.json` pin, Frame, Spec, Plan, Profile, Contracts and verification evidence | Radiant Core bodies; they adopt only Radiant |
 
@@ -67,9 +68,10 @@ Key rules:
    Products like the recipes platform adopt only Radiant. A product needs
    neither Demerzel nor aikm to adopt Radiant. Radiant organizes and breaks down
    tasks, decides whether a delivery advances, and alone owns routing policy and
-   profile selection. Radiant hands Demerzel either an already-resolved profile
-   or a deterministic rule defined by Radiant for each execution class, never a
-   list of options for Demerzel to choose from.
+   profile selection. Radiant assigns the execution class of each slice and
+   passes it to Demerzel with each authorized slice. Radiant hands Demerzel
+   either an already-resolved profile or a deterministic rule defined by Radiant
+   for each execution class, never a list of options for Demerzel to choose from.
 2. **Demerzel is the technical executor, bound by Radiant's policy.** Demerzel
    slices the technical execution within the limits of what Radiant authorized,
    using the resolved profile or deterministic rule provided by Radiant and
@@ -104,7 +106,7 @@ Key rules:
 | # | Rule | Violated if |
 | --- | --- | --- |
 | R1 | Radiant organizes and breaks down tasks, and decides whether a delivery advances. | Demerzel or Harness Guard creates a task, changes its scope or accepts a delivery. |
-| R2 | Radiant alone owns routing policy and profile selection, handing Demerzel either an already-resolved profile or a deterministic rule defined by Radiant for each execution class (never a list of options for Demerzel to choose from). | Demerzel chooses among profile options, or a session runs with a profile not resolved by Radiant's policy or deterministic rule. |
+| R2 | Radiant alone owns routing policy and profile selection. Radiant assigns the execution class of each slice and passes it to Demerzel with each authorized slice, along with either an already-resolved profile or a deterministic rule defined by Radiant for that execution class (never a list of options for Demerzel to choose from). | Demerzel assigns an execution class, chooses among profile options, or a session runs with a profile not resolved by Radiant's policy or deterministic rule. |
 | R3 | Demerzel slices only the technical execution of an authorized task. | A slice includes work outside the task or limits Radiant authorized. |
 | R4 | Each swarm uses exactly one harness. | Sessions of the same swarm run in two or more harnesses. |
 | R5 | Harness Guard reports credit and quota availability to Radiant, and applies harness configuration only with Rafael's approval. | Harness Guard selects a profile, or applies configuration without that approval. |
