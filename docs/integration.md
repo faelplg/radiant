@@ -241,8 +241,12 @@ The canonical family boundary is owned by [ADR-0007](adrs/ADR-0007-family-bounda
 Radiant works with Git and files without installing AIKM. Since revision 2 of
 the AIKM Frame (2026-10-12), AIKM is a Radiant consumer and a tool that
 generates, per project, each harness's native files for skills, context and
-MCP servers. It does not preserve or retrieve cycle evidence or learning: that
-v1 knowledge layer is a non-goal. Evidence and Learn Back live in the
+MCP servers. AIKM is the knowledge layer and distributes fleet knowledge to
+harnesses. The AIKM catalog is the single body for the fleet knowledge it
+holds (Grok Bot definitions, herdr profiles, product definitions, and shared
+rules) and provides capture, search and read access over MCP for that
+knowledge. `brain/voice.md` remains the voice source and the catalog points
+to it. Evidence and Learn Back live in the
 consumer's artifacts and in Radiant's Git history. The body of the Radiant
 capabilities stays in this repository; distributing a pointer or a generated
 copy does not transfer ownership or authorize egress from its destination.
