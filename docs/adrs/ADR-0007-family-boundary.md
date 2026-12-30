@@ -122,7 +122,10 @@ unit. Demerzel resolves the list to the first viable candidate. R1-R7 supersede
 that behavior. Follow-up issues track the migration and come after Harness Gauge
 v1.1.
 
-<!-- follow-up issues: TBD -->
+- [faelplg/radiant#107](https://github.com/faelplg/radiant/issues/107) updates
+  `docs/routing.md` and `docs/integration.md`.
+- [faelplg/demerzel#122](https://github.com/faelplg/demerzel/issues/122) covers
+  Demerzel consuming the resolved profile with one harness per swarm.
 
 ## Consequences
 
